@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+.astro/
+
+# Cloudflare / Wrangler
+.wrangler/
+.dev.vars
+
+# Tests
+playwright-report/
+test-results/
+coverage/
+
+# Environment & IDE
+.env
+.env.*
+.DS_Store
+Thumbs.db

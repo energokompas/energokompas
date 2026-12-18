@@ -1,0 +1,47 @@
+name: Verify Quality & Compliance Gates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Unit, Lint, Typecheck, Build/CSP/Budget & E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Unit tests (Vitest Golden Suite)
+        run: npm run test:unit
+
+      - name: Compliance & OPSEC lint
+        run: npm run lint:guides
+
+      - name: Astro & TypeScript strict check
+        run: npx astro check
+
+      - name: Static build + Postbuild CSP / Zero-JS / 200KB Gzip Budget
+        run: npm run build
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Playwright E2E (Zero-Egress, _headers, Offline, A11y)
+        run: npm run test:e2e

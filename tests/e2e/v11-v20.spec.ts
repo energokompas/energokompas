@@ -1,0 +1,235 @@
+import { expect, test } from '@playwright/test';
+
+test.describe('v1.1 & v2.0 Features, Print Card, Official Sources & Adaptive Theme', () => {
+  test('auto-selects high-contrast-light when OS prefers-color-scheme is light on first visit', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto('/uk/', { waitUntil: 'networkidle' });
+    const attr = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
+    expect(attr).toBe('high-contrast-light');
+  });
+
+  test('verifies v1.1 physics alerts, dcIdleW toggle, and 24h abstract planner in Energy tab', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto('/uk/', { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: 'Інженер', exact: true }).click();
+
+    // LiFePO4 +1..+5 °C gray zone caution
+    const tempInput = page.locator('#en-temp');
+    await tempInput.fill('3');
+    await expect(page.getByText(/сіра зона/i)).toBeVisible();
+
+    // AGM <= 0 °C freeze alert
+    await page.locator('#en-chem').selectOption('AGM');
+    await tempInput.fill('-2');
+    await expect(page.getByText(/замерзає вже при −7…−10 °C/i)).toBeVisible();
+
+    // Return to LiFePO4 20 °C and verify dcIdleW toggle reduces DC runtime
+    await page.locator('#en-chem').selectOption('LiFePO4');
+    await tempInput.fill('20');
+    await expect(page.getByText(/33\.93/)).toBeVisible();
+    await page.getByRole('button', { name: /Зарядна станція \(~4 Вт фон\)/i }).click();
+    await expect(page.getByText(/25\.90/)).toBeVisible();
+
+    // Accordion 8: 24h abstract planner toggles slot
+    await page.getByText(/Умовний 24-годинний планувальник/i).click();
+    const slot23 = page.getByRole('button', { name: '23', exact: true });
+    await expect(slot23).toHaveAttribute('aria-pressed', 'false');
+    await slot23.click();
+    await expect(slot23).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('verifies FDA 4/24/48, Fridge Card, E10 Fuel, FIFO tracker, and official gov links in Resources tab', async ({
+    page,
+  }) => {
+    await page.goto('/uk/', { waitUntil: 'networkidle' });
+    await page.getByRole('tab', { name: 'Запаси' }).click();
+
+    await expect(page.getByText(/FDA \/ USDA «4 \/ 24 \/ 48 год»/i)).toBeVisible();
+    await expect(page.getByRole('button', { name: /Друкувати картку \(A4\)/i })).toBeVisible();
+
+    // Expand Simple-mode advanced resources accordion before opening E10 & FIFO
+    await page.getByText(/Додаткові інструменти/i).click();
+
+    // E10 Fuel Rotation & Generator hours
+    await page.getByText(/Ротація палива \(E10\)/i).click();
+    await expect(page.getByText(/Закон № 4777-IX/i)).toBeVisible();
+
+    // Generic FIFO Stock Tracker
+    await page.getByText(/Домашній FIFO-трекер/i).click();
+    await page.locator('#v2-fifo-name').fill('Вода 5л');
+    await page.getByRole('button', { name: /Додати в список/i }).click();
+    await expect(page.getByText('Вода 5л')).toBeVisible();
+
+    // Every external target=_blank link has rel="noopener noreferrer"
+    const unsafeLinks = await page.evaluate(() => {
+      return [...document.querySelectorAll('a[target="_blank"]')].filter((a) => {
+        const rel = a.getAttribute('rel') ?? '';
+        return !rel.includes('noopener') || !rel.includes('noreferrer');
+      }).length;
+    });
+    expect(unsafeLinks).toBe(0);
+  });
+
+  test('v2.5: opens lazy OSBB Hub via #preset=osbb-share, switches tabs, and verifies Zero-CSP A4 print routing', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const list: string[] = [];
+      (window as unknown as { __cspErrs: string[] }).__cspErrs = list;
+      document.addEventListener('securitypolicyviolation', (ev) => {
+        list.push(ev.violatedDirective);
+      });
+    });
+
+    await page.goto('/uk/#preset=osbb-share', { waitUntil: 'networkidle' });
+    await expect(page.getByText(/Калькулятор частки квартири/i)).toBeVisible();
+    await expect(
+      page.getByRole('tabpanel', { name: /Запаси/i }).getByText('86.65 грн/м²'),
+    ).toBeVisible();
+
+    await page.getByRole('tab', { name: /Звіт генератора/i }).click();
+    await expect(
+      page.getByRole('tabpanel', { name: /Запаси/i }).getByText(/Прозорий звіт собівартості/i),
+    ).toBeVisible();
+    const cspErrors = await page.evaluate(
+      () => (window as unknown as { __cspErrs: string[] }).__cspErrs ?? [],
+    );
+    expect(cspErrors).toEqual([]);
+  });
+
+  test('v2.6: Scenario Router (Батькам 60+ & Для ОСББ) and 1-tap Blackout Emergency Card work cleanly', async ({
+    page,
+  }) => {
+    await page.goto('/uk/', { waitUntil: 'networkidle' });
+
+    // Parents 60+ scenario activates A+ and Simple mode
+    await page.getByRole('button', { name: 'Батькам 60+' }).click();
+    expect(
+      await page.evaluate(() => document.documentElement.getAttribute('data-font-scale')),
+    ).toBe('lg');
+    await expect(
+      page.getByRole('button', { name: /Скопіювати посилання #s= для Safari/i }),
+    ).toBeVisible();
+
+    // OSBB scenario switches directly to Resources and expands OsbbToolsHub
+    await page.getByRole('button', { name: 'Для ОСББ' }).click();
+    await expect(page.getByText(/Калькулятор частки квартири/i)).toBeVisible();
+
+    // 1-tap Emergency Card hides forms and shows 101-112
+    await page.getByRole('button', { name: 'Екстрена картка' }).click();
+    await expect(page.getByText('101 · 102 · 103 · 104 · 112')).toBeVisible();
+    await page.getByRole('button', { name: 'Повернутися до калькулятора' }).click();
+    await expect(page.getByRole('tablist', { name: 'Домашній енергокомпас' })).toBeVisible();
+  });
+
+  test('v2.6.1: BottleneckStrip matches DC idle draw, #s= hashchange keeps theme/tariffs, and A+ survives reload without FOUC', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto('/uk/', { waitUntil: 'networkidle' });
+
+    // 1. Compare BottleneckStrip connectivity value against Emergency Card DC value (both include dcIdleW)
+    const stripConnBtn = page.getByRole('button', { name: /Інтернет/i });
+    const stripText = await stripConnBtn.innerText();
+    await page.getByRole('button', { name: 'Екстрена картка' }).click();
+    const dcMatch = stripText.match(/(\d+\.\d+)\s*год/);
+    expect(dcMatch).not.toBeNull();
+    if (dcMatch?.[0]) {
+      await expect(page.getByText(dcMatch[0]).first()).toBeVisible();
+    }
+    await page.getByRole('button', { name: 'Повернутися до калькулятора' }).click();
+
+    // 2. Toggle to high-contrast-light & change tariff preset, then apply #s= via hashchange and confirm theme & tariffs persist
+    await page.locator('header button[aria-pressed]').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'high-contrast-light');
+    await page.getByRole('tab', { name: 'Тарифи' }).click();
+    await page.getByRole('button', { name: '600 кВт·год' }).click();
+
+    await page.evaluate(() => {
+      window.location.hash = '#s=v1,1200,0,0.9,0.95,0.85,200,2,4,2,1,22,1,1,1';
+    });
+    await expect(page.locator('html')).toHaveAttribute('data-font-scale', 'lg');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'high-contrast-light');
+    await page.getByRole('tab', { name: 'Тарифи' }).click();
+    await expect(page.locator('#tf-total')).toHaveValue('600');
+
+    // 3. Reload after debounced localStorage save and verify antiFoucScript keeps light theme + A+
+    await page.waitForFunction(() => {
+      const raw = window.localStorage.getItem('energokompas:state:v1');
+      return (
+        raw !== null &&
+        raw.includes('"fontScale":"lg"') &&
+        raw.includes('"theme":"high-contrast-light"')
+      );
+    });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    expect(await page.evaluate(() => document.documentElement.getAttribute('data-font-scale'))).toBe(
+      'lg',
+    );
+    expect(await page.evaluate(() => document.documentElement.getAttribute('data-theme'))).toBe(
+      'high-contrast-light',
+    );
+  });
+
+  test('v3.1: simple presets, Viber parent CTA, 24h poured-water timer, collapsed advanced tools in Simple mode, and FAQPage JSON-LD', async ({
+    page,
+  }) => {
+    await page.goto('/uk/', { waitUntil: 'networkidle' });
+
+    // Simple-mode brand-neutral 1-tap preset updates capacity
+    await page.getByRole('button', { name: /Котел \+ холодильник/i }).click();
+    await expect(page.locator('#en-cap')).toHaveValue('1000');
+
+    // Simple 300 Wh preset includes lighting
+    await expect(
+      page.getByRole('button', { name: /Світло \+ роутер \+ телефон/i }),
+    ).toBeVisible();
+
+    // Zero-Markdown Viber/Telegram parent-share CTA is visible in Simple mode
+    await expect(
+      page.getByRole('button', { name: /Надіслати батькам \(Viber \/ Telegram\)/i }),
+    ).toBeVisible();
+
+    // Parents 60+ hides collapsed OSBB accordion in Resources tab until "Для ОСББ" is clicked
+    await page.getByRole('button', { name: 'Батькам 60+' }).click();
+    await page.getByRole('tab', { name: 'Запаси' }).click();
+    await expect(page.locator('#osbb-hub-section')).toHaveCount(0);
+
+    // Resources tab: 1-tap 24h tap-water timer + DSanPiN storage hint + collapsed extra tools accordion
+    await page.getByRole('button', { name: /Позначити: щойно налив воду/i }).click();
+    await expect(page.getByText(/Безпечне вікно ще/i)).toBeVisible();
+    await expect(page.getByText(/Умови за ДСанПіН/i)).toBeVisible();
+    await expect(page.getByText(/Додаткові інструменти/i)).toBeVisible();
+
+    await page.waitForFunction(() => {
+      const raw = window.localStorage.getItem('energokompas:state:v1');
+      return raw !== null && /"tapWaterFilledAtMs":\d+/.test(raw);
+    });
+
+    // v3.1.1 slash-delimited #s=v1/... snapshot applies cleanly & preserves active water timer
+    await page.evaluate(() => {
+      window.location.hash = '#s=v1/1500/0/0.9/0.95/0.85/120/2/4/2/0/-10/0/0/1';
+    });
+    await expect(page.getByText(/Безпечне вікно ще/i)).toBeVisible();
+    await page.getByRole('tab', { name: 'Енергія' }).click();
+    await expect(page.locator('#en-cap')).toHaveValue('1500');
+
+    // Clicking "Для ОСББ" reveals and expands OSBB Hub even in Simple mode
+    await page.getByRole('button', { name: 'Для ОСББ' }).click();
+    await expect(page.locator('#osbb-hub-section')).toBeVisible();
+    await expect(page.getByText(/Калькулятор частки квартири/i)).toBeVisible();
+
+    // Guide page: trailing-slash canonical + FAQPage + Article @id & raster image JSON-LD with 0 scripts
+    await page.goto('/uk/guides/electric-heating-tariff-264-documents/', {
+      waitUntil: 'domcontentloaded',
+    });
+    const ldText = await page.locator('script[type="application/ld+json"]').textContent();
+    expect(ldText).toContain('"FAQPage"');
+    expect(ldText).toContain('/og/home-uk.png');
+    expect(ldText).toContain('#article');
+  });
+});

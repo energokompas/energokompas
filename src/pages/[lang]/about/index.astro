@@ -1,0 +1,132 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import DsnsWarning from '../../../components/static/DsnsWarning.astro';
+import MiaGasMemo from '../../../components/static/MiaGasMemo.astro';
+import {
+  HUMANITARIAN_LINKS,
+  MAINTAINER_NAME,
+  PROJECT_LICENSE,
+  SITE_URL,
+} from '../../../core/config/site.js';
+import { getDictionary, SUPPORTED_LOCALES } from '../../../core/i18n/index.js';
+import type { Locale } from '../../../core/state/schema.js';
+
+export function getStaticPaths() {
+  return SUPPORTED_LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Locale;
+const dict = getDictionary(lang);
+const canonicalPath = `/${lang}/about/`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: dict.aboutPageTitle,
+  description: dict.aboutMetaDesc,
+  inLanguage: dict.htmlLang,
+  url: `${SITE_URL}${canonicalPath}`,
+  author: {
+    '@type': 'Person',
+    name: MAINTAINER_NAME,
+  },
+  license: 'https://www.apache.org/licenses/LICENSE-2.0',
+};
+---
+<BaseLayout
+  dict={dict}
+  title={`${dict.aboutPageTitle} — ${dict.siteName}`}
+  description={dict.aboutMetaDesc}
+  canonicalPath={canonicalPath}
+  routeSuffix="/about/"
+  jsonLd={jsonLd}
+  hideFooterHumanitarian={true}
+>
+  <article class="space-y-6">
+    <header class="space-y-2">
+      <p class="m-0 text-xs font-semibold uppercase tracking-wide text-[var(--accent-primary)]">
+        {dict.asIsBadge} · {PROJECT_LICENSE}
+      </p>
+      <h1 class="m-0 text-2xl font-bold sm:text-3xl">{dict.aboutPageTitle}</h1>
+      <p class="m-0 text-muted">{dict.aboutMetaDesc}</p>
+    </header>
+
+    <section class="surface-card space-y-3 p-5">
+      <h2 class="m-0 text-lg font-bold">{dict.aboutMissionHeading}</h2>
+      <p class="m-0 leading-relaxed">{dict.aboutMissionBody}</p>
+    </section>
+
+    <section class="surface-card space-y-3 p-5">
+      <h2 class="m-0 text-lg font-bold">{dict.aboutMethodologyHeading}</h2>
+      <p class="m-0 leading-relaxed">{dict.aboutMethodologyBody}</p>
+    </section>
+
+    <section class="surface-card space-y-3 p-5">
+      <h2 class="m-0 text-lg font-bold">{dict.aboutScopeHeading}</h2>
+      <p class="m-0 leading-relaxed">{dict.aboutScopeBody}</p>
+    </section>
+
+    <DsnsWarning dict={dict} />
+    <MiaGasMemo dict={dict} />
+
+    <section class="surface-card space-y-3 p-5" aria-labelledby="about-humanitarian-heading">
+      <h2 id="about-humanitarian-heading" class="m-0 text-lg font-bold">
+        {dict.humanitarianTitle}
+      </h2>
+      <p class="m-0 text-muted leading-relaxed">{dict.humanitarianBody}</p>
+      <ul class="m-0 flex flex-wrap gap-3 p-0 list-none">
+        <li>
+          <a
+            href={HUMANITARIAN_LINKS.united24Medical}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-secondary text-sm"
+          >
+            <span>{dict.humanitarianU24Medical}</span>
+            <span class="sr-only"> ({dict.externalNewTab})</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li>
+          <a
+            href={HUMANITARIAN_LINKS.united24Demining}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-secondary text-sm"
+          >
+            <span>{dict.humanitarianU24Demining}</span>
+            <span class="sr-only"> ({dict.externalNewTab})</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li>
+          <a
+            href={HUMANITARIAN_LINKS.redCrossUa}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-secondary text-sm"
+          >
+            <span>{dict.humanitarianRedCross}</span>
+            <span class="sr-only"> ({dict.externalNewTab})</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <section class="surface-card space-y-3 p-5">
+      <h2 class="m-0 text-lg font-bold">{dict.aboutA11yHeading}</h2>
+      <p class="m-0 leading-relaxed">{dict.aboutA11yBody}</p>
+    </section>
+
+    <section class="surface-card space-y-3 p-5">
+      <h2 class="m-0 text-lg font-bold">{dict.aboutLicenseHeading}</h2>
+      <p class="m-0 leading-relaxed">{dict.aboutLicenseBody}</p>
+    </section>
+
+    <div class="flex flex-wrap gap-3">
+      <a href={`/${lang}/`} class="btn-primary">{dict.guidesBackToApp}</a>
+      <a href={`/${lang}/privacy/`} class="btn-secondary">{dict.navPrivacy}</a>
+    </div>
+  </article>
+</BaseLayout>

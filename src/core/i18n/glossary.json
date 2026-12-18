@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "canonicalNumbers": [
+    "4.32",
+    "2.64",
+    "2000",
+    "4777-IX",
+    "1417",
+    "67",
+    "261",
+    "2.2.4-171-10"
+  ],
+  "terms": {
+    "xpon": {
+      "uk": "оптичний термінал xPON (ONU)",
+      "ru": "оптический терминал xPON (ONU)",
+      "en": "xPON optical terminal (ONU)"
+    },
+    "asIs": {
+      "uk": "довідково-навчальний симулятор (AS IS)",
+      "ru": "справочно-учебный симулятор (AS IS)",
+      "en": "reference & educational simulator (AS IS)"
+    },
+    "pouredWaterBarrier": {
+      "uk": "санітарний бар’єр 24 год (ДСанПіН 2.2.4-171-10, п. 3.12)",
+      "ru": "санитарный барьер 24 ч (ДСанПиН 2.2.4-171-10, п. 3.12)",
+      "en": "24-hour sanitary barrier (DSanPiN 2.2.4-171-10 §3.12)"
+    },
+    "electricHeating": {
+      "uk": "електроопалення (до 2000 кВт·год/міс за КМУ № 37)",
+      "ru": "электроотопление (до 2000 кВт·ч/мес по КМУ № 37)",
+      "en": "electric heating (up to 2000 kWh/month under CMU No. 37)"
+    }
+  }
+}

@@ -1,0 +1,179 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { MAINTAINER_NAME, SITE_URL } from '../../../core/config/site.js';
+import { getDictionary } from '../../../core/i18n/index.js';
+import type { Locale } from '../../../core/state/schema.js';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('guides');
+  return entries.map((entry) => ({
+    params: { lang: entry.data.locale, slug: entry.data.slugKey },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const lang = entry.data.locale as Locale;
+const dict = getDictionary(lang);
+const { Content } = await render(entry);
+
+const routeSuffix = `/guides/${entry.data.slugKey}/`;
+const canonicalPath = `/${lang}${routeSuffix}`;
+const calcPresetHref = `/${lang}/${entry.data.calculatorHashPreset}`;
+
+const datePublished = entry.data.datePublished ?? entry.data.lastReviewed ?? '2026-11-25';
+const dateModified = entry.data.dateModified ?? entry.data.lastReviewed ?? datePublished;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Article',
+      '@id': `${SITE_URL}${canonicalPath}#article`,
+      mainEntityOfPage: { '@id': `${SITE_URL}${canonicalPath}` },
+      headline: entry.data.title,
+      image: [`${SITE_URL}/og/home-${lang}.png`],
+      description: entry.data.description,
+      inLanguage: dict.htmlLang,
+      url: `${SITE_URL}${canonicalPath}`,
+      datePublished,
+      dateModified,
+      author: {
+        '@type': 'Person',
+        name: MAINTAINER_NAME,
+      },
+      sameAs: entry.data.sources.map((src) => src.url),
+      citation: entry.data.sources.map((src) => ({
+        '@type': 'CreativeWork',
+        name: src.label,
+        url: src.url,
+      })),
+      license: 'https://www.apache.org/licenses/LICENSE-2.0',
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${SITE_URL}${canonicalPath}#breadcrumb`,
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: dict.siteName,
+          item: `${SITE_URL}/${lang}/`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: dict.guidesTitle,
+          item: `${SITE_URL}/${lang}/`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: entry.data.title,
+          item: `${SITE_URL}${canonicalPath}`,
+        },
+      ],
+    },
+    ...(entry.data.faq && entry.data.faq.length > 0
+      ? [
+          {
+            '@type': 'FAQPage',
+            '@id': `${SITE_URL}${canonicalPath}#faq`,
+            mainEntity: entry.data.faq.map((item) => ({
+              '@type': 'Question',
+              name: item.q,
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: item.a,
+              },
+            })),
+          },
+        ]
+      : []),
+  ],
+};
+---
+<BaseLayout
+  dict={dict}
+  title={`${entry.data.title} — ${dict.siteName}`}
+  description={entry.data.description}
+  canonicalPath={canonicalPath}
+  routeSuffix={routeSuffix}
+  ogType="article"
+  jsonLd={jsonLd}
+  allowScripts={false}
+  showStaticHeader={true}
+>
+  <article class="space-y-6">
+    <header class="space-y-2">
+      <p class="m-0 text-xs font-bold uppercase tracking-wide text-[var(--accent-primary)]">
+        {dict.asIsBadge} · {dict.guidesTitle}
+      </p>
+      <h1 class="m-0 text-2xl font-bold sm:text-3xl">{entry.data.title}</h1>
+      <p class="m-0 text-muted leading-relaxed">{entry.data.description}</p>
+    </header>
+
+    <aside class="alert-warn space-y-1" role="note" aria-label={dict.guidesSafetyHeading}>
+      <div class="font-bold text-sm">{dict.guidesSafetyHeading}</div>
+      <p class="m-0 text-sm leading-relaxed">{entry.data.safetyNotice}</p>
+    </aside>
+
+    {entry.data.diagramSvg && (
+      <figure class="surface-card m-0 overflow-hidden p-3">
+        <img
+          src={entry.data.diagramSvg}
+          alt={entry.data.diagramAlt ?? entry.data.title}
+          width="760"
+          height="320"
+          class="h-auto w-full rounded"
+        />
+      </figure>
+    )}
+
+    <div class="surface-card space-y-4 overflow-x-auto p-5 leading-relaxed [&_code]:rounded [&_code]:bg-[var(--bg-elevated)] [&_code]:px-1.5 [&_code]:py-0.5 [&_h2]:mt-6 [&_h2]:mb-2 [&_h2]:text-xl [&_h2]:font-bold [&_p]:my-2 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_table]:border-collapse [&_table]:text-sm [&_td]:border [&_td]:border-[var(--border-hairline)] [&_td]:p-2 [&_th]:border [&_th]:border-[var(--border-hairline)] [&_th]:bg-[var(--bg-elevated)] [&_th]:p-2 [&_th]:text-left [&_ul]:my-2 [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5">
+      <Content />
+    </div>
+
+    {entry.data.faq && entry.data.faq.length > 0 && (
+      <section class="surface-card space-y-3 p-5" aria-label="FAQ">
+        <h2 class="m-0 text-lg font-bold">FAQ</h2>
+        <div class="space-y-2">
+          {entry.data.faq.map((item) => (
+            <details class="surface-elevated overflow-hidden">
+              <summary class="accordion-summary text-sm font-semibold">
+                <span class="min-w-0 flex-1 leading-snug">{item.q}</span>
+                <span class="accordion-chevron" aria-hidden="true">▾</span>
+              </summary>
+              <div class="accordion-body pt-0 text-sm leading-relaxed text-muted">{item.a}</div>
+            </details>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <div class="surface-card flex flex-wrap items-center justify-between gap-3 p-4">
+      <a href={calcPresetHref} class="btn-primary text-sm">
+        {dict.guidesCalcPresetCta}
+      </a>
+      <a href={`/${lang}/`} class="btn-secondary text-sm">
+        {dict.guidesBackToApp}
+      </a>
+    </div>
+
+    <section class="surface-card space-y-2 p-4" aria-labelledby="sources-heading">
+      <h2 id="sources-heading" class="m-0 text-base font-bold">{dict.guidesSourcesTitle}</h2>
+      <ul class="m-0 list-disc space-y-1 pl-5 text-sm">
+        {entry.data.sources.map((src) => (
+          <li>
+            <a href={src.url} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1">
+              <span>{src.label}</span>
+              <span class="sr-only"> ({dict.externalNewTab})</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </article>
+</BaseLayout>

@@ -1,0 +1,105 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+
+const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+
+test.describe('WCAG 2.1 AA / ДСТУ EN 301 549:2022 Accessibility (OLED Dark & High-Contrast Light)', () => {
+  // Multiple full-page Axe scans across tabs and themes are legitimately slow on shared CI runners.
+  test.setTimeout(120_000);
+
+  test('App Shell passes Axe with 0 violations in Soft Dark and High-Contrast Light across all tabs', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto('/uk/', { waitUntil: 'networkidle' });
+
+    // 1. OLED Dark — check all 4 primary tabs
+    for (const tabName of ['Енергія', 'Тарифи', 'Запаси', 'Поради']) {
+      await page.getByRole('tab', { name: tabName }).click();
+      const darkScan = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+      expect(darkScan.violations, `Axe violations on OLED Dark tab ${tabName}`).toEqual([]);
+    }
+
+    // 2. Toggle High-Contrast Light and check primary tabs again
+    await page.getByRole('button', { name: /Світла контрастна/i }).click();
+    const themeAttr = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
+    expect(themeAttr).toBe('high-contrast-light');
+
+    for (const tabName of ['Енергія', 'Тарифи', 'Запаси']) {
+      await page.getByRole('tab', { name: tabName }).click();
+      const lightScan = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+      expect(lightScan.violations, `Axe violations on High-Contrast Light tab ${tabName}`).toEqual(
+        [],
+      );
+    }
+
+    // 3. Verify primary tab tap targets are >= 48x48 px
+    for (const tabName of ['Енергія', 'Тарифи', 'Запаси', 'Поради']) {
+      const box = await page.getByRole('tab', { name: tabName }).boundingBox();
+      expect(box).not.toBeNull();
+      expect(box!.height).toBeGreaterThanOrEqual(48);
+      expect(box!.width).toBeGreaterThanOrEqual(48);
+    }
+  });
+
+  test('0 KB JS static compliance & guide pages pass Axe in both OLED Dark and pure-CSS High-Contrast Light', async ({
+    page,
+  }) => {
+    const staticRoutes = [
+      '/uk/privacy/',
+      '/uk/about/',
+      '/uk/guides/12v-dc-vs-230v-ac-xpon/',
+      '/en/guides/tariff-arbitrage-vs-night-recharge/',
+    ];
+
+    for (const route of staticRoutes) {
+      await page.goto(route, { waitUntil: 'networkidle' });
+
+      const darkScan = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+      expect(darkScan.violations, `Axe violations on OLED Dark ${route}`).toEqual([]);
+
+      // Toggle pure-CSS High-Contrast Light checkbox (0 bytes JS)
+      await page.locator('label[for="css-theme-light"]').click();
+      const isChecked = await page.locator('#css-theme-light').isChecked();
+      expect(isChecked).toBe(true);
+
+      const lightScan = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+      expect(lightScan.violations, `Axe violations on High-Contrast Light ${route}`).toEqual([]);
+    }
+  });
+
+  test('v2.6: 375px with A+ (118.75%) and 320px narrow viewport reflow tabs to 2x2 with zero horizontal overflow and pass WCAG 2.2 AA', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/uk/', { waitUntil: 'networkidle' });
+
+    const fontBtn = page.getByRole('button', { name: 'Великий шрифт A+' });
+    await fontBtn.click();
+    expect(
+      await page.evaluate(() => document.documentElement.getAttribute('data-font-scale')),
+    ).toBe('lg');
+
+    const tablistBox = await page
+      .getByRole('tablist', { name: 'Домашній енергокомпас' })
+      .boundingBox();
+    expect(tablistBox!.height).toBeGreaterThanOrEqual(96);
+
+    const overflow375 = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    );
+    expect(overflow375).toBe(false);
+
+    const scanAPlus = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    expect(scanAPlus.violations).toEqual([]);
+
+    // Reset A+ and verify narrow 320px viewport still reflows cleanly without horizontal overflow
+    await fontBtn.click();
+    await page.setViewportSize({ width: 320, height: 640 });
+    const overflow320 = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    );
+    expect(overflow320).toBe(false);
+  });
+});

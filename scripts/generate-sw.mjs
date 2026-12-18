@@ -1,0 +1,125 @@
+#!/usr/bin/env node
+/**
+ * Generates dist/sw.js directly via workbox-build (replaces @vite-pwa/astro).
+ * Keeps App Shell precache minimal (uk/ + core chunks) and isolates runtime caches.
+ */
+
+import path from 'node:path';
+import { generateSW } from 'workbox-build';
+
+const DIST = path.join(process.cwd(), 'dist');
+
+const { count, size, warnings } = await generateSW({
+  globDirectory: DIST,
+  swDest: path.join(DIST, 'sw.js'),
+  mode: 'production',
+  sourcemap: false,
+  skipWaiting: false,
+  clientsClaim: true,
+  cleanupOutdatedCaches: true,
+  navigateFallback: null,
+  directoryIndex: 'index.html',
+  dontCacheBustURLsMatching: /^_astro\/.+\.[a-zA-Z0-9_-]{8}\.(js|css)$/,
+  globPatterns: ['**/*.{html,js,css,svg,png,webmanifest}'],
+  globIgnores: [
+    'ru/index.html',
+    'en/index.html',
+    '**/guides/**',
+    'guides/**',
+    '**/guides-svg/**',
+    'guides-svg/**',
+    '**/og/**',
+    'og/**',
+    '**/privacy/**',
+    'privacy/**',
+    '**/about/**',
+    'about/**',
+    // Lazy non-default locale dicts (ru/en) are runtime-cached on demand; OsbbToolsHub & uk stay precached for cold offline ОСББ
+    '_astro/ru.*.js',
+    '_astro/en.*.js',
+    'sw.js',
+    'workbox-*.js',
+    '_headers',
+  ],
+  manifestTransforms: [
+    (entries) => {
+      const seen = new Set();
+      const manifest = [];
+      for (const entry of entries) {
+        let url = entry.url;
+        // Match Cloudflare Workers Static Assets canonical 200 OK routes (zero 307 redirects)
+        if (url === 'index.html') {
+          url = '/';
+        } else if (url === '404.html') {
+          url = '404';
+        } else if (url.endsWith('/index.html')) {
+          url = url.slice(0, -'index.html'.length);
+        }
+        if (seen.has(url)) continue;
+        seen.add(url);
+        manifest.push({ ...entry, url });
+      }
+      return { manifest, warnings: [] };
+    },
+  ],
+  runtimeCaching: [
+    {
+      urlPattern: ({ url, sameOrigin }) =>
+        sameOrigin &&
+        (/^\/(ru|en)\/$/.test(url.pathname) ||
+          /^\/_astro\/(ru|en)\..*\.js$/.test(url.pathname)),
+      handler: 'StaleWhileRevalidate',
+      options: {
+        cacheName: 'energokompas-locales-v1',
+        expiration: {
+          maxEntries: 24,
+          maxAgeSeconds: 60 * 60 * 24 * 90,
+        },
+      },
+    },
+    {
+      urlPattern: ({ url, sameOrigin }) =>
+        sameOrigin && /^\/(uk|ru|en)\/guides\/.*$/.test(url.pathname),
+      handler: 'StaleWhileRevalidate',
+      options: {
+        cacheName: 'energokompas-guides-v1',
+        expiration: {
+          maxEntries: 120,
+          maxAgeSeconds: 60 * 60 * 24 * 90,
+        },
+      },
+    },
+    {
+      urlPattern: ({ url, sameOrigin }) =>
+        sameOrigin && /^\/(uk|ru|en)\/(privacy|about)\/.*$/.test(url.pathname),
+      handler: 'StaleWhileRevalidate',
+      options: {
+        cacheName: 'energokompas-static-v1',
+        expiration: {
+          maxEntries: 20,
+          maxAgeSeconds: 60 * 60 * 24 * 90,
+        },
+      },
+    },
+    {
+      urlPattern: ({ url, sameOrigin }) =>
+        sameOrigin && /^\/guides-svg\/.*\.svg$/.test(url.pathname),
+      handler: 'StaleWhileRevalidate',
+      options: {
+        cacheName: 'energokompas-svg-v1',
+        expiration: {
+          maxEntries: 60,
+          maxAgeSeconds: 60 * 60 * 24 * 90,
+        },
+      },
+    },
+  ],
+});
+
+for (const w of warnings) {
+  console.warn(`⚠ [workbox-build] ${w}`);
+}
+
+console.log(
+  `✓ workbox-build generated dist/sw.js (${count} precache entries, ${(size / 1024).toFixed(2)} KiB uncompressed).`,
+);

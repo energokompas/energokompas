@@ -1,0 +1,199 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { CACHE_NAMES } from '../../../core/config/caches.js';
+import {
+  AEPD_URL,
+  MAINTAINER_NAME,
+  PRIVACY_EMAIL,
+  PROJECT_LICENSE,
+  SITE_URL,
+  STORAGE_KEY,
+} from '../../../core/config/site.js';
+import { getDictionary, SUPPORTED_LOCALES } from '../../../core/i18n/index.js';
+import type { Locale } from '../../../core/state/schema.js';
+
+export function getStaticPaths() {
+  return SUPPORTED_LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Locale;
+const dict = getDictionary(lang);
+const canonicalPath = `/${lang}/privacy/`;
+
+const cacheListStr = `workbox-precache-*, ${CACHE_NAMES.locales}, ${CACHE_NAMES.guides}, ${CACHE_NAMES.guidesSvg}, ${CACHE_NAMES.staticPages}`;
+
+const privacyLabels =
+  lang === 'uk'
+    ? {
+        layerTitle: 'Стисла таблиця (ст. 11 LOPDGDD)',
+        layerRows: [
+          ['Відповідальна особа', `${MAINTAINER_NAME} (Іспанія / ЄС, некомерційне FOSS)`],
+          ['Мета', 'Робота офлайн-симулятора в браузері; технічна доставка статичних файлів і захист від DDoS'],
+          ['Правова підстава', 'Ст. 6(1)(f) GDPR (законний інтерес хостингу для безпеки); ст. 22.2 LSSI-CE (суворо необхідне локальне сховище)'],
+          ['Отримувачі', 'Cloudflare, Inc. (Cloudflare Workers Static Assets, DPA v6.4, EU–US DPF / EU SCCs)'],
+          ['Права', 'Доступ, виправлення, видалення, обмеження, заперечення (ст. 15–22, 21(4) GDPR), скарга до AEPD'],
+        ],
+        controller: 'Відповідальна особа (Контролер)',
+        email: 'Контактний email з приватності',
+        storageTitle: 'Суворо необхідні локальні інструменти (ст. 22.2 LSSI-CE):',
+        storageItems: [
+          `${STORAGE_KEY} (localStorage) — налаштування калькулятора й тема; не передається на сервер`,
+          `${cacheListStr} (Cache Storage / Service Worker) — офлайн-доступ до PWA та гайдів`,
+          'Умовні захисні cookies Cloudflare (до 30 днів) — виставляються виключно при спрацюванні анти-DDoS / перевірки безпеки хостингу і не потребують згоди (ст. 22.2 LSSI-CE)',
+          'Вхідна email-кореспонденція обробляється поштовим провайдером контролера без наскрізного шифрування звичайного email; зовнішні посилання (UNITED24, Червоний Хрест, держдомени) підпорядковуються політикам приватності відповідних сайтів',
+        ],
+        objectionHeading: 'Окреме право на заперечення (ст. 21(4) GDPR)',
+        objectionBody:
+          'Ви маєте право в будь-який момент заперечити проти технічної обробки IP-адреси на підставі законного інтересу (ст. 6(1)(f) GDPR), звернувшись на електронну пошту вище або скориставшись інструментами приватності браузера / VPN. Оскільки статичний сайт не веде облікових записів і логів користувачів, локальні дані в застосунку повністю контролюються вами.',
+      }
+    : lang === 'ru'
+      ? {
+          layerTitle: 'Краткая таблица (ст. 11 LOPDGDD)',
+          layerRows: [
+            ['Ответственное лицо', `${MAINTAINER_NAME} (Испания / ЕС, некоммерческое FOSS)`],
+            ['Цель', 'Работа офлайн-симулятора в браузере; техническая доставка статики и защита от DDoS'],
+            ['Правовое основание', 'Ст. 6(1)(f) GDPR (законный интерес хостинга для безопасности); ст. 22.2 LSSI-CE (строго необходимое локальное хранилище)'],
+            ['Получатели', 'Cloudflare, Inc. (Cloudflare Workers Static Assets, DPA v6.4, EU–US DPF / EU SCCs)'],
+            ['Права', 'Доступ, исправление, удаление, ограничение, возражение (ст. 15–22, 21(4) GDPR), жалоба в AEPD'],
+          ],
+          controller: 'Ответственное лицо (Контролёр)',
+          email: 'Контактный email по приватности',
+          storageTitle: 'Строго необходимые локальные инструменты (ст. 22.2 LSSI-CE):',
+          storageItems: [
+            `${STORAGE_KEY} (localStorage) — параметры калькулятора и тема; не передаётся на сервер`,
+            `${cacheListStr} (Cache Storage / Service Worker) — офлайн-доступ к PWA и гайдам`,
+            'Условные защитные cookies Cloudflare (до 30 дней) — выставляются исключительно при срабатывании анти-DDoS / проверки безопасности хостинга и не требуют согласия (ст. 22.2 LSSI-CE)',
+            'Входящая email-корреспонденция обрабатывается почтовым провайдером контролёра без сквозного шифрования обычного email; внешние ссылки (UNITED24, Красный Крест, госдомены) подчиняются политикам приватности соответствующих сайтов',
+          ],
+          objectionHeading: 'Отдельное право на возражение (ст. 21(4) GDPR)',
+          objectionBody:
+            'Вы вправе в любой момент возразить против технической обработки IP-адреса на основании законного интереса (ст. 6(1)(f) GDPR), написав на email выше или используя средства приватности браузера / VPN. Поскольку статический сайт не ведёт учётных записей и логов пользователей, локальные данные в приложении полностью контролируются вами.',
+        }
+      : {
+          layerTitle: 'Layered Summary (Art. 11 LOPDGDD)',
+          layerRows: [
+            ['Controller', `${MAINTAINER_NAME} (Spain / EU, non-commercial FOSS)`],
+            ['Purpose', 'Client-side offline simulator operation; static asset delivery & DDoS mitigation'],
+            ['Legal Basis', 'Art. 6(1)(f) GDPR (legitimate interest for static edge security); Art. 22.2 LSSI-CE (strictly necessary local storage)'],
+            ['Recipients', 'Cloudflare, Inc. (Cloudflare Workers Static Assets, DPA v6.4, EU–US DPF / EU SCCs)'],
+            ['Rights', 'Access, rectification, erasure, restriction, objection (Arts. 15–22, 21(4) GDPR), AEPD complaint'],
+          ],
+          controller: 'Maintainer / Controller',
+          email: 'Privacy Email',
+          storageTitle: 'Strictly necessary local storage keys (Art. 22.2 LSSI-CE):',
+          storageItems: [
+            `${STORAGE_KEY} (localStorage) — simulator inputs & theme preference; never leaves your device`,
+            `${cacheListStr} (Cache Storage / Service Worker) — offline PWA & guide caching`,
+            'Conditional Cloudflare security cookies (up to 30 days) — set solely when edge anti-DDoS / bot protection triggers, exempt from consent under Art. 22.2 LSSI-CE',
+            'Incoming privacy emails are processed by the maintainer email provider (standard email lacks end-to-end encryption); external links (UNITED24, Red Cross, official gov domains) are governed by their own privacy policies',
+          ],
+          objectionHeading: 'Explicit Right to Object (Art. 21(4) GDPR)',
+          objectionBody:
+            'You have the right to object at any time to technical IP processing based on legitimate interest (Art. 6(1)(f) GDPR) by contacting the privacy email above or using browser privacy / VPN protections. Because this static site maintains no user accounts or application logs, all in-app state remains solely under your local control.',
+        };
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: dict.privacyPageTitle,
+  description: dict.privacyMetaDesc,
+  inLanguage: dict.htmlLang,
+  url: `${SITE_URL}${canonicalPath}`,
+  license: 'https://www.apache.org/licenses/LICENSE-2.0',
+};
+---
+<BaseLayout
+  dict={dict}
+  title={`${dict.privacyPageTitle} — ${dict.siteName}`}
+  description={dict.privacyMetaDesc}
+  canonicalPath={canonicalPath}
+  routeSuffix="/privacy/"
+  jsonLd={jsonLd}
+>
+  <article class="space-y-6">
+    <header class="space-y-2">
+      <p class="m-0 text-xs font-semibold uppercase tracking-wide text-[var(--accent-primary)]">
+        {dict.asIsBadge} · {PROJECT_LICENSE}
+      </p>
+      <h1 class="m-0 text-2xl font-bold sm:text-3xl">{dict.privacyPageTitle}</h1>
+      <p class="m-0 text-muted">{dict.privacyMetaDesc}</p>
+    </header>
+
+    <section class="surface-card space-y-3 p-5">
+      <h2 class="m-0 text-lg font-bold">{privacyLabels.layerTitle}</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-left text-sm">
+          <tbody>
+            {privacyLabels.layerRows.map(([k, v]) => (
+              <tr class="border-b border-[var(--border-subtle)] last:border-b-0">
+                <th scope="row" class="py-2 pr-4 align-top font-semibold text-muted">{k}</th>
+                <td class="py-2 align-top">{v}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="surface-card space-y-3 p-5">
+      <h2 class="m-0 text-lg font-bold">{dict.privacyControllerHeading}</h2>
+      <p class="m-0 leading-relaxed">{dict.privacyControllerBodyPrefix}</p>
+      <dl class="surface-elevated m-0 grid gap-2 p-4 text-sm sm:grid-cols-2">
+        <div>
+          <dt class="font-semibold text-muted">{privacyLabels.controller}</dt>
+          <dd class="m-0 font-bold">{MAINTAINER_NAME}</dd>
+        </div>
+        <div>
+          <dt class="font-semibold text-muted">{privacyLabels.email}</dt>
+          <dd class="m-0 font-bold">
+            <a href={`mailto:${PRIVACY_EMAIL}`}>{PRIVACY_EMAIL}</a>
+          </dd>
+        </div>
+      </dl>
+      <p class="m-0 text-sm text-muted leading-relaxed">{dict.privacyControllerBodySuffix}</p>
+    </section>
+
+    <section class="surface-card space-y-3 p-5">
+      <h2 class="m-0 text-lg font-bold">{dict.privacyZeroCollectionHeading}</h2>
+      <p class="m-0 leading-relaxed">{dict.privacyZeroCollectionBody}</p>
+      <div class="surface-elevated space-y-1 p-3 text-sm text-muted">
+        <p class="m-0 font-semibold">{privacyLabels.storageTitle}</p>
+        <ul class="m-0 list-disc space-y-1 pl-5">
+          {privacyLabels.storageItems.map((item) => (
+            <li><code>{item}</code></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="surface-card space-y-3 p-5">
+      <h2 class="m-0 text-lg font-bold">{dict.privacyCloudflareHeading}</h2>
+      <p class="m-0 leading-relaxed">{dict.privacyCloudflareBody}</p>
+      <div class="alert-info text-sm">
+        <p class="m-0 font-bold">{privacyLabels.objectionHeading}</p>
+        <p class="m-0 mt-1 leading-relaxed">{privacyLabels.objectionBody}</p>
+      </div>
+    </section>
+
+    <section class="surface-card space-y-3 p-5">
+      <h2 class="m-0 text-lg font-bold">{dict.privacyRightsHeading}</h2>
+      <p class="m-0 leading-relaxed">{dict.privacyRightsBody}</p>
+      <p class="m-0">
+        <a
+          href={AEPD_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-secondary text-sm"
+        >
+          <span>{dict.privacyAepdLinkLabel}</span>
+          <span class="sr-only"> ({dict.externalNewTab})</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </p>
+    </section>
+
+    <div>
+      <a href={`/${lang}/`} class="btn-primary">{dict.guidesBackToApp}</a>
+    </div>
+  </article>
+</BaseLayout>

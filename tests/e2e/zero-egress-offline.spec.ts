@@ -1,0 +1,156 @@
+import { expect, test } from '@playwright/test';
+
+const LOCAL_ORIGIN = 'http://127.0.0.1:8788';
+
+test.describe('Zero Network Egress, Hardened _headers, #preset= Scrub & Offline Mode', () => {
+  test('emits strictly 0 external network requests and 0 CSP errors across all key routes', async ({
+    page,
+  }) => {
+    const externalRequests: string[] = [];
+    const cspErrors: string[] = [];
+
+    await page.addInitScript(() => {
+      (window as unknown as { __cspViolations: string[] }).__cspViolations = [];
+      document.addEventListener('securitypolicyviolation', (ev) => {
+        (window as unknown as { __cspViolations: string[] }).__cspViolations.push(
+          `${ev.violatedDirective}:${ev.blockedURI}`,
+        );
+      });
+    });
+
+    page.on('request', (req) => {
+      const url = req.url();
+      if (url.startsWith('data:') || url.startsWith('blob:')) return;
+      if (!url.startsWith(LOCAL_ORIGIN)) {
+        externalRequests.push(url);
+      }
+    });
+
+    page.on('console', (msg) => {
+      if (msg.type() === 'error' && /content security policy|csp/i.test(msg.text())) {
+        cspErrors.push(msg.text());
+      }
+    });
+
+    const routes = [
+      '/uk/',
+      '/ru/',
+      '/en/',
+      '/uk/privacy/',
+      '/uk/about/',
+      '/uk/guides/12v-dc-vs-230v-ac-xpon/',
+      '/uk/guides/cable-9v-12v-pd-multimeter/',
+      '/uk/guides/tariff-arbitrage-vs-night-recharge/',
+    ];
+
+    for (const route of routes) {
+      const resp = await page.goto(route, { waitUntil: 'networkidle' });
+      expect(resp?.status(), `HTTP status for ${route}`).toBe(200);
+      const violations = await page.evaluate(
+        () => (window as unknown as { __cspViolations?: string[] }).__cspViolations ?? [],
+      );
+      expect(violations, `CSP securitypolicyviolation events on ${route}`).toEqual([]);
+    }
+
+    expect(externalRequests, 'External network egress detected').toEqual([]);
+    expect(cspErrors, 'CSP violations detected in console').toEqual([]);
+  });
+
+  test('serves hardened dist/_headers via wrangler dev (CSP sha256, Permissions-Policy, sw.js no-cache)', async ({
+    request,
+  }) => {
+    const appResp = await request.get('/uk/');
+    expect(appResp.status()).toBe(200);
+    const headers = appResp.headers();
+
+    const csp = headers['content-security-policy'] ?? '';
+    expect(csp).toContain("default-src 'none'");
+    expect(csp).toContain("script-src 'self'");
+    expect(csp).toContain("'sha256-");
+    expect(csp).not.toContain("'unsafe-inline'");
+    expect(csp).not.toContain("'unsafe-eval'");
+    expect(csp).toContain("style-src 'self'");
+    expect(csp).toContain("object-src 'none'");
+
+    const perms = headers['permissions-policy'] ?? '';
+    expect(perms).toContain('geolocation=()');
+    expect(perms).toContain('camera=()');
+    expect(perms).toContain('microphone=()');
+    expect(perms).toContain('payment=()');
+    expect(perms).toContain('usb=()');
+    expect(perms).toContain('display-capture=()');
+    expect(perms).toContain('bluetooth=()');
+    expect(perms).not.toContain('interest-cohort=()');
+
+    expect(headers['referrer-policy']).toBe('no-referrer');
+    expect(headers['x-content-type-options']).toBe('nosniff');
+    expect(headers['x-frame-options']).toBe('DENY');
+
+    const swResp = await request.get('/sw.js');
+    expect(swResp.status()).toBe(200);
+    expect((swResp.headers()['cache-control'] ?? '').toLowerCase()).toContain('no-cache');
+  });
+
+  test('applies #preset= hash deep links and immediately scrubs URL hash via history.replaceState', async ({
+    page,
+  }) => {
+    await page.goto('/uk/#preset=xpon-12v-dc', { waitUntil: 'networkidle' });
+    await expect(page.getByText('33.93')).toBeVisible();
+    const hashAfterXpon = await page.evaluate(() => window.location.hash);
+    expect(hashAfterXpon).toBe('');
+
+    await page.goto('/uk/#preset=tariff-night-recharge', { waitUntil: 'networkidle' });
+    await expect(page.getByText('-10.22').first()).toBeVisible();
+    await expect(page.getByText('+2.45').first()).toBeVisible();
+    const hashAfterTariff = await page.evaluate(() => window.location.hash);
+    expect(hashAfterTariff).toBe('');
+  });
+
+  test('caches guides via button and operates fully in offline airplane mode (offline: true)', async ({
+    page,
+    context,
+  }) => {
+    await page.goto('/uk/', { waitUntil: 'networkidle' });
+
+    // Wait for Workbox Service Worker activation & reload so it controls the page
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.ready;
+    });
+    await page.reload({ waitUntil: 'networkidle' });
+
+    // Open Guides tab and save all guides offline
+    await page.getByRole('tab', { name: 'Поради' }).click();
+    const saveBtn = page.getByRole('button', { name: /Зберегти всі гайди офлайн/i });
+    await expect(saveBtn).toBeVisible();
+    await saveBtn.click();
+    await expect(page.getByText(/Гайди збережено для офлайн-доступу/i)).toBeVisible({
+      timeout: 15000,
+    });
+
+    // Switch browser context to offline airplane mode (before visiting OSBB to verify cold precache!)
+    await context.setOffline(true);
+
+    // Cold offline test: "Для ОСББ" must render offline without any prior online visit
+    await page.getByRole('button', { name: 'Для ОСББ' }).click();
+    await expect(page.getByText(/Калькулятор частки квартири/i)).toBeVisible();
+
+    // Reload App Shell completely offline
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.getByRole('status').filter({ hasText: 'Офлайн' })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Енергія' })).toBeVisible();
+
+    // Open a cached 0-JS guide article while completely offline
+    await page.goto('/uk/guides/12v-dc-vs-230v-ac-xpon/', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('12V DC');
+
+    await context.setOffline(false);
+
+    // Visit /ru/ online so Workbox runtimeCaching stores both the document and ru.*.js, then verify offline
+    await page.goto('/ru/', { waitUntil: 'networkidle' });
+    await expect(page.getByRole('tab', { name: 'Энергия' })).toBeVisible();
+    await context.setOffline(true);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.getByRole('tab', { name: 'Энергия' })).toBeVisible();
+    await context.setOffline(false);
+  });
+});

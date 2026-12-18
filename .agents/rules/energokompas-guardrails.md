@@ -1,0 +1,13 @@
+---
+trigger: always_on
+description: Permanent compliance, OPSEC, and SDD/TDD guardrails for Home Energy Compass (Energokompas)
+---
+
+# Energokompas Workspace Rules
+
+Follow all rules in `AGENTS.md`, `docs/SPEC.md`, `docs/COMPLIANCE.md`, and `docs/ARCHITECTURE.md` without exception.
+
+- **Devil's Advocate Mode:** Block any Red Zone request (monetization/donations/brands, backend/external egress/`?preset=`, prescriptive electrical/medical/expired-water advice, OPSEC geo/outage maps) and offer a Green Zone alternative.
+- **Zero-JS & Budget:** Static compliance and `/guides/*` pages MUST ship `0 KB JS`; App Shell Workbox `precache` MUST remain `<= 200 KB gzip`.
+- **Single Config Source:** Always read maintainer name, privacy email, and site URL from `src/core/config/site.ts`.
+- **Pure Core TDD:** Keep `src/core/` 100% pure (no DOM, React, Astro, or `Date.now()`), tested against Golden Suite A1–A6, B1–B5, C1–C4.

@@ -1,0 +1,209 @@
+---
+import '../styles/global.css';
+import { SITE_URL, STORAGE_KEY } from '../core/config/site.js';
+import { SUPPORTED_LOCALES } from '../core/i18n/index.js';
+import type { TranslationDict } from '../core/i18n/types.js';
+import Footer from '../components/static/Footer.astro';
+import IconSprite from '../components/static/IconSprite.astro';
+
+interface Props {
+  dict: TranslationDict;
+  title: string;
+  description: string;
+  canonicalPath: string;
+  routeSuffix?: string;
+  ogType?: 'website' | 'article';
+  jsonLd?: Record<string, unknown>;
+  allowScripts?: boolean;
+  showStaticHeader?: boolean;
+  hideFooterHumanitarian?: boolean;
+}
+
+const {
+  dict,
+  title,
+  description,
+  canonicalPath,
+  routeSuffix = '/',
+  ogType = 'website',
+  jsonLd,
+  allowScripts = false,
+  showStaticHeader = true,
+  hideFooterHumanitarian = false,
+} = Astro.props;
+
+const canonicalUrl = `${SITE_URL}${canonicalPath}`;
+const antiFoucScript = allowScripts
+  ? `try{var s=localStorage.getItem('${STORAGE_KEY}');if(s){if(s.indexOf('"high-contrast-light"')!==-1){document.documentElement.setAttribute('data-theme','high-contrast-light');}if(s.indexOf('"fontScale":"lg"')!==-1){document.documentElement.setAttribute('data-font-scale','lg');}}else if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches){document.documentElement.setAttribute('data-theme','high-contrast-light');}}catch(e){}`
+  : null;
+---
+<!doctype html>
+<html lang={dict.htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#121212" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="canonical" href={canonicalUrl} />
+
+    {SUPPORTED_LOCALES.map((loc) => (
+      <link rel="alternate" hreflang={loc} href={`${SITE_URL}/${loc}${routeSuffix}`} />
+    ))}
+    <link rel="alternate" hreflang="x-default" href={`${SITE_URL}/uk${routeSuffix}`} />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:locale" content={dict.ogLocale} />
+    <meta property="og:site_name" content={dict.siteName} />
+    <meta property="og:image" content={`${SITE_URL}/og/home-${dict.locale}.png`} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={`${SITE_URL}/og/home-${dict.locale}.png`} />
+
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    {antiFoucScript && <script is:inline set:html={antiFoucScript} />}
+  </head>
+  <body class="flex min-h-screen flex-col">
+    <IconSprite />
+    <a href="#main-content" class="skip-link">{dict.skipToContent}</a>
+
+    {showStaticHeader && (
+      <header class="chrome-bar sticky top-0 z-30 px-3 sm:px-4">
+        <div class="mx-auto flex h-16 max-w-4xl items-center justify-between gap-2">
+          <a
+            href={`/${dict.locale}/`}
+            class="tap-target inline-flex min-w-0 items-center gap-1.5 font-bold tracking-tight text-[var(--text-primary)] no-underline sm:gap-2"
+          >
+            <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-primary)] text-[var(--accent-on-primary)]">
+              <svg class="h-4 w-4" aria-hidden="true">
+                <use href="#ic-bolt" />
+              </svg>
+            </span>
+            <span class="truncate text-[13px] font-extrabold sm:text-base">{dict.siteName}</span>
+          </a>
+
+          <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <!-- Desktop 0-JS Language Dropdown -->
+            <details class="relative hidden sm:block">
+              <summary
+                aria-label={`${dict.langLabel}: ${dict.locale.toUpperCase()}`}
+                class="header-icon-btn"
+              >
+                <svg class="h-4 w-4 text-muted" aria-hidden="true">
+                  <use href="#ic-globe" />
+                </svg>
+                <span class="uppercase">{dict.locale}</span>
+                <span class="text-[11px] text-muted" aria-hidden="true">▾</span>
+              </summary>
+              <nav aria-label={dict.langLabel} class="header-popover">
+                {SUPPORTED_LOCALES.map((loc) => (
+                  <a
+                    href={`/${loc}${routeSuffix}`}
+                    hreflang={loc}
+                    aria-current={loc === dict.locale ? 'page' : undefined}
+                    class={
+                      loc === dict.locale
+                        ? 'header-popover-item header-popover-item-active'
+                        : 'header-popover-item'
+                    }
+                  >
+                    <span>
+                      {loc === 'uk' ? 'Українська' : loc === 'ru' ? 'Русский' : 'English'}
+                    </span>
+                    <span class="text-xs uppercase opacity-80">{loc}</span>
+                  </a>
+                ))}
+              </nav>
+            </details>
+
+            <!-- Pure CSS 0-JS 1-Button Icon Theme Switcher (48x48px) -->
+            <div class="theme-toggle-wrap">
+              <input
+                type="checkbox"
+                id="css-theme-light"
+                class="sr-only"
+                aria-label={`${dict.themeLabel}: ${dict.themeLight}`}
+              />
+              <label
+                for="css-theme-light"
+                title={dict.themeLight}
+                class="theme-toggle-label header-icon-btn px-0"
+              >
+                <svg class="theme-icon-sun h-5 w-5" aria-hidden="true">
+                  <use href="#ic-sun" />
+                </svg>
+                <svg class="theme-icon-moon h-5 w-5" aria-hidden="true">
+                  <use href="#ic-moon" />
+                </svg>
+                <span class="sr-only">{dict.themeLight}</span>
+              </label>
+            </div>
+
+            <!-- Mobile 0-JS Burger Menu (< 640px) -->
+            <details class="relative sm:hidden">
+              <summary aria-label={dict.menuOpenLabel} class="header-icon-btn px-0">
+                <svg class="h-5 w-5" aria-hidden="true">
+                  <use href="#ic-menu" />
+                </svg>
+              </summary>
+              <div class="header-popover min-w-[230px] space-y-2 p-3">
+                <div class="px-1 text-xs font-bold uppercase tracking-wider text-muted">
+                  {dict.langLabel}
+                </div>
+                <nav aria-label={dict.langLabel} class="grid gap-1">
+                  {SUPPORTED_LOCALES.map((loc) => (
+                    <a
+                      href={`/${loc}${routeSuffix}`}
+                      hreflang={loc}
+                      aria-current={loc === dict.locale ? 'page' : undefined}
+                      class={
+                        loc === dict.locale
+                          ? 'header-popover-item header-popover-item-active'
+                          : 'header-popover-item'
+                      }
+                    >
+                      <span>
+                        {loc === 'uk' ? 'Українська' : loc === 'ru' ? 'Русский' : 'English'}
+                      </span>
+                      <span class="text-xs uppercase opacity-80">{loc}</span>
+                    </a>
+                  ))}
+                </nav>
+                <div class="grid gap-1 border-t border-[var(--border-hairline)] pt-2">
+                  <a href={`/${dict.locale}/`} class="header-popover-item">
+                    {dict.navCalculator}
+                  </a>
+                  <a href={`/${dict.locale}/about/`} class="header-popover-item">
+                    {dict.navAbout}
+                  </a>
+                  <a href={`/${dict.locale}/privacy/`} class="header-popover-item">
+                    {dict.navPrivacy}
+                  </a>
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+      </header>
+    )}
+
+    {showStaticHeader ? (
+      <main id="main-content" class="mx-auto w-full max-w-4xl flex-1 px-4 py-6">
+        <slot />
+      </main>
+    ) : (
+      <slot />
+    )}
+
+    <Footer dict={dict} hideHumanitarianBanner={hideFooterHumanitarian} />
+  </body>
+</html>

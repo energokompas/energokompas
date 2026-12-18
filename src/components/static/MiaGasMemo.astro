@@ -1,0 +1,18 @@
+---
+import type { TranslationDict } from '../../core/i18n/types.js';
+
+interface Props {
+  dict: TranslationDict;
+}
+
+const { dict } = Astro.props;
+---
+<aside class="alert-warn space-y-2" role="note" aria-label={dict.miaGasTitle}>
+  <div class="flex items-center gap-2 font-bold text-base">
+    <svg class="h-5 w-5 shrink-0" aria-hidden="true"><use href="#ic-shield" /></svg>
+    <h2>{dict.miaGasTitle}</h2>
+  </div>
+  <ul class="m-0 list-disc space-y-1.5 pl-5 text-sm leading-snug">
+    {dict.miaGasBody.split('\n').map((line) => <li>{line}</li>)}
+  </ul>
+</aside>

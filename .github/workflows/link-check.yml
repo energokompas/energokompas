@@ -1,0 +1,48 @@
+name: Weekly Official External Link Check
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+jobs:
+  check-links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check official HTTPS links in guides and site config
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const path = require("node:path");
+            const urls = new Set();
+            const collect = (dir) => {
+              for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+                const p = path.join(dir, e.name);
+                if (e.isDirectory()) collect(p);
+                else if (/\.(md|ts)$/.test(e.name)) {
+                  const txt = fs.readFileSync(p, "utf8");
+                  for (const m of txt.matchAll(/https:\/\/[^\s"\x27)>]+/g)) {
+                    urls.add(m[0].replace(/[.,;]+$/, ""));
+                  }
+                }
+              }
+            };
+            collect("src/content/guides");
+            collect("src/core/config");
+            Promise.all([...urls].map(async (u) => {
+              if (u.includes("example.invalid") || u.includes("workers.dev")) return;
+              try {
+                const r = await fetch(u, { method: "HEAD", redirect: "follow" });
+                if (r.status >= 400 && r.status !== 405 && r.status !== 403) {
+                  console.error("BROKEN:", r.status, u);
+                  process.exitCode = 1;
+                } else {
+                  console.log("OK:", r.status, u);
+                }
+              } catch (err) {
+                console.error("ERR:", u, err.message);
+                process.exitCode = 1;
+              }
+            }));
+          '

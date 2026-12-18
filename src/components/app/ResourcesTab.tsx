@@ -1,0 +1,1398 @@
+import { Suspense, lazy, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { calculateAutonomy } from '../../core/energy/index.js';
+import {
+  addCalendarMonthsIso,
+  calculateBatteryStoragePlan,
+  calculateWaterReserve,
+  estimateGeneratorFuel,
+  estimateHybridGenStationCycle,
+  evaluateTapWaterTimer,
+  generateIcsCalendar,
+} from '../../core/resources/index.js';
+import type {
+  GeneratorLoadPct,
+  WaterPreset,
+  WaterViewMode,
+} from '../../core/resources/types.js';
+import {
+  calculateFuelAndGeneratorPlan,
+  evaluateFridgeOutage,
+  type FreezerLoadLevel,
+  type FuelType,
+} from '../../core/v2/index.js';
+import { encodeSnapshotHash } from '../../core/state/index.js';
+import { AlertBanner } from './AlertBanner.js';
+import { FormulaDetails } from './FormulaDetails.js';
+import { shareOrDownloadIcs } from './icsExport.js';
+import { ModeTabs } from './ModeTabs.js';
+import { NumericInput } from './NumericInput.js';
+import { ResourcesFifoSection } from './ResourcesFifoSection.js';
+import { ResourcesRoomCoolingSection } from './ResourcesRoomCoolingSection.js';
+import { triggerScopedPrint } from './printTarget.js';
+import { getUtcDtstamp, useApp } from './stateContext.js';
+
+const OsbbToolsHub = lazy(() => import('../osbb/OsbbToolsHub.js'));
+
+function formatHumanIsoDate(iso: string, locale: string): string {
+  const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!parts) return iso;
+  return locale === 'en' ? iso : `${parts[3]}.${parts[2]}.${parts[1]}`;
+}
+
+export function ResourcesTab() {
+  const { state, dispatch, dict, todayIso, lastPresetId, osbbFocusSeq } = useApp();
+  const r = state.resources;
+  const chem = state.energy.chemistry;
+  const [printSlot, setPrintSlot] = useState<HTMLElement | null>(null);
+  const [iosPrintBlocked, setIosPrintBlocked] = useState(false);
+  const [osbbOpen, setOsbbOpen] = useState(
+    lastPresetId === 'osbb-share' || lastPresetId === 'osbb-gen' || osbbFocusSeq > 0,
+  );
+  useEffect(() => {
+    setPrintSlot(document.getElementById('ek-print-root'));
+  }, []);
+  useEffect(() => {
+    if (lastPresetId === 'osbb-share' || lastPresetId === 'osbb-gen') {
+      setOsbbOpen(true);
+    } else if (lastPresetId === 'family-60plus-care') {
+      setOsbbOpen(false);
+    }
+  }, [lastPresetId]);
+  useEffect(() => {
+    if (osbbFocusSeq > 0) {
+      setOsbbOpen(true);
+      window.setTimeout(() => {
+        document.getElementById('osbb-hub-section')?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start',
+        });
+      }, 60);
+    }
+  }, [osbbFocusSeq]);
+  const [icsStatus, setIcsStatus] = useState<string | null>(null);
+  const [copyStatus, setCopyStatus] = useState<string | null>(null);
+  const [genIcsStatus, setGenIcsStatus] = useState<string | null>(null);
+  const [nowMs, setNowMs] = useState<number | null>(null);
+  const [moreToolsOpen, setMoreToolsOpen] = useState(
+    () => lastPresetId === 'room-cooling',
+  );
+
+  useEffect(() => {
+    setNowMs(Date.now());
+    const id = window.setInterval(() => setNowMs(Date.now()), 60_000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  useEffect(() => {
+    if (lastPresetId === 'room-cooling') {
+      setMoreToolsOpen(true);
+    }
+  }, [lastPresetId]);
+
+  const isSimple = state.uiMode === 'simple';
+  const tapWaterTimer = evaluateTapWaterTimer({
+    filledAtMs: r.tapWaterFilledAtMs,
+    nowMs: nowMs ?? r.tapWaterFilledAtMs ?? 0,
+  });
+
+  const e = state.energy;
+  const autonomy = calculateAutonomy({
+    capacityWh: e.capacityWh,
+    chemistry: e.chemistry,
+    dod: e.dod,
+    soh: e.soh,
+    tempC: e.tempC,
+    acEff: e.acEff,
+    dcEff: e.dcEff,
+    idleW: e.idleW,
+    dcIdleW: e.dcIdleW,
+    peukertExponent: e.peukertExponent,
+    acLoadW: e.acLoadW,
+    dcLoadW: e.xponLoadW,
+    mode: e.coeffMode,
+  });
+
+  const storage = calculateBatteryStoragePlan({
+    chemistry: chem,
+    startDateIso: r.storageStartDateIso,
+    startSocPct: r.storageStartSocPct,
+    selfDischargePctPerMonth: r.storageSelfDischargePerMo,
+  });
+
+  const water = calculateWaterReserve({
+    preset: r.waterPreset,
+    viewMode: r.waterViewMode,
+    adults: r.adults,
+    childrenAndNursing: r.childrenAndNursing,
+    ambientTempC: r.ambientTempC,
+    sealedBottledL: r.sealedBottledL,
+    tapDrinkingL: r.tapDrinkingL,
+    tapWaterAgeHours: r.tapWaterAgeHours,
+    technicalWaterL: r.technicalWaterL,
+    petsWeightKg: r.petsWeightKg,
+  });
+
+  const genFuelCalc = estimateGeneratorFuel({
+    ratedKw: state.v2.genRatedKw,
+    loadPct: state.v2.genLoadPct,
+    fuelPriceUahPerL: state.v2.genFuelPrice,
+    tankLiters: state.v2.genTankLiters,
+    groupTotalLiters: state.v2.genGroupLiters,
+  });
+
+  const hybridCycle = estimateHybridGenStationCycle({
+    ratedKw: state.v2.genRatedKw,
+    directLoadW: state.v2.hybridDirectW,
+    chargeLoadPct: 75,
+    fuelPriceUahPerL: state.v2.genFuelPrice,
+  });
+
+  const hasTapWater = r.tapDrinkingL > 0;
+  const humanCheckDate = formatHumanIsoDate(storage.nextCheckDateIso, dict.locale);
+
+  const fuelGen = calculateFuelAndGeneratorPlan({
+    fuelType: state.v2.fuelType,
+    storageDateIso: state.v2.fuelStorageDateIso,
+    currentDateIso: todayIso,
+    fuelLiters: state.v2.fuelLiters,
+    engineHoursTotal: state.v2.genEngineHours,
+    lastOilChangeHours: state.v2.genLastOilHours,
+    oilIntervalHours: state.v2.genOilIntervalHours,
+  });
+
+  const fridgeTimer = evaluateFridgeOutage({
+    elapsedHours: state.v2.fridgeElapsedHours,
+    fridgeDoorOpened: state.v2.fridgeDoorOpened,
+    freezerLoad: state.v2.fridgeFreezerLoad,
+    above4CHours: state.v2.fridgeAbove4CHours,
+    ambientTempC: state.v2.fridgeAmbientTempC,
+  });
+  const intervalLabel = `${dict.inMonthsPrefix} ${storage.checkIntervalMonths} ${dict.paybackMonthsUnit}`;
+
+  const handleExportIcs = async () => {
+    const ics = generateIcsCalendar({
+      dtstampUtc: getUtcDtstamp(),
+      events: [
+        {
+          stableKey: `battery-storage-${chem.toLowerCase()}`,
+          startDateIso: storage.nextCheckDateIso,
+          summary: `${dict.icsEventSummaryPrefix} (${chem})`,
+          description: `${dict.storageProjectedSocLabel}: ${storage.projectedSocPct.toFixed(1)}%; ${dict.storageTargetRange}: ${storage.targetSocRangePct[0]}-${storage.targetSocRangePct[1]}%; ${dict.storageTempRange}: +${storage.tempRangeC[0]}..+${storage.tempRangeC[1]} C.`,
+        },
+      ],
+    });
+
+    const filename = `energokompas-battery-${storage.nextCheckDateIso}.ics`;
+    await shareOrDownloadIcs({
+      icsContent: ics,
+      filename,
+      shareTitle: dict.icsEventSummaryPrefix,
+    });
+    setIcsStatus(dict.icsExportDone);
+  };
+
+  return (
+    <div className="space-y-6">
+      <header className="space-y-1.5">
+        <h1 className="m-0 text-2xl font-extrabold tracking-tight sm:text-3xl">
+          {dict.resourcesTitle}
+        </h1>
+        <p className="m-0 text-base leading-relaxed text-muted">{dict.resourcesIntro}</p>
+      </header>
+
+      {/* Executive Hero Summary Dashboard — Instant Plain-Language Answer */}
+      <section className="hero-dashboard space-y-4" aria-labelledby="resources-hero-heading">
+        <h2
+          id="resources-hero-heading"
+          className="m-0 text-sm font-bold uppercase tracking-wider text-muted"
+        >
+          {dict.summaryHeroTitle}
+        </h2>
+
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div className="metric-hero-accent flex flex-col justify-between gap-1.5">
+            <div className="text-xs font-bold text-[var(--accent-primary)]">
+              {dict.waterReserveDaysLabel}
+            </div>
+            <div className="text-2xl font-extrabold text-[var(--accent-primary)] tabular-nums">
+              {water.activeReserveDays !== null
+                ? `${water.activeReserveDays.toFixed(1)} ${dict.bottleneckUnitDays}`
+                : '—'}
+            </div>
+          </div>
+
+          <div className="metric-hero flex flex-col justify-between gap-1.5">
+            <div className="text-xs font-semibold text-muted">{dict.waterDailyNeedLabel}</div>
+            <div className="text-2xl font-extrabold tabular-nums">
+              {water.activeDailyL.toFixed(1)} {dict.litersPerDayUnit}
+            </div>
+          </div>
+
+          <div className="metric-hero flex flex-col justify-between gap-1.5">
+            <div className="text-xs font-semibold text-muted">{dict.storageNextCheckLabel}</div>
+            <div className="text-xl font-extrabold tabular-nums">
+              {humanCheckDate} · {storage.projectedSocPct.toFixed(0)}%
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Group 1: Safety, Warmth & Battery */}
+      <h2 className="m-0 pt-1 text-xs font-extrabold tracking-wider text-muted uppercase">
+        {dict.resGroupSafetyWarmth}
+      </h2>
+
+      {/* 1. Off-season Battery Storage + .ics Export */}
+      <section className="surface-card space-y-5 p-5 sm:p-6" aria-labelledby="storage-heading">
+        <div className="flex items-start gap-3">
+          <span className="step-badge" aria-hidden="true">
+            1
+          </span>
+          <div className="space-y-0.5">
+            <h2 id="storage-heading" className="m-0 text-lg font-bold sm:text-xl">
+              {dict.storageTitle}
+            </h2>
+            <p className="m-0 text-sm leading-relaxed text-muted">{dict.storageSubtitle}</p>
+          </div>
+        </div>
+
+        <div className="grid gap-3 text-sm sm:grid-cols-3">
+          <div className="surface-elevated flex items-center justify-between gap-2 p-3">
+            <div>
+              <div className="text-xs text-muted">{dict.storageLinkedChemistry}</div>
+              <div className="font-bold">{chem}</div>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                dispatch({ type: 'SET_TAB', tab: 'energy' });
+                window.requestAnimationFrame(() => {
+                  document.getElementById('station-heading')?.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start',
+                  });
+                });
+              }}
+              className="btn-secondary px-2.5 py-1 text-xs"
+            >
+              {dict.editInEnergyBtn}
+            </button>
+          </div>
+          <div className="surface-elevated p-3">
+            <div className="text-xs text-muted">{dict.storageTargetRange}</div>
+            <div className="font-bold tabular-nums">
+              {storage.targetSocRangePct[0] === storage.targetSocRangePct[1]
+                ? `${storage.targetSocRangePct[0]}% (min ${storage.minSafeSocPct}%)`
+                : `${storage.targetSocRangePct[0]}–${storage.targetSocRangePct[1]}%`}
+            </div>
+          </div>
+          <div className="surface-elevated p-3">
+            <div className="text-xs text-muted">{dict.storageTempRange}</div>
+            <div className="font-bold tabular-nums">
+              +{storage.tempRangeC[0]}…+{storage.tempRangeC[1]} °C
+            </div>
+          </div>
+        </div>
+
+        <div className="grid items-end gap-3 sm:grid-cols-3">
+          <div>
+            <label htmlFor="st-soc" className="mb-1 block text-xs font-semibold text-muted">
+              {dict.storageStartSocLabel}
+            </label>
+            <NumericInput
+              id="st-soc"
+              min={10}
+              max={100}
+              value={r.storageStartSocPct}
+              onChange={(storageStartSocPct) =>
+                dispatch({ type: 'PATCH_RESOURCES', patch: { storageStartSocPct } })
+              }
+            />
+          </div>
+          <div>
+            <label htmlFor="st-sd" className="mb-1 block text-xs font-semibold text-muted">
+              {dict.storageSelfDischargeLabel}
+            </label>
+            <NumericInput
+              id="st-sd"
+              min={0.1}
+              max={20}
+              step={0.1}
+              value={r.storageSelfDischargePerMo}
+              onChange={(storageSelfDischargePerMo) =>
+                dispatch({ type: 'PATCH_RESOURCES', patch: { storageSelfDischargePerMo } })
+              }
+            />
+          </div>
+          <div>
+            <label htmlFor="st-date" className="mb-1 block text-xs font-semibold text-muted">
+              {dict.storageStartDateLabel}
+            </label>
+            <input
+              id="st-date"
+              type="date"
+              value={r.storageStartDateIso}
+              onChange={(ev) =>
+                dispatch({
+                  type: 'PATCH_RESOURCES',
+                  patch: { storageStartDateIso: ev.target.value || r.storageStartDateIso },
+                })
+              }
+              className="field-input"
+            />
+          </div>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="surface-elevated p-3.5">
+            <div className="text-xs text-muted">{dict.storageProjectedSocLabel}</div>
+            <div className="text-xl font-extrabold tabular-nums">
+              {storage.projectedSocPct.toFixed(1)}%
+            </div>
+          </div>
+          <div className="surface-elevated p-3.5">
+            <div className="text-xs text-muted">{dict.storageNextCheckLabel}</div>
+            <div className="text-xl font-extrabold text-[var(--accent-primary)] tabular-nums">
+              {humanCheckDate} · {intervalLabel}
+            </div>
+          </div>
+        </div>
+
+        {storage.needsBmsCalibrationMemo && (
+          <p className="surface-elevated m-0 p-3 text-xs leading-relaxed text-muted">
+            {dict.storageBmsMemo}
+          </p>
+        )}
+        <p className="surface-elevated m-0 p-3 text-xs leading-relaxed text-muted">
+          {dict.storageOffHint}
+        </p>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <button type="button" onClick={handleExportIcs} className="btn-primary text-sm">
+            <svg className="h-5 w-5" aria-hidden="true">
+              <use href="#ic-calendar" />
+            </svg>
+            <span>{dict.icsExportBtn}</span>
+          </button>
+          {icsStatus && (
+            <span role="status" aria-live="polite" className="text-xs font-bold text-[var(--ok-text)]">
+              {icsStatus}
+            </span>
+          )}
+        </div>
+
+        <FormulaDetails summary={dict.formulaToggleLabel}>
+          <p className="m-0 tabular-nums">
+            {storage.startSocPct}% − {storage.selfDischargePctPerMonth}% ×{' '}
+            {storage.checkIntervalMonths} = <strong>{storage.projectedSocPct.toFixed(1)}%</strong>{' '}
+            (min {storage.minSafeSocPct}%).
+          </p>
+        </FormulaDetails>
+      </section>
+
+      {/* Group 2: Water, Food & Fridge */}
+      <h2 className="m-0 pt-1 text-xs font-extrabold tracking-wider text-muted uppercase">
+        {dict.resGroupWaterFridge}
+      </h2>
+
+      {/* 2. Water Reserve Calculator */}
+      <section className="surface-card space-y-5 p-5 sm:p-6" aria-labelledby="water-heading">
+        <div className="flex items-start gap-3">
+          <span className="step-badge" aria-hidden="true">
+            2
+          </span>
+          <div className="space-y-0.5">
+            <h2 id="water-heading" className="m-0 text-lg font-bold sm:text-xl">
+              {dict.waterTitle}
+            </h2>
+            <p className="m-0 text-sm leading-relaxed text-muted">{dict.waterSubtitle}</p>
+          </div>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <ModeTabs<WaterPreset>
+            label={dict.waterTitle}
+            caption={dict.waterNormCaption}
+            value={r.waterPreset}
+            onChange={(waterPreset) => dispatch({ type: 'PATCH_RESOURCES', patch: { waterPreset } })}
+            options={[
+              { value: 'kmu_261', label: dict.waterPresetKmu261 },
+              { value: 'household_min', label: dict.waterPresetHousehold },
+            ]}
+          />
+
+          <ModeTabs<WaterViewMode>
+            label={dict.waterScopeCaption}
+            caption={dict.waterScopeCaption}
+            value={r.waterViewMode}
+            onChange={(waterViewMode) =>
+              dispatch({ type: 'PATCH_RESOURCES', patch: { waterViewMode } })
+            }
+            options={[
+              { value: 'drinking', label: dict.waterViewDrinking },
+              { value: 'drinking_cooking', label: dict.waterViewCooking },
+              { value: 'full_emergency', label: dict.waterViewFull },
+            ]}
+            isModified={r.waterViewMode !== 'drinking' || r.waterPreset !== 'household_min'}
+            modifiedBadgeLabel={dict.customDeviationBadge}
+            resetLabel={dict.resetDefaults}
+            onReset={() =>
+              dispatch({
+                type: 'PATCH_RESOURCES',
+                patch: { waterPreset: 'household_min', waterViewMode: 'drinking' },
+              })
+            }
+          />
+        </div>
+
+        <div className="grid items-end gap-3 sm:grid-cols-3">
+          <div>
+            <label htmlFor="wt-adults" className="mb-1 block text-xs font-semibold text-muted">
+              {dict.waterAdultsLabel}
+            </label>
+            <NumericInput
+              id="wt-adults"
+              min={0}
+              max={50}
+              value={r.adults}
+              onChange={(v) =>
+                dispatch({ type: 'PATCH_RESOURCES', patch: { adults: Math.floor(v) } })
+              }
+            />
+          </div>
+          <div>
+            <label htmlFor="wt-child" className="mb-1 block text-xs font-semibold text-muted">
+              {dict.waterChildrenLabel}
+            </label>
+            <NumericInput
+              id="wt-child"
+              min={0}
+              max={50}
+              value={r.childrenAndNursing}
+              onChange={(v) =>
+                dispatch({
+                  type: 'PATCH_RESOURCES',
+                  patch: { childrenAndNursing: Math.floor(v) },
+                })
+              }
+            />
+          </div>
+          <div>
+            <label htmlFor="wt-temp" className="mb-1 block text-xs font-semibold text-muted">
+              {dict.waterTempLabel}
+            </label>
+            <NumericInput
+              id="wt-temp"
+              min={-20}
+              max={55}
+              value={r.ambientTempC}
+              onChange={(ambientTempC) =>
+                dispatch({ type: 'PATCH_RESOURCES', patch: { ambientTempC } })
+              }
+            />
+          </div>
+        </div>
+
+        {water.heatMultiplier === 2 && (
+          <div className="alert-warn text-sm font-semibold" role="status">
+            {dict.waterHeatMultiplierActive}
+          </div>
+        )}
+
+        <div className="grid items-end gap-3 sm:grid-cols-4">
+          <div>
+            <label htmlFor="wt-sealed" className="mb-1 block text-xs font-semibold text-muted">
+              {dict.waterSealedLabel}
+            </label>
+            <NumericInput
+              id="wt-sealed"
+              min={0}
+              max={10000}
+              step={0.5}
+              value={r.sealedBottledL}
+              onChange={(sealedBottledL) =>
+                dispatch({ type: 'PATCH_RESOURCES', patch: { sealedBottledL } })
+              }
+            />
+          </div>
+          <div>
+            <label htmlFor="wt-tap" className="mb-1 block text-xs font-semibold text-muted">
+              {dict.waterTapLabel}
+            </label>
+            <NumericInput
+              id="wt-tap"
+              min={0}
+              max={10000}
+              step={0.5}
+              value={r.tapDrinkingL}
+              onChange={(tapDrinkingL) =>
+                dispatch({ type: 'PATCH_RESOURCES', patch: { tapDrinkingL } })
+              }
+            />
+          </div>
+          <div>
+            <label htmlFor="wt-age" className="mb-1 block text-xs font-semibold text-muted">
+              {dict.waterTapAgeLabel}
+            </label>
+            {hasTapWater ? (
+              <NumericInput
+                id="wt-age"
+                min={0}
+                max={720}
+                step={1}
+                value={r.tapWaterAgeHours}
+                onChange={(tapWaterAgeHours) =>
+                  dispatch({ type: 'PATCH_RESOURCES', patch: { tapWaterAgeHours } })
+                }
+              />
+            ) : (
+              <input
+                id="wt-age"
+                type="number"
+                disabled
+                value={0}
+                className="field-input cursor-not-allowed opacity-55"
+              />
+            )}
+          </div>
+          <div>
+            <label htmlFor="wt-tech" className="mb-1 block text-xs font-semibold text-muted">
+              {dict.waterTechnicalLabel}
+            </label>
+            <NumericInput
+              id="wt-tech"
+              min={0}
+              max={10000}
+              step={1}
+              value={r.technicalWaterL}
+              onChange={(technicalWaterL) =>
+                dispatch({ type: 'PATCH_RESOURCES', patch: { technicalWaterL } })
+              }
+            />
+          </div>
+        </div>
+
+        {hasTapWater && water.tapWaterExpired24h && (
+          <AlertBanner tier="danger" badge={dict.alertBadgeDanger}>
+            <span className="font-bold">{dict.waterExpired24hAlert}</span>
+          </AlertBanner>
+        )}
+
+        {hasTapWater && water.tapWaterNearExpiry20h && (
+          <AlertBanner tier="warn" badge={dict.alertBadgeWarn} role="status">
+            {dict.waterNear20hAlert}
+          </AlertBanner>
+        )}
+
+        <div className="surface-elevated space-y-2.5 p-3.5" aria-live="polite">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-sm font-bold">{dict.tapWaterTimerTitle}</span>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const ts = Date.now();
+                  setNowMs(ts);
+                  dispatch({
+                    type: 'PATCH_RESOURCES',
+                    patch: { tapWaterFilledAtMs: ts, tapWaterAgeHours: 0 },
+                  });
+                }}
+                className="btn-secondary px-3 py-2 text-xs font-bold"
+              >
+                {dict.tapWaterTimerStartBtn}
+              </button>
+              {tapWaterTimer.active && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    dispatch({ type: 'PATCH_RESOURCES', patch: { tapWaterFilledAtMs: null } })
+                  }
+                  className="btn-chip px-3 py-2 text-xs"
+                >
+                  {dict.tapWaterTimerResetBtn}
+                </button>
+              )}
+            </div>
+          </div>
+          {!tapWaterTimer.active ? (
+            <p className="m-0 text-xs text-muted">{dict.tapWaterTimerIdle}</p>
+          ) : tapWaterTimer.status === 'expired_24h' ? (
+            <div className="alert-danger py-2 px-3 text-xs font-bold">
+              {dict.tapWaterTimerExpired.replace(
+                '{elapsed}',
+                tapWaterTimer.elapsedHours.toFixed(1),
+              )}
+            </div>
+          ) : tapWaterTimer.status === 'warn_20h' ? (
+            <div className="alert-warn py-2 px-3 text-xs font-semibold">
+              {dict.tapWaterTimerWarn
+                .replace('{elapsed}', tapWaterTimer.elapsedHours.toFixed(1))
+                .replace('{h}', tapWaterTimer.remainingHours.toFixed(1))}
+            </div>
+          ) : (
+            <p className="m-0 text-xs font-semibold text-[var(--ok-text)] tabular-nums">
+              {dict.tapWaterTimerFresh.replace('{h}', tapWaterTimer.remainingHours.toFixed(1))}
+            </p>
+          )}
+          <p className="m-0 text-xs leading-relaxed text-muted">
+            {dict.tapWaterTimerConditionsHint}
+          </p>
+        </div>
+
+        <AlertBanner
+          tier="info"
+          badge={dict.alertBadgeInfo}
+          detailsLabel={dict.legalDetailsToggle}
+          detailsContent={dict.waterTruckClarityNote}
+        >
+          {dict.water24hSafetyNote}
+        </AlertBanner>
+
+        <div className="grid items-end gap-3 sm:grid-cols-2">
+          <div>
+            <label htmlFor="wt-pets" className="mb-1 block text-xs font-semibold text-muted">
+              {dict.waterPetsWeightLabel}
+            </label>
+            <NumericInput
+              id="wt-pets"
+              min={0}
+              max={200}
+              step={1}
+              value={r.petsWeightKg}
+              onChange={(petsWeightKg) =>
+                dispatch({ type: 'PATCH_RESOURCES', patch: { petsWeightKg } })
+              }
+            />
+            <p className="mt-1 mb-0 text-[11px] text-muted">
+              {dict.waterPetsNote}
+              {r.petsWeightKg > 0 && r.ambientTempC >= 30 ? ` ${dict.waterPetsHeatHint}` : ''}
+            </p>
+          </div>
+          <div className="surface-elevated p-3 text-xs tabular-nums">
+            <span className="text-muted">{dict.waterContainersLabel}: </span>
+            <strong>
+              {water.bottles6L} × 6 {dict.litersUnit} · {water.canisters20L} × 20 {dict.litersUnit} (
+              {water.totalWeightKg} {dict.kgUnit})
+            </strong>
+          </div>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div className="metric-hero">
+            <div className="text-xs text-muted">
+              {r.waterViewMode === 'full_emergency'
+                ? dict.waterTotalStockLabel
+                : dict.waterSafeDrinkingLabel}
+            </div>
+            <div className="text-xl font-extrabold tabular-nums">
+              {r.waterViewMode === 'full_emergency'
+                ? `${water.safeDrinkingStockL.toFixed(1)} + ${water.effectiveTechnicalStockL.toFixed(1)} ${dict.litersUnit}`
+                : `${water.safeDrinkingStockL.toFixed(1)} ${dict.litersUnit}`}
+            </div>
+          </div>
+          <div className="metric-hero">
+            <div className="text-xs text-muted">{dict.waterDailyNeedLabel}</div>
+            <div className="text-xl font-extrabold tabular-nums">
+              {water.activeDailyL.toFixed(1)} {dict.litersPerDayUnit}
+            </div>
+          </div>
+          <div className="metric-hero-accent">
+            <div className="text-xs font-semibold text-[var(--accent-primary)]">
+              {dict.waterReserveDaysLabel}
+            </div>
+            <div className="text-xl font-extrabold text-[var(--accent-primary)] tabular-nums">
+              {water.activeReserveDays !== null
+                ? `${water.activeReserveDays.toFixed(1)} ${dict.bottleneckUnitDays}`
+                : '—'}
+            </div>
+          </div>
+        </div>
+
+        <FormulaDetails summary={dict.formulaToggleLabel}>
+          <p className="m-0 tabular-nums">
+            {dict.waterViewDrinking}: {water.drinkingDailyL.toFixed(1)} {dict.litersPerDayUnit} ·{' '}
+            {dict.waterViewCooking}: {water.drinkingAndCookingDailyL.toFixed(1)}{' '}
+            {dict.litersPerDayUnit} · {dict.waterViewFull}: {water.fullEmergencyDailyL.toFixed(1)}{' '}
+            {dict.litersPerDayUnit} (×{water.heatMultiplier}).
+          </p>
+        </FormulaDetails>
+      </section>
+
+      {/* 3. Static DSNS / MIA Order No. 1417 §2.11 Memo (Tier 1 Life Threat — NEVER collapsed) */}
+      <AlertBanner
+        tier="danger"
+        badge={dict.alertBadgeDanger}
+        title={dict.miaGasTitle}
+        role="note"
+      >
+        <ul className="m-0 list-disc space-y-1.5 pl-5 text-sm leading-snug">
+          {dict.miaGasBody.split('\n').map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      </AlertBanner>
+
+      {/* 4. FDA / USDA 4 / 24 / 48 h Fridge Safety Reference + Offline Outage Timer (v2.1B-C) */}
+      <section className="surface-card space-y-4 p-5 sm:p-6" aria-label={dict.fdaFridgeTitle}>
+        <h2 className="m-0 text-lg font-bold">{dict.fdaFridgeTitle}</h2>
+        <ul className="m-0 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-muted">
+          {dict.fdaFridgeBody.split('\n').map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+
+        <div className="surface-elevated space-y-3 p-4">
+          <h3 className="m-0 text-sm font-bold">{dict.fridgeTimerTitle}</h3>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div>
+              <label htmlFor="fridge-elapsed" className="mb-1 block text-xs font-semibold text-muted">
+                {dict.fridgeElapsedLabel}
+              </label>
+              <NumericInput
+                id="fridge-elapsed"
+                min={0}
+                max={120}
+                step={0.5}
+                value={state.v2.fridgeElapsedHours}
+                onChange={(fridgeElapsedHours) =>
+                  dispatch({ type: 'PATCH_V2', patch: { fridgeElapsedHours } })
+                }
+              />
+            </div>
+            <div>
+              <label htmlFor="fridge-freezer-load" className="mb-1 block text-xs font-semibold text-muted">
+                {dict.fridgeFreezerLoadLabel}
+              </label>
+              <select
+                id="fridge-freezer-load"
+                value={state.v2.fridgeFreezerLoad}
+                onChange={(ev) =>
+                  dispatch({
+                    type: 'PATCH_V2',
+                    patch: { fridgeFreezerLoad: ev.target.value as FreezerLoadLevel },
+                  })
+                }
+                className="input-base"
+              >
+                <option value="full">{dict.fridgeFreezerFull}</option>
+                <option value="half">{dict.fridgeFreezerHalf}</option>
+              </select>
+            </div>
+            <div>
+              <label htmlFor="fridge-above4" className="mb-1 block text-xs font-semibold text-muted">
+                {dict.fridgeAbove4CLabel}
+              </label>
+              <NumericInput
+                id="fridge-above4"
+                min={0}
+                max={48}
+                step={0.5}
+                value={state.v2.fridgeAbove4CHours}
+                onChange={(fridgeAbove4CHours) =>
+                  dispatch({ type: 'PATCH_V2', patch: { fridgeAbove4CHours } })
+                }
+              />
+            </div>
+            <div>
+              <label htmlFor="fridge-amb" className="mb-1 block text-xs font-semibold text-muted">
+                {dict.fridgeAmbientHotLabel}
+              </label>
+              <NumericInput
+                id="fridge-amb"
+                min={0}
+                max={50}
+                step={1}
+                value={state.v2.fridgeAmbientTempC}
+                onChange={(fridgeAmbientTempC) =>
+                  dispatch({ type: 'PATCH_V2', patch: { fridgeAmbientTempC } })
+                }
+              />
+            </div>
+          </div>
+
+          {fridgeTimer.ambientHotLimitApplied && (
+            <div className="alert-warn text-xs font-bold">{dict.fridgeHotLimitBadge}</div>
+          )}
+
+          <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2.5 text-sm">
+            <input
+              type="checkbox"
+              checked={state.v2.fridgeDoorOpened}
+              onChange={(ev) =>
+                dispatch({ type: 'PATCH_V2', patch: { fridgeDoorOpened: ev.target.checked } })
+              }
+              className="h-5 w-5 rounded border-[var(--border-subtle)] accent-[var(--accent-primary)]"
+            />
+            <span>{dict.fridgeDoorOpenedLabel}</span>
+          </label>
+
+          <div
+            className={
+              fridgeTimer.fridgeStatus === 'DISCARD_RISK'
+                ? 'alert-danger text-sm font-semibold'
+                : fridgeTimer.fridgeStatus === 'CAUTION'
+                  ? 'alert-warn text-sm font-semibold'
+                  : 'alert-ok text-sm font-semibold'
+            }
+            role="status"
+          >
+            <div>
+              {fridgeTimer.fridgeStatus === 'DISCARD_RISK'
+                ? dict.fridgeStatusDiscard
+                : fridgeTimer.fridgeStatus === 'CAUTION'
+                  ? dict.fridgeStatusCaution
+                  : dict.fridgeStatusSafe}{' '}
+              ({fridgeTimer.fridgeRemainingHours.toFixed(1)} / {fridgeTimer.fridgeLimitHours} {dict.bottleneckUnitHours})
+            </div>
+            <div className="mt-1 text-xs font-normal">
+              {dict.fridgeFreezerLeftLabel}: {fridgeTimer.freezerRemainingHours.toFixed(1)} /{' '}
+              {fridgeTimer.freezerLimitHours} {dict.bottleneckUnitHours}
+            </div>
+          </div>
+          <p className="m-0 text-xs leading-relaxed text-muted">{dict.fridgeCyclicWarn}</p>
+          <p className="m-0 text-xs leading-relaxed text-muted">{dict.fridgeDiscardHint}</p>
+        </div>
+      </section>
+
+      {/* 5. Fridge Printable Card (A4) & Copy Plain-Text Memo */}
+      <section
+        id="fridge-card-section"
+        className="surface-card space-y-4 p-5 sm:p-6"
+        aria-label={dict.fridgeCardTitle}
+      >
+        <div className="space-y-1">
+          <h2 className="m-0 text-lg font-bold">{dict.fridgeCardTitle}</h2>
+          <p className="m-0 text-sm text-muted">{dict.fridgeCardSubtitle}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => triggerScopedPrint('fridge', () => setIosPrintBlocked(true))}
+            className="btn-primary text-sm"
+          >
+            {dict.fridgeCardPrintBtn}
+          </button>
+          <button
+            type="button"
+            onClick={async () => {
+              const acTxt =
+                autonomy.ac.conservativeHours !== null && autonomy.ac.realisticHours !== null
+                  ? `${autonomy.ac.conservativeHours.toFixed(1)}–${autonomy.ac.realisticHours.toFixed(1)} ${dict.bottleneckUnitHours}`
+                  : '—';
+              const dcTxt =
+                autonomy.dc.conservativeHours !== null && autonomy.dc.realisticHours !== null
+                  ? `${autonomy.dc.conservativeHours.toFixed(1)}–${autonomy.dc.realisticHours.toFixed(1)} ${dict.bottleneckUnitHours}`
+                  : '—';
+              const waterTxt =
+                water.drinkingDays !== null
+                  ? `${water.safeDrinkingStockL.toFixed(1)} ${dict.litersUnit} (~${water.drinkingDays.toFixed(1)} ${dict.bottleneckUnitDays})`
+                  : '—';
+              const memo = [
+                `${dict.siteName}`,
+                `${dict.acRuntimeLabel}: ${acTxt}`,
+                `${dict.dcRuntimeLabel}: ${dcTxt}`,
+                `${dict.waterSafeDrinkingLabel}: ${waterTxt}`,
+                '112 / 101 / 104',
+                dict.dsnsTitle,
+              ].join('\n');
+              try {
+                await navigator.clipboard.writeText(memo);
+                setCopyStatus(dict.fridgeCardCopied);
+              } catch {
+                setCopyStatus(null);
+              }
+            }}
+            className="btn-secondary text-sm"
+          >
+            {dict.fridgeCardCopyBtn}
+          </button>
+          {copyStatus && (
+            <span role="status" aria-live="polite" className="text-xs font-bold text-[var(--ok-text)]">
+              {copyStatus}
+            </span>
+          )}
+        </div>
+
+        {iosPrintBlocked && (
+          <AlertBanner tier="warn" badge={dict.alertBadgeWarn}>
+            <div className="space-y-2">
+              <p className="m-0">{dict.iosPrintBlockedHint}</p>
+              <button
+                type="button"
+                onClick={() => {
+                  const url = `${window.location.origin}/${dict.locale}/${encodeSnapshotHash(state)}`;
+                  void navigator.clipboard
+                    ?.writeText(url)
+                    .then(() => setCopyStatus(dict.fridgeCardCopied));
+                }}
+                className="btn-secondary text-xs"
+              >
+                {dict.copySnapshotSafariBtn}
+              </button>
+            </div>
+          </AlertBanner>
+        )}
+
+        {printSlot &&
+          createPortal(
+            <div data-print-surface="fridge" className="fridge-print-only hidden space-y-3">
+              <h3 className="m-0 text-xl font-extrabold">{dict.siteName}</h3>
+              <p className="m-0">
+                <strong>{dict.acRuntimeLabel}:</strong>{' '}
+                {autonomy.ac.conservativeHours !== null && autonomy.ac.realisticHours !== null
+                  ? `${autonomy.ac.conservativeHours.toFixed(1)}–${autonomy.ac.realisticHours.toFixed(1)} ${dict.bottleneckUnitHours}`
+                  : '—'}
+              </p>
+              <p className="m-0">
+                <strong>{dict.dcRuntimeLabel}:</strong>{' '}
+                {autonomy.dc.conservativeHours !== null && autonomy.dc.realisticHours !== null
+                  ? `${autonomy.dc.conservativeHours.toFixed(1)}–${autonomy.dc.realisticHours.toFixed(1)} ${dict.bottleneckUnitHours}`
+                  : '—'}
+              </p>
+              <p className="m-0">
+                <strong>{dict.waterSafeDrinkingLabel}:</strong>{' '}
+                {water.safeDrinkingStockL.toFixed(1)} {dict.litersUnit} ({water.bottles6L} × 6{' '}
+                {dict.litersUnit},{' '}
+                {water.drinkingDays !== null
+                  ? `≈${water.drinkingDays.toFixed(1)} ${dict.bottleneckUnitDays}`
+                  : '—'}
+                )
+              </p>
+              <p className="m-0 text-sm">
+                <strong>FDA/USDA:</strong> 4 / 24 / 48 {dict.bottleneckUnitHours} ·{' '}
+                {dict.powerReturnTitle}
+              </p>
+              <p className="fridge-emergency-num m-0 font-extrabold">101 · 102 · 103 · 104 · 112</p>
+              <p className="m-0 whitespace-pre-line font-semibold">{dict.fridgeCardPhonesLabel}</p>
+              <p className="m-0 text-sm font-semibold">1549 «СТРУМ»</p>
+              <p className="m-0 text-sm">{dict.dsnsBody.split('\n')[0]}</p>
+            </div>,
+            printSlot,
+          )}
+      </section>
+
+      {/* Group 3: Generator, Fuel & HOA (OSBB) */}
+      <h2 className="m-0 pt-1 text-xs font-extrabold tracking-wider text-muted uppercase">
+        {dict.resGroupGenFuel}
+      </h2>
+
+      {/* 6–7b: Generator/E10, FIFO & Room Cooling — grouped into 1 accordion in Simple mode */}
+      {(() => {
+        const extraTools = (
+          <div className="space-y-4">
+      {/* 6 (v2.0): E10 Fuel Rotation & Generator Engine Hours */}
+      <details className="surface-card overflow-hidden">
+        <summary className="accordion-summary">
+          <div className="min-w-0 flex-1 space-y-0.5">
+            <div className="font-bold leading-snug">{dict.genFuelTitle}</div>
+            <div className="text-xs leading-relaxed text-muted">{dict.genFuelSubtitle}</div>
+          </div>
+          <span className="accordion-chevron" aria-hidden="true">▾</span>
+        </summary>
+        <div className="accordion-body space-y-4">
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div>
+              <label htmlFor="v2-fuel-type" className="mb-1 block text-xs font-semibold text-muted">
+                {dict.fuelTypeLabel}
+              </label>
+              <select
+                id="v2-fuel-type"
+                value={state.v2.fuelType}
+                onChange={(ev) =>
+                  dispatch({ type: 'PATCH_V2', patch: { fuelType: ev.target.value as FuelType } })
+                }
+                className="field-select"
+              >
+                <option value="E10">{dict.fuelTypeE10}</option>
+                <option value="E0_A98">{dict.fuelTypeA98}</option>
+                <option value="DIESEL">{dict.fuelTypeDiesel}</option>
+              </select>
+            </div>
+            <div>
+              <label htmlFor="v2-fuel-date" className="mb-1 block text-xs font-semibold text-muted">
+                {dict.fuelStorageDateLabel}
+              </label>
+              <input
+                id="v2-fuel-date"
+                type="date"
+                value={state.v2.fuelStorageDateIso}
+                onChange={(ev) => {
+                  if (ev.target.value) {
+                    dispatch({ type: 'PATCH_V2', patch: { fuelStorageDateIso: ev.target.value } });
+                  }
+                }}
+                className="field-input"
+              />
+            </div>
+            <div className="metric-hero">
+              <div className="text-xs text-muted">{dict.fuelRotateByLabel}</div>
+              <div className="text-lg font-extrabold tabular-nums">
+                {formatHumanIsoDate(fuelGen.rotateByDateIso, dict.locale)}
+              </div>
+            </div>
+          </div>
+
+          {fuelGen.rotationDue && (
+            <div className="alert-danger text-sm font-semibold" role="alert">
+              {dict.fuelRotationDueAlert}
+            </div>
+          )}
+
+          <p className="surface-elevated m-0 p-3 text-xs leading-relaxed text-muted">
+            {dict.fuelE10LawNote}
+          </p>
+
+          <div className="surface-elevated space-y-3 p-3">
+            <div className="text-xs font-bold">{dict.genCalcTitle}</div>
+            <div className="grid gap-2 sm:grid-cols-5">
+              <div>
+                <label htmlFor="gen-kw" className="mb-1 block text-xs text-muted">
+                  {dict.genRatedKwLabel}
+                </label>
+                <NumericInput
+                  id="gen-kw"
+                  min={0.5}
+                  max={30}
+                  step={0.5}
+                  value={state.v2.genRatedKw}
+                  onChange={(genRatedKw) => dispatch({ type: 'PATCH_V2', patch: { genRatedKw } })}
+                />
+              </div>
+              <div>
+                <label htmlFor="gen-load" className="mb-1 block text-xs text-muted">
+                  {dict.genLoadPctLabel}
+                </label>
+                <select
+                  id="gen-load"
+                  value={state.v2.genLoadPct}
+                  onChange={(ev) =>
+                    dispatch({
+                      type: 'PATCH_V2',
+                      patch: { genLoadPct: Number(ev.target.value) as GeneratorLoadPct },
+                    })
+                  }
+                  className="field-select"
+                >
+                  <option value={25}>25%</option>
+                  <option value={50}>50%</option>
+                  <option value={75}>75%</option>
+                </select>
+              </div>
+              <div>
+                <label htmlFor="gen-price" className="mb-1 block text-xs text-muted">
+                  {dict.genFuelPriceLabel}
+                </label>
+                <NumericInput
+                  id="gen-price"
+                  min={1}
+                  max={300}
+                  step={1}
+                  value={state.v2.genFuelPrice}
+                  onChange={(genFuelPrice) =>
+                    dispatch({ type: 'PATCH_V2', patch: { genFuelPrice } })
+                  }
+                />
+              </div>
+              <div>
+                <label htmlFor="gen-tank" className="mb-1 block text-xs text-muted">
+                  {dict.genTankLitersLabel}
+                </label>
+                <NumericInput
+                  id="gen-tank"
+                  min={1}
+                  max={200}
+                  step={1}
+                  value={state.v2.genTankLiters}
+                  onChange={(genTankLiters) =>
+                    dispatch({ type: 'PATCH_V2', patch: { genTankLiters } })
+                  }
+                />
+              </div>
+              <div>
+                <label htmlFor="gen-grp" className="mb-1 block text-xs text-muted">
+                  {dict.genGroupLitersLabel}
+                </label>
+                <NumericInput
+                  id="gen-grp"
+                  min={0}
+                  max={500}
+                  step={5}
+                  value={state.v2.genGroupLiters}
+                  onChange={(genGroupLiters) =>
+                    dispatch({ type: 'PATCH_V2', patch: { genGroupLiters } })
+                  }
+                />
+              </div>
+            </div>
+            <div className="text-xs font-semibold tabular-nums">
+              {dict.genBurnRateLabel}: {genFuelCalc.litersPerHour.toFixed(2)}{' '}
+              {dict.litersUnit}/{dict.bottleneckUnitHours} ·{' '}
+              {genFuelCalc.hoursPerTank.toFixed(1)} {dict.bottleneckUnitHours} ·{' '}
+              {genFuelCalc.uahPerKwh !== null ? genFuelCalc.uahPerKwh.toFixed(1) : '—'}{' '}
+              {dict.uahPerKwhUnit}
+            </div>
+            {genFuelCalc.exceedsGarage40L && (
+              <AlertBanner tier="warn" badge={dict.alertBadgeWarn}>
+                <span className="font-semibold">{dict.genMia1417GarageWarn}</span>
+              </AlertBanner>
+            )}
+            {genFuelCalc.exceedsGroup100L && (
+              <AlertBanner tier="danger" badge={dict.alertBadgeDanger}>
+                <span className="font-bold">{dict.genMia67Warn}</span>
+              </AlertBanner>
+            )}
+            <details className="text-xs text-muted">
+              <summary className="cursor-pointer font-semibold underline underline-offset-2">
+                {dict.legalDetailsToggle}
+              </summary>
+              <p className="m-0 mt-1 leading-relaxed">{dict.genLimitsBreakdown}</p>
+            </details>
+
+            <div className="border-t border-[var(--border-hairline)] pt-3 space-y-2">
+              <div className="text-xs font-bold">{dict.hybridTitle}</div>
+              <div className="grid items-end gap-2 sm:grid-cols-4">
+                <div>
+                  <label htmlFor="hyb-w" className="mb-1 block text-xs text-muted">
+                    {dict.hybridDirectLoadLabel}
+                  </label>
+                  <NumericInput
+                    id="hyb-w"
+                    min={50}
+                    max={3000}
+                    step={50}
+                    value={state.v2.hybridDirectW}
+                    onChange={(hybridDirectW) =>
+                      dispatch({ type: 'PATCH_V2', patch: { hybridDirectW } })
+                    }
+                  />
+                </div>
+                <div className="text-xs tabular-nums">
+                  <div className="text-muted">{dict.hybridDirectCostLabel}</div>
+                  <strong>
+                    ~{hybridCycle.directUahPerKwh.toFixed(1)} {dict.uahPerKwhUnit}
+                  </strong>
+                </div>
+                <div className="text-xs tabular-nums">
+                  <div className="text-muted">{dict.hybridCycleCostLabel}</div>
+                  <strong className="text-[var(--ok-text)]">
+                    ~{hybridCycle.hybridUahPerKwh.toFixed(1)} {dict.uahPerKwhUnit}
+                  </strong>
+                </div>
+                <div className="text-xs tabular-nums">
+                  <div className="text-muted">{dict.hybridSavingLabel}</div>
+                  <strong className="text-[var(--accent-primary)]">
+                    {hybridCycle.savingPct > 0 ? `−${hybridCycle.savingPct.toFixed(0)}%` : '0%'}
+                  </strong>
+                </div>
+              </div>
+            </div>
+
+            <div className="border-t border-[var(--border-hairline)] pt-3 space-y-2">
+              <div className="text-xs font-bold">{dict.coTitle}</div>
+              <p className="m-0 text-xs leading-relaxed text-muted">{dict.coBody}</p>
+              <button
+                type="button"
+                onClick={() => {
+                  const nextCoDate = addCalendarMonthsIso(todayIso, 1);
+                  const ics = generateIcsCalendar({
+                    dtstampUtc: getUtcDtstamp(),
+                    events: [
+                      {
+                        stableKey: 'co-detector-monthly-test',
+                        startDateIso: nextCoDate,
+                        summary: dict.coIcsSummary,
+                        description: dict.coIcsDesc,
+                      },
+                    ],
+                  });
+                  void shareOrDownloadIcs({
+                    icsContent: ics,
+                    filename: `energokompas-co-test-${nextCoDate}.ics`,
+                    shareTitle: dict.coIcsSummary,
+                  });
+                }}
+                className="btn-secondary text-xs"
+              >
+                {dict.coIcsBtn}
+              </button>
+            </div>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div>
+              <label htmlFor="v2-gen-h" className="mb-1 block text-xs font-semibold text-muted">
+                {dict.genHoursLabel}
+              </label>
+              <NumericInput
+                id="v2-gen-h"
+                min={0}
+                max={10000}
+                value={state.v2.genEngineHours}
+                onChange={(genEngineHours) => dispatch({ type: 'PATCH_V2', patch: { genEngineHours } })}
+              />
+            </div>
+            <div>
+              <label htmlFor="v2-gen-oil" className="mb-1 block text-xs font-semibold text-muted">
+                {dict.genLastOilLabel}
+              </label>
+              <NumericInput
+                id="v2-gen-oil"
+                min={0}
+                max={10000}
+                value={state.v2.genLastOilHours}
+                onChange={(genLastOilHours) =>
+                  dispatch({ type: 'PATCH_V2', patch: { genLastOilHours } })
+                }
+              />
+            </div>
+            <div>
+              <label htmlFor="v2-gen-int" className="mb-1 block text-xs font-semibold text-muted">
+                {dict.genOilIntervalLabel}
+              </label>
+              <NumericInput
+                id="v2-gen-int"
+                min={10}
+                max={500}
+                value={state.v2.genOilIntervalHours}
+                onChange={(genOilIntervalHours) =>
+                  dispatch({ type: 'PATCH_V2', patch: { genOilIntervalHours } })
+                }
+              />
+            </div>
+          </div>
+
+          {fuelGen.oilChangeDue && (
+            <div className="alert-warn text-sm font-semibold" role="status">
+              {dict.genOilDueAlert}
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                const ics = generateIcsCalendar({
+                  dtstampUtc: getUtcDtstamp(),
+                  events: [
+                    {
+                      stableKey: `fuel-rotation-${state.v2.fuelType.toLowerCase()}`,
+                      startDateIso: fuelGen.rotateByDateIso,
+                      summary: `${dict.fuelRotateByLabel} (${state.v2.fuelType})`,
+                      description: dict.fuelE10LawNote,
+                    },
+                  ],
+                });
+                void shareOrDownloadIcs({
+                  icsContent: ics,
+                  filename: `energokompas-fuel-${fuelGen.rotateByDateIso}.ics`,
+                  shareTitle: `${dict.fuelRotateByLabel} (${state.v2.fuelType})`,
+                }).then(() => setGenIcsStatus(dict.icsExportDone));
+              }}
+              className="btn-secondary text-sm"
+            >
+              {dict.genIcsBtn}
+            </button>
+            {genIcsStatus && (
+              <span role="status" className="text-xs font-bold text-[var(--ok-text)]">
+                {genIcsStatus}
+              </span>
+            )}
+          </div>
+        </div>
+      </details>
+
+      {/* 7 (v2.0): Generic Household FIFO Stock Expiry Tracker */}
+      <ResourcesFifoSection />
+
+      {/* 7b (v2.1B-D): Winter Room Cooling Estimator (+5°C / 0°C) */}
+      <ResourcesRoomCoolingSection />
+          </div>
+        );
+        if (!isSimple) return extraTools;
+        return (
+          <details
+            className="surface-card overflow-hidden"
+            open={moreToolsOpen}
+            onToggle={(ev) => setMoreToolsOpen(ev.currentTarget.open)}
+          >
+            <summary className="accordion-summary">
+              <div className="min-w-0 flex-1 font-bold leading-snug">
+                {dict.resMoreToolsAccordionTitle}
+              </div>
+              <span className="accordion-chevron" aria-hidden="true">▾</span>
+            </summary>
+            <div className="accordion-body">{extraTools}</div>
+          </details>
+        );
+      })()}
+
+      {/* 7c (v2.5): Unified Lazy OSBB Hub (hidden in Simple mode unless opened via Scenario Router / #preset) */}
+      {(!isSimple || osbbOpen) && (
+        <details
+          id="osbb-hub-section"
+          className="surface-card overflow-hidden"
+          open={osbbOpen}
+          onToggle={(ev) => setOsbbOpen(ev.currentTarget.open)}
+        >
+          <summary className="accordion-summary">
+            <div className="min-w-0 flex-1 space-y-0.5">
+              <div className="font-bold leading-snug">{dict.osbbTitle}</div>
+              <div className="truncate text-xs text-muted">{dict.osbbSubtitle}</div>
+            </div>
+            <span className="accordion-chevron" aria-hidden="true">▾</span>
+          </summary>
+          <div className="accordion-body">
+            {osbbOpen && (
+              <Suspense
+                fallback={
+                  <div className="min-h-[96px] space-y-2 p-4 text-xs text-muted" role="status" aria-live="polite">
+                    <div className="h-4 w-44 rounded bg-[var(--bg-elevated)]" aria-hidden="true" />
+                    <p className="m-0">{dict.loadingSectionLabel}</p>
+                  </div>
+                }
+              >
+                <OsbbToolsHub
+                  initialSubTab={lastPresetId === 'osbb-gen' ? 'gen' : 'share'}
+                />
+              </Suspense>
+            )}
+          </div>
+        </details>
+      )}
+
+      {/* 8. Official Government & Standards Sources */}
+      <section className="surface-card space-y-2.5 p-5" aria-label={dict.officialSourcesTitle}>
+        <h2 className="m-0 text-base font-bold">{dict.officialSourcesTitle}</h2>
+        <ul className="m-0 list-disc space-y-1.5 pl-5 text-sm">
+          <li>
+            <a href="https://dsns.gov.ua" target="_blank" rel="noopener noreferrer">
+              ДСНС України (dsns.gov.ua) <span aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://zakon.rada.gov.ua/laws/show/z0252-15"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Наказ МВС № 1417 — Правила пожежної безпеки (zakon.rada.gov.ua){' '}
+              <span aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://moz.gov.ua" target="_blank" rel="noopener noreferrer">
+              МОЗ України / ДСанПіН 2.2.4-171-10 (moz.gov.ua) <span aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://www.fsis.usda.gov" target="_blank" rel="noopener noreferrer">
+              USDA / FDA Food Safety (4 / 24 / 48 h) <span aria-hidden="true">↗</span>
+            </a>
+          </li>
+        </ul>
+      </section>
+    </div>
+  );
+}

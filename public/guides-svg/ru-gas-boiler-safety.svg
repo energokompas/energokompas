@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" role="img" aria-label="Чистая синусоида против запрещённого самодельного зануления">
+  <rect x="1" y="1" width="758" height="318" rx="14" fill="#0b1220" stroke="#334155" stroke-width="2"/>
+  <rect x="24" y="24" width="712" height="122" rx="10" fill="#240a0e" stroke="#f87171" stroke-width="2"/>
+  <text x="44" y="56" fill="#fecaca" font-family="system-ui,sans-serif" font-size="15" font-weight="700">ЗАПРЕЩЕНО: перемычка N–PE, «вилка–вилка» или модиф. синус</text>
+  <text x="44" y="88" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="14">Плавающий ноль ~115 В + ~115 В → E01 / F28 / 501 · угроза 230 В на трубах!</text>
+  <text x="44" y="122" fill="#fca5a5" font-family="system-ui,sans-serif" font-size="14" font-weight="700">Правила ГСЧС: только квалифицированный электрик и сертифицированный АВР</text>
+
+  <rect x="24" y="168" width="712" height="128" rx="10" fill="#071f14" stroke="#4ade80" stroke-width="2"/>
+  <text x="44" y="200" fill="#bbf7d0" font-family="system-ui,sans-serif" font-size="15" font-weight="700">БЕЗОПАСНО: чистая синусоида + ИБП со сквозным нулём / развязка</text>
+  <path d="M44 252 Q 84 218, 124 252 T 204 252 T 284 252 T 364 252" fill="none" stroke="#4ade80" stroke-width="3"/>
+  <text x="396" y="256" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="14" font-weight="700">Чистый синус 50 Гц + штатное заземление</text>
+</svg>

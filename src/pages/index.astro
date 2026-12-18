@@ -1,0 +1,36 @@
+---
+import '../styles/global.css';
+import { SITE_URL } from '../core/config/site.js';
+import { getDictionary, SUPPORTED_LOCALES } from '../core/i18n/index.js';
+
+const dict = getDictionary('uk');
+---
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{dict.siteName}</title>
+    <meta name="description" content={dict.siteTagline} />
+    <meta name="theme-color" content="#121212" />
+    <meta http-equiv="refresh" content="0;url=/uk/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="canonical" href={`${SITE_URL}/uk/`} />
+    {SUPPORTED_LOCALES.map((loc) => (
+      <link rel="alternate" hreflang={loc} href={`${SITE_URL}/${loc}/`} />
+    ))}
+    <link rel="alternate" hreflang="x-default" href={`${SITE_URL}/uk/`} />
+  </head>
+  <body class="flex min-h-screen items-center justify-center p-6">
+    <main class="surface-card max-w-md space-y-4 p-6 text-center">
+      <h1 class="m-0 text-2xl font-bold">{dict.siteName}</h1>
+      <p class="m-0 text-sm text-muted">{dict.siteTagline}</p>
+      <nav aria-label="Language selection" class="flex justify-center gap-3 pt-2">
+        <a href="/uk/" class="btn-primary">Українська</a>
+        <a href="/ru/" class="btn-secondary">Русский</a>
+        <a href="/en/" class="btn-secondary">English</a>
+      </nav>
+    </main>
+  </body>
+</html>
