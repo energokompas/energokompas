@@ -61,7 +61,7 @@
 - **HTTP-заголовки (`dist/_headers`, проверяется CI `<= 2000` симв./строку и `<= 100` правил):**
   - `Content-Security-Policy`: `default-src 'none'; script-src 'self' 'sha256-...' (3 хэша); style-src 'self' 'sha256-...' (1 хэш); img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'` (ноль `'unsafe-inline'`, `0` `securitypolicyviolation` в E2E).
   - `Permissions-Policy: geolocation=(), camera=(), microphone=(), payment=(), usb=(), display-capture=(), serial=(), hid=(), bluetooth=()` (удалена устаревшая директива `interest-cohort=()`, вызывавшая ошибку в консоли Chromium 159+).
-  - `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-origin`.
+  - `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Strict-Transport-Security: max-age=15768000`, `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-origin`.
   - `/sw.js`: `Cache-Control: no-cache`; `/_astro/*`: `public, max-age=31536000, immutable`.
 
 ---
@@ -162,9 +162,8 @@
   - `npm run build` (`Astro 7.5.2` + `workbox-build 7.4.1` + `postbuild`): **`74`** собранные страницы (**`71`** Zero-JS статических HTML-страниц), **`182.06 KB gzip`** precache (`24` entries, лимит `200 KB`, запас `17.94 KB`), `dist/_headers` (`4` правила, `<= 2000` симв./строку, `3` script + `1` style `sha256`).
   - Playwright `1.66.0` E2E: **`19/19`** тестов (`0` `securitypolicyviolation`, Axe `wcag22aa` в обеих темах, холодный офлайн «Для ОСББ» и кеширование `/ru/`, скрытый ОСББ-аккордеон в «Батькам 60+», `#s=v1/...` + сохранность таймера воды, условия ДСанПіН у таймера, `FAQPage` JSON-LD, `375 px + A+`, `320 px` reflow, «Екстрена картка», Zero-Egress, `#preset=`).
 
-### 5.3 Финальный чеклист запуска (P0)
-- **Сделано:** домен `energokompas.org`, `privacy@energokompas.org` (Email Routing Active), `site.ts` и `wrangler.jsonc` (`workers_dev: false`, `preview_urls: false`, custom domain), отключены все Cloudflare-инъекции (Email Obfuscation, Replace insecure JS, RUM, Rocket Loader, Speed Brain, Bot Fight Mode, Bot Preference Sync, Share site and page insights).
-- **Осталось в день деплоя:** опубликовать открытый Git-репозиторий (`Apache-2.0`) **строго до** `npx wrangler deploy`, выполнить контрольную проверку живого `https://energokompas.org` (`curl` на CSP/отсутствие `email-decode`), включить HSTS после проверки HTTPS.
+### 5.3 Финальный статус запуска (P0 — закрыто)
+- **Выполнено:** опубликован открытый Git-репозиторий (`https://github.com/energokompas/energokompas`, `Apache-2.0`, CI `1/1` зелёный), домен `https://energokompas.org` задеплоен на Cloudflare Workers Static Assets (`workers_dev: false`, `preview_urls: false`, `Always Use HTTPS`, `Minimum TLS 1.2`, `Strict-Transport-Security: max-age=15768000` в `dist/_headers`), активен `privacy@energokompas.org`, отключены все Cloudflare-инъекции (Email Obfuscation, Replace insecure JS, RUM, Rocket Loader, Speed Brain, Bot Fight Mode, Bot Preference Sync, Share site and page insights).
 
 ---
 
