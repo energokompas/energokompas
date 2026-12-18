@@ -96,23 +96,23 @@ export function TopBar({ swNeedRefresh, onUpdateApp, onCheckSwUpdate }: TopBarPr
 
   return (
     <>
-      <header className="chrome-bar px-3 sm:px-4">
-        <div className="mx-auto flex h-16 max-w-4xl items-center justify-between gap-2">
+      <header className="chrome-bar px-2 sm:px-4">
+        <div className="mx-auto flex h-16 max-w-4xl items-center justify-between gap-1 sm:gap-2">
           {/* Left: Compact Brand Lockup + Unified Smart Status Slot */}
-          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+          <div className="flex min-w-0 items-center gap-1 sm:gap-2">
             <a
               href={`/${dict.locale}/`}
-              className={`tap-target inline-flex min-w-0 items-center font-bold tracking-tight text-[var(--text-primary)] no-underline sm:gap-2 ${needsUpdate ? 'gap-1' : 'gap-1.5'}`}
+              className={`tap-target inline-flex min-w-0 items-center font-bold tracking-tight text-[var(--text-primary)] no-underline sm:gap-2 ${needsUpdate ? 'gap-1' : 'gap-1 sm:gap-1.5'}`}
             >
               <span
-                className={`inline-flex shrink-0 items-center justify-center rounded-lg bg-[var(--accent-primary)] text-[var(--accent-on-primary)] sm:h-7 sm:w-7 ${needsUpdate ? 'h-6 w-6' : 'h-7 w-7'}`}
+                className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-primary)] text-[var(--accent-on-primary)] sm:h-7 sm:w-7"
               >
-                <svg className="h-4 w-4" aria-hidden="true">
+                <svg className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true">
                   <use href="#ic-bolt" />
                 </svg>
               </span>
               <span
-                className={`truncate font-extrabold sm:text-base ${needsUpdate ? 'text-[12px]' : 'text-[13px]'}`}
+                className={`truncate font-bold tracking-tight sm:text-base sm:font-extrabold ${needsUpdate ? 'text-[11.5px] min-[390px]:text-[12px]' : 'text-[12px] min-[390px]:text-[13px]'}`}
               >
                 {dict.siteName}
               </span>
@@ -150,7 +150,7 @@ export function TopBar({ swNeedRefresh, onUpdateApp, onCheckSwUpdate }: TopBarPr
                 role="status"
                 aria-live="polite"
                 title={dict.onlineBadge}
-                className="inline-flex items-center px-0.5 sm:px-1"
+                className="inline-flex items-center sm:px-1"
               >
                 <span className="status-dot-online" aria-hidden="true" />
                 <span className="sr-only">{dict.onlineBadge}</span>
@@ -159,7 +159,7 @@ export function TopBar({ swNeedRefresh, onUpdateApp, onCheckSwUpdate }: TopBarPr
           </div>
 
           {/* Right: Clean Controls (Desktop: Lang Dropdown + 1-Button Theme; Mobile: Theme + Burger) */}
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             {/* Desktop Language Dropdown (>= 640px) */}
             <div ref={langWrapRef} className="relative hidden sm:block">
               <button
