@@ -200,7 +200,6 @@ interface AppContextValue {
   readonly state: AppStateV1;
   readonly dispatch: Dispatch<AppAction>;
   readonly dict: AppDict;
-  readonly guides: readonly GuideCardMeta[];
   readonly todayIso: string;
   readonly presetApplied: boolean;
   readonly lastPresetId: PresetId | null;
@@ -213,11 +212,10 @@ const AppContext = createContext<AppContextValue | null>(null);
 
 interface AppProviderProps {
   readonly dict: AppDict;
-  readonly guides: readonly GuideCardMeta[];
   readonly children: ReactNode;
 }
 
-export function AppProvider({ dict, guides, children }: AppProviderProps) {
+export function AppProvider({ dict, children }: AppProviderProps) {
   const [todayIso, setTodayIso] = useState('2026-11-25');
   const [state, dispatch] = useReducer(appReducer, '2026-11-25', (iso) =>
     createDefaultAppState(iso),
@@ -382,7 +380,6 @@ export function AppProvider({ dict, guides, children }: AppProviderProps) {
         state,
         dispatch,
         dict,
-        guides,
         todayIso,
         presetApplied,
         lastPresetId,

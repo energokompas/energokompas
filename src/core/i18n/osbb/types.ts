@@ -97,4 +97,21 @@ export interface OsbbDict {
   readonly genCapexSimpleToggle: string;
   readonly svitlodimBudgetNotice: string;
   readonly ipk4429Notice: string;
+  readonly grantDeliveryLabel: string;
+  readonly grantDeliveryUpfront: string;
+  readonly grantDeliveryPostComp: string;
+  readonly upfrontBridgeLabel: string;
+  readonly netAfterGrantLabel: string;
+  readonly genSiteTitle: string;
+  readonly genSiteGroupLLabel: string;
+  readonly genSiteSpacingLabel: string;
+  readonly genSiteWinDistLabel: string;
+  readonly genSiteGarDistLabel: string;
+  readonly genSiteGarFuelLabel: string;
+  readonly genSiteGarOilLabel: string;
+  readonly genSiteDayDbLabel: string;
+  readonly genSiteNightDbLabel: string;
+  readonly genSiteOkBanner: string;
+  readonly genSiteWarnBanner: string;
+  readonly genSiteNormsNote: string;
 }

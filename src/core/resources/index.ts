@@ -16,6 +16,7 @@ import type {
 } from './types.js';
 
 export type * from './types.js';
+export * from './hydroaccumulator.js';
 
 export const WATER_PRESETS: Record<WaterPreset, WaterNormSpec> = {
   kmu_261: {

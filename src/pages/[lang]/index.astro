@@ -1,10 +1,10 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { AppShell } from '../../components/app/AppShell.js';
-import type { GuideCardMeta } from '../../components/app/stateContext.js';
+import { AppShellEn } from '../../components/app/AppShellEn.js';
+import { AppShellRu } from '../../components/app/AppShellRu.js';
+import { AppShellUk } from '../../components/app/AppShellUk.js';
 import { SITE_URL } from '../../core/config/site.js';
-import { getAppDictionary, getDictionary, SUPPORTED_LOCALES } from '../../core/i18n/index.js';
+import { getDictionary, SUPPORTED_LOCALES } from '../../core/i18n/index.js';
 import type { Locale } from '../../core/state/schema.js';
 
 export function getStaticPaths() {
@@ -13,19 +13,7 @@ export function getStaticPaths() {
 
 const lang = Astro.params.lang as Locale;
 const dict = getDictionary(lang);
-const appDict = getAppDictionary(lang);
 const canonicalPath = `/${lang}/`;
-
-const allGuides = await getCollection('guides', (entry) => entry.data.locale === lang);
-const guides: GuideCardMeta[] = allGuides
-  .sort((a, b) => a.data.order - b.data.order)
-  .map((entry) => ({
-    slugKey: entry.data.slugKey,
-    href: `/${lang}/guides/${entry.data.slugKey}/`,
-    title: entry.data.title,
-    description: entry.data.description,
-    ...(entry.data.diagramSvg ? { diagramSvg: entry.data.diagramSvg } : {}),
-  }));
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -50,5 +38,7 @@ const jsonLd = {
   allowScripts={true}
   showStaticHeader={false}
 >
-  <AppShell client:load dict={appDict} guides={guides} />
+  {lang === 'uk' && <AppShellUk client:load />}
+  {lang === 'ru' && <AppShellRu client:load />}
+  {lang === 'en' && <AppShellEn client:load />}
 </BaseLayout>

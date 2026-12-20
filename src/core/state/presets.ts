@@ -8,7 +8,11 @@ export type PresetId =
   | 'solar-erb'
   | 'family-60plus-care'
   | 'osbb-share'
-  | 'osbb-gen';
+  | 'osbb-gen'
+  | 'boiler-ups'
+  | 'power-return-5m'
+  | 'hydroaccumulator'
+  | 'e10-storage';
 
 const ALLOWED_PRESETS: ReadonlySet<string> = new Set<PresetId>([
   'xpon-12v-dc',
@@ -19,6 +23,10 @@ const ALLOWED_PRESETS: ReadonlySet<string> = new Set<PresetId>([
   'family-60plus-care',
   'osbb-share',
   'osbb-gen',
+  'boiler-ups',
+  'power-return-5m',
+  'hydroaccumulator',
+  'e10-storage',
 ]);
 
 /**
@@ -150,6 +158,49 @@ export function applyPresetToState(current: AppStateV1, presetId: PresetId): App
     return {
       ...current,
       activeTab: 'resources',
+    };
+  }
+
+  if (presetId === 'boiler-ups') {
+    return {
+      ...current,
+      activeTab: 'energy',
+      uiMode: 'expert',
+      energy: {
+        ...current.energy,
+        chemistry: 'LiFePO4',
+        capacityWh: 1024,
+        acLoadW: 150,
+        inverterContinuousW: 1000,
+        inverterSurgeW: 2000,
+      },
+    };
+  }
+
+  if (presetId === 'power-return-5m') {
+    return {
+      ...current,
+      activeTab: 'energy',
+    };
+  }
+
+  if (presetId === 'hydroaccumulator') {
+    return {
+      ...current,
+      activeTab: 'resources',
+      uiMode: 'expert',
+    };
+  }
+
+  if (presetId === 'e10-storage') {
+    return {
+      ...current,
+      activeTab: 'resources',
+      uiMode: 'expert',
+      v2: {
+        ...current.v2,
+        fuelType: 'E10',
+      },
     };
   }
 

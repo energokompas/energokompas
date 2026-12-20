@@ -25,6 +25,7 @@ export interface TariffBillInput {
   readonly roundingMode: TariffRoundingMode;
   readonly heatingThresholdMode?: HeatingThresholdMode;
   readonly customRates?: TariffRateSet;
+  readonly scenarioBaseRateUah?: number;
 }
 
 export interface TariffBillResult {
@@ -80,4 +81,19 @@ export interface MeterCostPreset {
   readonly costUah: number;
   readonly supportsVeteranDiscount: boolean;
   readonly maxVeteranDiscountUah: number;
+}
+
+export interface NightApplianceEstimateInput {
+  readonly baseMonthlyKwh: number;
+  readonly hasBoiler: boolean;
+  readonly laundryPerWeek: number;
+  readonly dishwasherPerWeek: number;
+  readonly nightStationChargesPerMonth: number;
+}
+
+export interface NightApplianceEstimateResult {
+  readonly nightKwh: number;
+  readonly dayKwh: number;
+  readonly totalKwh: number;
+  readonly nightSharePct: number;
 }

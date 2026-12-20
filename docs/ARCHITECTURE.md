@@ -247,7 +247,8 @@ export interface AppStateV1 {
 ## 4. i18n & Zero-JS Architecture
 
 - **Dictionaries:** `src/core/i18n/{uk,ru,en}.ts`, all implementing the exact same `TranslationDict` TypeScript interface (missing keys fail `tsc` / `astro check` at build time!).
-- **Single-Locale Hydration:** `/[lang]/index.astro` selects ONLY the active locale dictionary at build time and passes only that single dictionary object as a prop to `<AppShell client:load />`. Inactive language strings are NEVER serialized into the active page HTML/JS payload.
+- **Single-Locale Hydration (Zero Props Bloat in `v3.2`):** `/[lang]/index.astro` passes ONLY lightweight locale identifier `lang` to `<AppShell client:load lang={lang} />` (eliminating `~20 KB` duplicate HTML `props` serialization). Inside the client bundle, `uk` is consolidated in precache while `ru`/`en` i18n and `guides` metadata load via lazy dynamic imports (`energokompas-locales-v1`) + Vite 8 / Rolldown `codeSplitting.groups`.
+- **Cold Offline Multi-Locale UX (`v3.2`):** When offline (`!navigator.onLine`), `TopBar` probes `CacheStorage` for `/ru/` and `/en/` and marks uncached languages as unavailable offline; on first online visit to `/ru/` or `/en/`, idle background caching (`requestIdleCallback`) warms the active locale shell and dictionary caches, backed by `precacheFallback: { fallbackURL: '/uk/' }` in `workbox-build`.
 - **Zero-JS Static Pages (`0 KB JS`):**
   - `/[lang]/privacy/`, `/[lang]/about/`, `/[lang]/guides/[slug]/`, `/404.html`, and `/` use `BaseLayout.astro` with `allowScripts={false}` and zero React islands.
   - Theme support on Zero-JS pages: defaults to **OLED Dark (`#000000`)** with a pure-CSS accessible high-contrast light toggle (`:root:has(#css-theme-light:checked)`), guaranteeing both WCAG 2.1 AA themes work with **0 bytes of JavaScript**.
@@ -270,6 +271,10 @@ export interface AppStateV1 {
   - `energokompas-guides-v1`: `/{uk,ru,en}/guides/*` (`maxEntries: 120`, cached via «Зберегти всі гайди офлайн»).
   - `energokompas-static-v1`: `/{uk,ru,en}/{privacy,about}/` (`maxEntries: 20`).
   - `energokompas-svg-v1`: `/guides-svg/*.svg` (`maxEntries: 60`).
+
+- **Headers Security Hardening (`v3.2`):** `public/_headers` enforces `Strict-Transport-Security: max-age=31536000; includeSubDomains` (deployed after verifying `www -> apex` `301` redirect) and `Cross-Origin-Resource-Policy: cross-origin` scoped to `/og/*` and `/icons/*`.
+- **Focused Senior Mode (`v3.2` «Картка від родини»):** Selecting «Батькам 60+» or opening a `#s=v1/...` parent snapshot presents 3 oversized read-only bottleneck tiles, «Екстрена картка», 24h water timer, and 5-minute power-return timer while tucking editing controls behind a deliberate «Змінити налаштування» toggle.
+- **Additional `v3.2` Pure Core Files:** `src/core/energy/powerReturnTimer.ts`, `src/core/resources/hydroaccumulator.ts`, `src/core/v2/dewPoint.ts`, `src/core/v2/osbbGeneratorSite.ts` (all 100% pure TypeScript, Vitest TDD).
 
 ---
 

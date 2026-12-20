@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   CHEMISTRY_DEFAULTS,
   calculateAutonomy,
@@ -7,6 +7,7 @@ import {
   calculateUsableEnergyWh,
   checkCableCompatibility,
   checkInverterLoad,
+  evaluatePowerReturnTimer,
 } from '../../core/energy/index.js';
 import {
   calculate24hAbstractPlan,
@@ -57,7 +58,7 @@ export function EnergyTab({
 }: {
   readonly isParentsScenario?: boolean;
 } = {}) {
-  const { state, dispatch, dict } = useApp();
+  const { state, dispatch, dict, lastPresetId } = useApp();
   const isSimple = state.uiMode === 'simple';
   const [snapCopied, setSnapCopied] = useState(false);
   const [openInvSeq, setOpenInvSeq] = useState(0);
@@ -65,7 +66,42 @@ export function EnergyTab({
   const [familyCopied, setFamilyCopied] = useState(false);
   const [viberCopied, setViberCopied] = useState(false);
   const [simpleProfileId, setSimpleProfileId] = useState<string | null>(null);
+  const [seniorEditOpen, setSeniorEditOpen] = useState(false);
+  const [nowMs, setNowMs] = useState<number>(0);
   const e = state.energy;
+
+  useEffect(() => {
+    if (e.powerReturnStartedAtMs === null || e.powerReturnStartedAtMs === undefined) {
+      return;
+    }
+    setNowMs(Date.now());
+    const id = window.setInterval(() => setNowMs(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, [e.powerReturnStartedAtMs]);
+
+  useEffect(() => {
+    if (lastPresetId === 'boiler-ups') {
+      setOpenInvSeq((n) => n + 1);
+      window.setTimeout(() => {
+        document.getElementById('acc-inverter')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    } else if (lastPresetId === 'power-return-5m') {
+      window.setTimeout(() => {
+        document.getElementById('power-return-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    }
+  }, [lastPresetId]);
+
+  const powerReturnTimer = evaluatePowerReturnTimer({
+    startedAtMs: e.powerReturnStartedAtMs ?? null,
+    nowMs,
+  });
+  const formatMmSs = (sec: number) => {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  };
+  const seniorFocused = isSimple && isParentsScenario;
   const spec = CHEMISTRY_DEFAULTS[e.chemistry];
   const coldVoc = calculateColdVocV({
     vocStcV: state.v2.solarVocStcV,
@@ -166,6 +202,7 @@ export function EnergyTab({
     if (key === 'loadBoiler') return dict.loadBoiler;
     if (key === 'loadPump') return dict.loadPump;
     if (key === 'loadFridge') return dict.loadFridge;
+    if (key === 'boreholePresetBtn') return dict.boreholePresetBtn.replace(/^\+\s*/, '');
     return dict.loadCustom;
   };
 
@@ -423,8 +460,27 @@ export function EnergyTab({
         )}
       </section>
 
-      {/* Step 1 (Always Open): Your Power Station / Battery */}
-      <section className="surface-card space-y-5 p-5 sm:p-6" aria-labelledby="station-heading">
+      {/* Step 1 & Step 2: Collapsed under explicit edit toggle when Focused Family Card (60+) is active */}
+      <details
+        className="space-y-6"
+        open={!seniorFocused || seniorEditOpen}
+        onToggle={(ev) => {
+          if (seniorFocused) setSeniorEditOpen(ev.currentTarget.open);
+        }}
+      >
+        <summary
+          className={
+            seniorFocused
+              ? 'btn-secondary w-full cursor-pointer justify-between text-sm font-bold list-none'
+              : 'sr-only'
+          }
+        >
+          <span>{seniorEditOpen ? dict.seniorCardDoneBtn : dict.seniorCardEditBtn}</span>
+          <span aria-hidden="true">{seniorEditOpen ? '▴' : '▾'}</span>
+        </summary>
+
+        {/* Step 1 (Always Open): Your Power Station / Battery */}
+        <section className="surface-card space-y-5 p-5 sm:p-6" aria-labelledby="station-heading">
         <div className="flex items-start gap-3">
           <span className="step-badge" aria-hidden="true">
             1
@@ -943,7 +999,7 @@ export function EnergyTab({
                   : ''}
               </p>
             )}
-          <p className="m-0 tabular-nums">
+          <p className="m-0 text-xs leading-relaxed text-muted">
             AC: idle {autonomy.appliedCoeffs.idleW.toFixed(1)} {dict.wattsUnit}, eff{' '}
             {autonomy.appliedCoeffs.acEff.toFixed(2)} ({dict.conservativeLabel}:{' '}
             {autonomy.appliedCoeffs.idleWCons.toFixed(1)} {dict.wattsUnit}, eff{' '}
@@ -953,6 +1009,7 @@ export function EnergyTab({
           </p>
         </FormulaDetails>
       </section>
+      </details>
 
       {isSimple ? (
         <div className="space-y-3 pt-1">
@@ -1279,9 +1336,51 @@ export function EnergyTab({
                         <span>{dict.fridgeInverterToggle}</span>
                       </label>
                     )}
+                    {item.id === 'borehole' && (
+                      <label className="tap-target inline-flex cursor-pointer items-center gap-2 text-xs text-muted sm:col-span-3">
+                        <input
+                          type="checkbox"
+                          checked={item.surgeMultiplier <= 3}
+                          onChange={(ev) =>
+                            dispatch({
+                              type: 'UPDATE_INVERTER_LOAD',
+                              id: 'borehole',
+                              patch: { surgeMultiplier: ev.target.checked ? 2.5 : 5.5 },
+                            })
+                          }
+                          className="h-4 w-4"
+                        />
+                        <span>{dict.boreholeSoftStartLabel}</span>
+                      </label>
+                    )}
                   </div>
                 );
               })}
+              {!e.inverterLoads.some((item) => item.id === 'borehole') && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    dispatch({
+                      type: 'PATCH_ENERGY',
+                      patch: {
+                        inverterLoads: [
+                          ...e.inverterLoads,
+                          {
+                            id: 'borehole',
+                            labelKey: 'boreholePresetBtn',
+                            watts: 800,
+                            surgeMultiplier: 5.5,
+                            enabled: true,
+                          },
+                        ],
+                      },
+                    })
+                  }
+                  className="btn-secondary text-xs"
+                >
+                  {dict.boreholePresetBtn}
+                </button>
+              )}
               <p className="field-hint m-0">{dict.fridgeDutyNote}</p>
             </div>
 
@@ -1805,9 +1904,59 @@ export function EnergyTab({
         <AlertBanner tier="info" badge={dict.alertBadgeInfo} title={dict.preOutageTitle} role="note">
           {dict.preOutageBody}
         </AlertBanner>
-        <AlertBanner tier="warn" badge={dict.alertBadgeWarn} title={dict.powerReturnTitle} role="note">
-          {dict.powerReturnBody}
-        </AlertBanner>
+        <div id="power-return-card" className="space-y-2.5">
+          <AlertBanner tier="warn" badge={dict.alertBadgeWarn} title={dict.powerReturnTitle} role="note">
+            <div className="space-y-2.5">
+              <p className="m-0">{dict.powerReturnBody}</p>
+              <div className="flex flex-wrap items-center gap-2">
+                {!powerReturnTimer.active ? (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      dispatch({
+                        type: 'PATCH_ENERGY',
+                        patch: { powerReturnStartedAtMs: Date.now() },
+                      })
+                    }
+                    className="btn-primary text-xs sm:text-sm"
+                  >
+                    {dict.powerReturnTimerBtn}
+                  </button>
+                ) : (
+                  <>
+                    <span
+                      role="status"
+                      aria-live="polite"
+                      className={
+                        powerReturnTimer.done
+                          ? 'status-pill-ok text-xs font-bold tabular-nums'
+                          : 'status-pill-warn text-xs font-bold tabular-nums'
+                      }
+                    >
+                      {powerReturnTimer.done
+                        ? dict.powerReturnTimerDone
+                        : dict.powerReturnTimerActive
+                            .replace('{mm}', formatMmSs(powerReturnTimer.remainingSec).slice(0, 2))
+                            .replace('{ss}', formatMmSs(powerReturnTimer.remainingSec).slice(3))}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        dispatch({
+                          type: 'PATCH_ENERGY',
+                          patch: { powerReturnStartedAtMs: null },
+                        })
+                      }
+                      className="btn-secondary text-xs"
+                    >
+                      {dict.powerReturnTimerReset}
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+          </AlertBanner>
+        </div>
       </section>
 
       {/* Tier 1: Red DSNS Electrical Safety Warning — ALWAYS visible (never collapsed) */}

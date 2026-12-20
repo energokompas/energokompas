@@ -102,4 +102,40 @@ test.describe('WCAG 2.1 AA / ДСТУ EN 301 549:2022 Accessibility (OLED Dark &
     );
     expect(overflow320).toBe(false);
   });
+
+  test('v3.2 WCAG 2.2 SC 2.4.11 (Focus Not Obscured): keyboard Tab order clears sticky strips in A+ mobile and desktop', async ({
+    page,
+  }) => {
+    for (const vp of [
+      { width: 375, height: 812, aPlus: true },
+      { width: 1280, height: 800, aPlus: false },
+    ]) {
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      await page.goto('/uk/', { waitUntil: 'networkidle' });
+      if (vp.aPlus) {
+        await page.getByRole('button', { name: 'Великий шрифт A+' }).click();
+      }
+      await page.getByRole('tab', { name: 'Енергія' }).focus();
+      for (let i = 0; i < 10; i++) {
+        await page.keyboard.press('Tab');
+        const check = await page.evaluate(() => {
+          const el = document.activeElement as HTMLElement | null;
+          if (!el || el === document.body) return { ok: true, id: 'body' };
+          const r = el.getBoundingClientRect();
+          const sticky = document.querySelector<HTMLElement>('.bottleneck-strip, [data-sticky-strip]');
+          const stickyBottom = sticky ? sticky.getBoundingClientRect().bottom : 0;
+          const inViewport = r.bottom > 0 && r.top < window.innerHeight;
+          // Element is not fully obscured underneath the sticky strip
+          return {
+            ok: !inViewport || r.bottom > stickyBottom + 2,
+            id: el.id || el.tagName,
+            top: r.top,
+            bottom: r.bottom,
+            stickyBottom,
+          };
+        });
+        expect(check.ok, `Focus obscured at ${vp.width}px for ${JSON.stringify(check)}`).toBe(true);
+      }
+    }
+  });
 });

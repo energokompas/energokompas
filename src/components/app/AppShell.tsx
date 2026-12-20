@@ -20,7 +20,7 @@ import { BottleneckStrip } from './BottleneckStrip.js';
 import { EnergyTab } from './EnergyTab.js';
 import { FooterSettings } from './FooterSettings.js';
 import { detectInAppWebView } from './inAppWebView.js';
-import { AppProvider, useApp, type GuideCardMeta } from './stateContext.js';
+import { AppProvider, useApp } from './stateContext.js';
 import { TopBar } from './TopBar.js';
 
 const IOS_ITP_DISMISSED_KEY = 'energokompas:ios-itp-dismissed:v1';
@@ -66,7 +66,6 @@ const GuidesTab = lazy(() => import('./GuidesTab.js').then((m) => ({ default: m.
 
 interface AppShellProps {
   readonly dict: AppDict;
-  readonly guides: readonly GuideCardMeta[];
 }
 
 function AppShellInner() {
@@ -84,7 +83,10 @@ function AppShellInner() {
   useEffect(() => {
     if (lastPresetId === 'family-60plus-care') setActiveScenario('parents');
     else if (lastPresetId === 'osbb-share' || lastPresetId === 'osbb-gen') setActiveScenario('osbb');
-  }, [lastPresetId]);
+    else if (presetApplied && state.uiMode === 'simple' && state.fontScale === 'lg') {
+      setActiveScenario('parents');
+    }
+  }, [lastPresetId, presetApplied, state.uiMode, state.fontScale]);
 
   const emergencySummary = useMemo(() => {
     if (!emergencyCardOpen) return null;
@@ -173,18 +175,39 @@ function AppShellInner() {
       .then((reg) => {
         if (!active) return;
 
-        if (/^\/(ru|en)\/$/.test(window.location.pathname) && 'caches' in window) {
-          void window.caches
-            .open(CACHE_NAMES.locales)
-            .then((cache) =>
-              fetch(window.location.pathname, { credentials: 'same-origin' }).then((resp) => {
-                if (resp.ok) return cache.put(window.location.pathname, resp);
-                return undefined;
-              }),
-            )
-            .catch(() => {
+        if (/^\/(ru|en)\/$/.test(window.location.pathname) && 'caches' in window && window.navigator.onLine) {
+          const locPath = window.location.pathname;
+          const warmLocaleCaches = async () => {
+            try {
+              const [locCache, guidesCache, staticCache] = await Promise.all([
+                window.caches.open(CACHE_NAMES.locales),
+                window.caches.open(CACHE_NAMES.guides),
+                window.caches.open(CACHE_NAMES.staticPages),
+              ]);
+              const pairs: readonly [string, Cache][] = [
+                [locPath, locCache],
+                [`${locPath}guides-meta.json`, guidesCache],
+                [`${locPath}privacy/`, staticCache],
+                [`${locPath}about/`, staticCache],
+              ];
+              await Promise.all(
+                pairs.map(async ([url, targetCache]) => {
+                  const resp = await fetch(url, { credentials: 'same-origin' });
+                  if (resp.ok) await targetCache.put(url, resp);
+                }),
+              );
+            } catch {
               // Ignore offline cache warm errors
-            });
+            }
+          };
+          const win = window as Window & {
+            requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+          };
+          if (typeof win.requestIdleCallback === 'function') {
+            win.requestIdleCallback(() => void warmLocaleCaches(), { timeout: 2500 });
+          } else {
+            window.setTimeout(() => void warmLocaleCaches(), 500);
+          }
         }
 
         setCheckSwUpdateFn(() => () => {
@@ -526,6 +549,11 @@ function AppShellInner() {
                 </div>
                 <div className="text-xs font-semibold">1549 «СТРУМ» · {dict.powerReturnTitle}</div>
               </div>
+              {state.v2.electricStoveOnly && (
+                <AlertBanner tier="warn" badge={dict.alertBadgeWarn} title={dict.electricStoveTitle}>
+                  <p className="m-0 text-xs leading-relaxed">{dict.electricStoveBody}</p>
+                </AlertBanner>
+              )}
             </section>
           ) : (
             <>
@@ -624,9 +652,9 @@ function AppShellInner() {
   );
 }
 
-export function AppShell({ dict, guides }: AppShellProps) {
+export function AppShell({ dict }: AppShellProps) {
   return (
-    <AppProvider dict={dict} guides={guides}>
+    <AppProvider dict={dict}>
       <AppShellInner />
     </AppProvider>
   );

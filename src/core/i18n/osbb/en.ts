@@ -111,4 +111,22 @@ export const osbbEn: OsbbDict = {
     'Note: on 16.12.2026 the Government allocated an extra +150M UAH for "SvitloDim" for already submitted applications, and the Ministry for Development extended the fund utilization deadline to 31.12.2026 (2027 extension announced). Also check the unified "eOpora" platform (eopora.gov.ua) and energy.kmu.gov.ua/for-osbb/ (verify active terms on the official Diia portal).',
   ipk4429Notice:
     'Tax guidance note (STS ITC No. 4429/ІПК/99-00-21-02-02 dated 31.07.2026 — HOA EV charger case): the STS strictly enforces non-profit rules (Tax Code Art. 133.4) and mandatory VAT registration above 1,000,000 UAH over 12 months (Arts. 181.1, 185.1) whenever charges resemble per-kWh supply instead of budget-approved co-owner upkeep contributions with zero third-party sales. Under Art. 52.2 TCU, an ITC protects only the applicant taxpayer — verify wording with your HOA accountant.',
+  grantDeliveryLabel: 'Grant / credit delivery structure',
+  grantDeliveryUpfront: 'Upfront grant (reduces initial collection)',
+  grantDeliveryPostComp: 'Post-compensation (credit / cash-flow bridge)',
+  upfrontBridgeLabel: 'Upfront bridge contribution (before refund)',
+  netAfterGrantLabel: 'Net cost after reimbursement',
+  genSiteTitle: 'Generator Site Validator (MIA No. 67/1417 & MOH No. 463)',
+  genSiteGroupLLabel: 'Group tank total (L <= 100)',
+  genSiteSpacingLabel: 'Spacing between units (m >= 1.0)',
+  genSiteWinDistLabel: 'Distance to windows/doors (m)',
+  genSiteGarDistLabel: 'Distance to fuel store >= 7 m',
+  genSiteGarFuelLabel: 'Detached outbuilding fuel (L <= 40)',
+  genSiteGarOilLabel: 'Detached outbuilding oil (kg <= 10)',
+  genSiteDayDbLabel: 'Indoor noise day (dBA <= 40)',
+  genSiteNightDbLabel: 'Indoor noise night (dBA <= 30)',
+  genSiteOkBanner: 'Within MIA No. 67/1417 and MOH No. 463 reference limits (confirm layout with certified fire/DSNS engineer).',
+  genSiteWarnBanner: 'Potential setback or acoustic exceedance — review highlighted thresholds.',
+  genSiteNormsNote:
+    'MIA No. 67 (27.01.2026): group tanks <= 100 L (>= 1 m spacing, >= 6–12 m to openings); MIA No. 1417: <= 40 L fuel + <= 10 kg oil in detached shed >= 7 m (separate from 2000 L tax threshold!); MOH No. 463: <= 40/30 dBA indoors, <= 55/45 dBA yard.',
 };

@@ -9,7 +9,9 @@ import {
   estimateOsbbBackupNeeds,
   formatGenChatText,
   formatShareChatText,
+  validateOsbbGeneratorSite,
   type OsbbFuelInputMode,
+  type OsbbGrantDeliveryMode,
   type OsbbGrantMode,
   type OsbbMaintMode,
   type OsbbReserveMode,
@@ -52,6 +54,14 @@ export default function OsbbToolsHub({
   const [fallbackPreview, setFallbackPreview] = useState<string | null>(null);
   const [transferredNote, setTransferredNote] = useState(false);
   const [printBlockedReason, setPrintBlockedReason] = useState<PrintBlockedReason | null>(null);
+  const [siteGroupL, setSiteGroupL] = useState(60);
+  const [siteSpacingM, setSiteSpacingM] = useState(1.5);
+  const [siteWinM, setSiteWinM] = useState(12);
+  const [siteGarM, setSiteGarM] = useState(8);
+  const [siteGarFuelL, setSiteGarFuelL] = useState(30);
+  const [siteGarOilKg, setSiteGarOilKg] = useState(5);
+  const [siteDayDb, setSiteDayDb] = useState(38);
+  const [siteNightDb, setSiteNightDb] = useState(28);
 
   useEffect(() => {
     let cancelled = false;
@@ -141,6 +151,16 @@ export default function OsbbToolsHub({
 
   const shareRes = calcOsbbShare(shareState);
   const genRes = calcOsbbGenCost(genState);
+  const siteCheck = validateOsbbGeneratorSite({
+    groupTotalLiters: siteGroupL,
+    spacingBetweenGensM: siteSpacingM,
+    distanceToWindowsDoorsM: siteWinM,
+    distanceToGarageStoreM: siteGarM,
+    garageFuelL: siteGarFuelL,
+    garageOilKg: siteGarOilKg,
+    dayDbA: siteDayDb,
+    nightDbA: siteNightDb,
+  });
 
   if (!osbbDict) return null;
 
@@ -303,6 +323,25 @@ export default function OsbbToolsHub({
                 value={shareState.grantValue}
                 onChange={(grantValue) => patchShare({ grantValue })}
               />
+            </div>
+            <div className="space-y-1 pt-1">
+              <div className="text-[11px] font-semibold text-muted">{osbbDict.grantDeliveryLabel}</div>
+              <div className="flex flex-wrap gap-1.5">
+                {(['upfront', 'post_credit_compensation'] as const).map((dm: OsbbGrantDeliveryMode) => (
+                  <button
+                    key={dm}
+                    type="button"
+                    onClick={() => patchShare({ grantDeliveryMode: dm })}
+                    className={
+                      (shareState.grantDeliveryMode ?? 'upfront') === dm
+                        ? 'btn-chip btn-chip-active px-2.5 text-xs'
+                        : 'btn-chip px-2.5 text-xs'
+                    }
+                  >
+                    {dm === 'upfront' ? osbbDict.grantDeliveryUpfront : osbbDict.grantDeliveryPostComp}
+                  </button>
+                ))}
+              </div>
             </div>
             <p className="m-0 text-[11px] text-muted">{osbbDict.ancillaryNote}</p>
           </div>
@@ -483,6 +522,27 @@ export default function OsbbToolsHub({
               <div className="text-xs text-muted tabular-nums">
                 {osbbDict.surplusNotePrefix} +{fmtUahFromKop(shareRes.surplusKop, 2)} {osbbDict.uahUnit}
               </div>
+
+              {shareRes.grantDeliveryMode === 'post_credit_compensation' && shareRes.grantKop > 0 && (
+                <div className="alert-warn space-y-1 text-xs tabular-nums" role="status">
+                  <div>
+                    <strong>{osbbDict.upfrontBridgeLabel}:</strong>{' '}
+                    {fmtUahFromKop(shareRes.upfrontTargetKop)} {osbbDict.uahUnit} (
+                    {shareRes.mode === 'area'
+                      ? `${fmtUahFromKop(shareRes.upfrontRateResKop, 2)} ${osbbDict.uahUnit}/${osbbDict.m2Unit}`
+                      : `${fmtUahFromKop(shareRes.upfrontPerUnitKop)} ${osbbDict.uahUnit}`}
+                    )
+                  </div>
+                  <div>
+                    <strong>{osbbDict.netAfterGrantLabel}:</strong>{' '}
+                    {fmtUahFromKop(shareRes.targetKop)} {osbbDict.uahUnit} (
+                    {shareRes.mode === 'area'
+                      ? `${fmtUahFromKop(shareRes.rateResKop, 2)} ${osbbDict.uahUnit}/${osbbDict.m2Unit}`
+                      : `${fmtUahFromKop(shareRes.perUnitKop)} ${osbbDict.uahUnit}`}
+                    )
+                  </div>
+                </div>
+              )}
 
               <div className="flex flex-wrap gap-2">
                 <button
@@ -823,6 +883,53 @@ export default function OsbbToolsHub({
                   {osbbDict.printA4Btn}
                 </button>
               </div>
+
+              {/* v3.2: OSBB Generator Site Validator (MIA 67 / 1417 & MOH 463 Noise) */}
+              <details id="osbb-site-validator" className="surface-elevated overflow-hidden rounded-xl border border-[var(--border-hairline)] p-3">
+                <summary className="cursor-pointer text-xs font-bold text-[var(--accent-link)]">
+                  {osbbDict.genSiteTitle}
+                </summary>
+                <div className="mt-3 space-y-3">
+                  <div className="grid gap-2 sm:grid-cols-4">
+                    <div>
+                      <label htmlFor="site-grp" className="mb-1 block text-xs text-muted">{osbbDict.genSiteGroupLLabel}</label>
+                      <NumericInput id="site-grp" min={0} max={500} step={5} value={siteGroupL} onChange={setSiteGroupL} />
+                    </div>
+                    <div>
+                      <label htmlFor="site-spc" className="mb-1 block text-xs text-muted">{osbbDict.genSiteSpacingLabel}</label>
+                      <NumericInput id="site-spc" min={0} max={20} step={0.1} value={siteSpacingM} onChange={setSiteSpacingM} />
+                    </div>
+                    <div>
+                      <label htmlFor="site-win" className="mb-1 block text-xs text-muted">{osbbDict.genSiteWinDistLabel}</label>
+                      <NumericInput id="site-win" min={0} max={50} step={0.5} value={siteWinM} onChange={setSiteWinM} />
+                    </div>
+                    <div>
+                      <label htmlFor="site-gar" className="mb-1 block text-xs text-muted">{osbbDict.genSiteGarDistLabel}</label>
+                      <NumericInput id="site-gar" min={0} max={50} step={0.5} value={siteGarM} onChange={setSiteGarM} />
+                    </div>
+                    <div>
+                      <label htmlFor="site-gfl" className="mb-1 block text-xs text-muted">{osbbDict.genSiteGarFuelLabel}</label>
+                      <NumericInput id="site-gfl" min={0} max={500} step={5} value={siteGarFuelL} onChange={setSiteGarFuelL} />
+                    </div>
+                    <div>
+                      <label htmlFor="site-oil" className="mb-1 block text-xs text-muted">{osbbDict.genSiteGarOilLabel}</label>
+                      <NumericInput id="site-oil" min={0} max={100} step={1} value={siteGarOilKg} onChange={setSiteGarOilKg} />
+                    </div>
+                    <div>
+                      <label htmlFor="site-ddb" className="mb-1 block text-xs text-muted">{osbbDict.genSiteDayDbLabel}</label>
+                      <NumericInput id="site-ddb" min={20} max={110} step={1} value={siteDayDb} onChange={setSiteDayDb} />
+                    </div>
+                    <div>
+                      <label htmlFor="site-ndb" className="mb-1 block text-xs text-muted">{osbbDict.genSiteNightDbLabel}</label>
+                      <NumericInput id="site-ndb" min={20} max={110} step={1} value={siteNightDb} onChange={setSiteNightDb} />
+                    </div>
+                  </div>
+                  <div className={siteCheck.overallOk ? 'alert-ok text-xs font-semibold' : 'alert-danger text-xs font-semibold'} role="status">
+                    {siteCheck.overallOk ? osbbDict.genSiteOkBanner : osbbDict.genSiteWarnBanner}
+                  </div>
+                  <p className="m-0 text-[11px] leading-relaxed text-muted">{osbbDict.genSiteNormsNote}</p>
+                </div>
+              </details>
             </div>
           )}
 
@@ -1037,6 +1144,23 @@ export default function OsbbToolsHub({
                   <li>{osbbDict.surplusNotePrefix} +{fmtUahFromKop(shareRes.surplusKop, 2)} {osbbDict.uahUnit}</li>
                 </ul>
                 <div className="osbb-print-footer">{osbbDict.printAntifishingFooter}</div>
+                <div className="flex items-center gap-3 pt-2">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="-2 -2 29 29"
+                    width="64"
+                    height="64"
+                    role="img"
+                    aria-label="QR: https://energokompas.org/uk/"
+                  >
+                    <rect x="-2" y="-2" width="29" height="29" fill="#fff" />
+                    <path
+                      fill="#000"
+                      d="M0,0h7v1h-7zM9,0h1v1h-1zM14,0h1v1h-1zM16,0h1v1h-1zM18,0h7v1h-7zM0,1h1v1h-1zM6,1h1v1h-1zM8,1h2v1h-2zM11,1h2v1h-2zM15,1h2v1h-2zM18,1h1v1h-1zM24,1h1v1h-1zM0,2h1v1h-1zM2,2h3v1h-3zM6,2h1v1h-1zM9,2h3v1h-3zM15,2h2v1h-2zM18,2h1v1h-1zM20,2h3v1h-3zM24,2h1v1h-1zM0,3h1v1h-1zM2,3h3v1h-3zM6,3h1v1h-1zM8,3h2v1h-2zM11,3h4v1h-4zM18,3h1v1h-1zM20,3h3v1h-3zM24,3h1v1h-1zM0,4h1v1h-1zM2,4h3v1h-3zM6,4h1v1h-1zM10,4h1v1h-1zM12,4h1v1h-1zM16,4h1v1h-1zM18,4h1v1h-1zM20,4h3v1h-3zM24,4h1v1h-1zM0,5h1v1h-1zM6,5h1v1h-1zM8,5h1v1h-1zM10,5h1v1h-1zM15,5h2v1h-2zM18,5h1v1h-1zM24,5h1v1h-1zM0,6h7v1h-7zM8,6h1v1h-1zM10,6h1v1h-1zM12,6h1v1h-1zM14,6h1v1h-1zM16,6h1v1h-1zM18,6h7v1h-7zM11,7h1v1h-1zM14,7h1v1h-1zM16,7h1v1h-1zM0,8h5v1h-5zM6,8h9v1h-9zM17,8h1v1h-1zM19,8h1v1h-1zM21,8h1v1h-1zM23,8h1v1h-1zM0,9h1v1h-1zM3,9h3v1h-3zM8,9h2v1h-2zM11,9h2v1h-2zM14,9h1v1h-1zM16,9h1v1h-1zM19,9h1v1h-1zM23,9h1v1h-1zM0,10h3v1h-3zM5,10h3v1h-3zM9,10h1v1h-1zM13,10h1v1h-1zM15,10h3v1h-3zM19,10h1v1h-1zM21,10h1v1h-1zM23,10h2v1h-2zM0,11h1v1h-1zM2,11h1v1h-1zM5,11h1v1h-1zM8,11h5v1h-5zM14,11h1v1h-1zM19,11h1v1h-1zM24,11h1v1h-1zM2,12h2v1h-2zM6,12h4v1h-4zM11,12h3v1h-3zM17,12h2v1h-2zM20,12h1v1h-1zM22,12h3v1h-3zM0,13h2v1h-2zM5,13h1v1h-1zM8,13h1v1h-1zM10,13h2v1h-2zM13,13h1v1h-1zM16,13h1v1h-1zM19,13h1v1h-1zM21,13h1v1h-1zM23,13h1v1h-1zM0,14h1v1h-1zM3,14h1v1h-1zM6,14h1v1h-1zM9,14h2v1h-2zM13,14h9v1h-9zM23,14h2v1h-2zM0,15h1v1h-1zM2,15h1v1h-1zM4,15h2v1h-2zM7,15h1v1h-1zM16,15h5v1h-5zM24,15h1v1h-1zM0,16h1v1h-1zM2,16h1v1h-1zM6,16h3v1h-3zM13,16h2v1h-2zM16,16h5v1h-5zM22,16h1v1h-1zM8,17h2v1h-2zM11,17h1v1h-1zM13,17h1v1h-1zM15,17h2v1h-2zM20,17h2v1h-2zM0,18h7v1h-7zM8,18h3v1h-3zM13,18h2v1h-2zM16,18h1v1h-1zM18,18h1v1h-1zM20,18h1v1h-1zM22,18h3v1h-3zM0,19h1v1h-1zM6,19h1v1h-1zM9,19h1v1h-1zM11,19h1v1h-1zM14,19h1v1h-1zM16,19h1v1h-1zM20,19h2v1h-2zM24,19h1v1h-1zM0,20h1v1h-1zM2,20h3v1h-3zM6,20h1v1h-1zM8,20h1v1h-1zM10,20h11v1h-11zM22,20h2v1h-2zM0,21h1v1h-1zM2,21h3v1h-3zM6,21h1v1h-1zM8,21h1v1h-1zM10,21h3v1h-3zM14,21h1v1h-1zM16,21h3v1h-3zM20,21h5v1h-5zM0,22h1v1h-1zM2,22h3v1h-3zM6,22h1v1h-1zM8,22h1v1h-1zM13,22h1v1h-1zM17,22h1v1h-1zM21,22h2v1h-2zM24,22h1v1h-1zM0,23h1v1h-1zM6,23h1v1h-1zM8,23h4v1h-4zM15,23h2v1h-2zM18,23h4v1h-4zM24,23h1v1h-1zM0,24h7v1h-7zM8,24h1v1h-1zM12,24h3v1h-3zM19,24h6v1h-6z"
+                    />
+                  </svg>
+                  <p className="m-0 text-xs">{appDict.fridgeQrCaption}</p>
+                </div>
               </div>
             )}
 
@@ -1075,6 +1199,23 @@ export default function OsbbToolsHub({
                   <li>{osbbDict.genCapexWarn}</li>
                 </ul>
                 <div className="osbb-print-footer">{osbbDict.printAntifishingFooter}</div>
+                <div className="flex items-center gap-3 pt-2">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="-2 -2 29 29"
+                    width="64"
+                    height="64"
+                    role="img"
+                    aria-label="QR: https://energokompas.org/uk/"
+                  >
+                    <rect x="-2" y="-2" width="29" height="29" fill="#fff" />
+                    <path
+                      fill="#000"
+                      d="M0,0h7v1h-7zM9,0h1v1h-1zM14,0h1v1h-1zM16,0h1v1h-1zM18,0h7v1h-7zM0,1h1v1h-1zM6,1h1v1h-1zM8,1h2v1h-2zM11,1h2v1h-2zM15,1h2v1h-2zM18,1h1v1h-1zM24,1h1v1h-1zM0,2h1v1h-1zM2,2h3v1h-3zM6,2h1v1h-1zM9,2h3v1h-3zM15,2h2v1h-2zM18,2h1v1h-1zM20,2h3v1h-3zM24,2h1v1h-1zM0,3h1v1h-1zM2,3h3v1h-3zM6,3h1v1h-1zM8,3h2v1h-2zM11,3h4v1h-4zM18,3h1v1h-1zM20,3h3v1h-3zM24,3h1v1h-1zM0,4h1v1h-1zM2,4h3v1h-3zM6,4h1v1h-1zM10,4h1v1h-1zM12,4h1v1h-1zM16,4h1v1h-1zM18,4h1v1h-1zM20,4h3v1h-3zM24,4h1v1h-1zM0,5h1v1h-1zM6,5h1v1h-1zM8,5h1v1h-1zM10,5h1v1h-1zM15,5h2v1h-2zM18,5h1v1h-1zM24,5h1v1h-1zM0,6h7v1h-7zM8,6h1v1h-1zM10,6h1v1h-1zM12,6h1v1h-1zM14,6h1v1h-1zM16,6h1v1h-1zM18,6h7v1h-7zM11,7h1v1h-1zM14,7h1v1h-1zM16,7h1v1h-1zM0,8h5v1h-5zM6,8h9v1h-9zM17,8h1v1h-1zM19,8h1v1h-1zM21,8h1v1h-1zM23,8h1v1h-1zM0,9h1v1h-1zM3,9h3v1h-3zM8,9h2v1h-2zM11,9h2v1h-2zM14,9h1v1h-1zM16,9h1v1h-1zM19,9h1v1h-1zM23,9h1v1h-1zM0,10h3v1h-3zM5,10h3v1h-3zM9,10h1v1h-1zM13,10h1v1h-1zM15,10h3v1h-3zM19,10h1v1h-1zM21,10h1v1h-1zM23,10h2v1h-2zM0,11h1v1h-1zM2,11h1v1h-1zM5,11h1v1h-1zM8,11h5v1h-5zM14,11h1v1h-1zM19,11h1v1h-1zM24,11h1v1h-1zM2,12h2v1h-2zM6,12h4v1h-4zM11,12h3v1h-3zM17,12h2v1h-2zM20,12h1v1h-1zM22,12h3v1h-3zM0,13h2v1h-2zM5,13h1v1h-1zM8,13h1v1h-1zM10,13h2v1h-2zM13,13h1v1h-1zM16,13h1v1h-1zM19,13h1v1h-1zM21,13h1v1h-1zM23,13h1v1h-1zM0,14h1v1h-1zM3,14h1v1h-1zM6,14h1v1h-1zM9,14h2v1h-2zM13,14h9v1h-9zM23,14h2v1h-2zM0,15h1v1h-1zM2,15h1v1h-1zM4,15h2v1h-2zM7,15h1v1h-1zM16,15h5v1h-5zM24,15h1v1h-1zM0,16h1v1h-1zM2,16h1v1h-1zM6,16h3v1h-3zM13,16h2v1h-2zM16,16h5v1h-5zM22,16h1v1h-1zM8,17h2v1h-2zM11,17h1v1h-1zM13,17h1v1h-1zM15,17h2v1h-2zM20,17h2v1h-2zM0,18h7v1h-7zM8,18h3v1h-3zM13,18h2v1h-2zM16,18h1v1h-1zM18,18h1v1h-1zM20,18h1v1h-1zM22,18h3v1h-3zM0,19h1v1h-1zM6,19h1v1h-1zM9,19h1v1h-1zM11,19h1v1h-1zM14,19h1v1h-1zM16,19h1v1h-1zM20,19h2v1h-2zM24,19h1v1h-1zM0,20h1v1h-1zM2,20h3v1h-3zM6,20h1v1h-1zM8,20h1v1h-1zM10,20h11v1h-11zM22,20h2v1h-2zM0,21h1v1h-1zM2,21h3v1h-3zM6,21h1v1h-1zM8,21h1v1h-1zM10,21h3v1h-3zM14,21h1v1h-1zM16,21h3v1h-3zM20,21h5v1h-5zM0,22h1v1h-1zM2,22h3v1h-3zM6,22h1v1h-1zM8,22h1v1h-1zM13,22h1v1h-1zM17,22h1v1h-1zM21,22h2v1h-2zM24,22h1v1h-1zM0,23h1v1h-1zM6,23h1v1h-1zM8,23h4v1h-4zM15,23h2v1h-2zM18,23h4v1h-4zM24,23h1v1h-1zM0,24h7v1h-7zM8,24h1v1h-1zM12,24h3v1h-3zM19,24h6v1h-6z"
+                    />
+                  </svg>
+                  <p className="m-0 text-xs">{appDict.fridgeQrCaption}</p>
+                </div>
               </div>
             )}
           </>,

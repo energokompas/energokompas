@@ -85,7 +85,7 @@ test.describe('Zero Network Egress, Hardened _headers, #preset= Scrub & Offline 
     expect(headers['referrer-policy']).toBe('no-referrer');
     expect(headers['x-content-type-options']).toBe('nosniff');
     expect(headers['x-frame-options']).toBe('DENY');
-    expect(headers['strict-transport-security']).toBe('max-age=15768000');
+    expect(headers['strict-transport-security']).toBe('max-age=31536000; includeSubDomains');
 
     const swResp = await request.get('/sw.js');
     expect(swResp.status()).toBe(200);
@@ -151,6 +151,11 @@ test.describe('Zero Network Egress, Hardened _headers, #preset= Scrub & Offline 
     await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(page.getByRole('status').filter({ hasText: 'Офлайн' })).toBeVisible();
     await expect(page.getByRole('tab', { name: 'Енергія' })).toBeVisible();
+
+    // Verify uncached non-default locale ("ru"/"en") is clearly marked unavailable offline in TopBar
+    await page.getByRole('button', { name: /Мова: UK/i }).click();
+    await expect(page.getByText(/недоступна офлайн/i).first()).toBeVisible();
+    await page.keyboard.press('Escape');
 
     // Open a cached 0-JS guide article while completely offline
     await page.goto('/uk/guides/12v-dc-vs-230v-ac-xpon/', { waitUntil: 'domcontentloaded' });

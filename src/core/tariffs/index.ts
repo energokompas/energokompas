@@ -2,6 +2,8 @@ import type {
   MeterCostPreset,
   MeterPaybackInput,
   MeterPaybackResult,
+  NightApplianceEstimateInput,
+  NightApplianceEstimateResult,
   SynergyInput,
   SynergyResult,
   TariffBillInput,
@@ -77,12 +79,32 @@ export function calculateTariffBills(input: TariffBillInput): TariffBillResult {
   const dayKwh = peakKwh + halfPeakKwh;
   const totalKwh = dayKwh + nightKwh;
 
-  const appliedRates: TariffRateSet =
+  const presetRates: TariffRateSet =
     input.roundingMode === 'custom' && input.customRates
       ? input.customRates
       : input.roundingMode === 'supplier_rounded'
         ? TARIFF_PRESETS.supplier_rounded
         : TARIFF_PRESETS.kmu_exact;
+
+  const hasScenarioRate =
+    typeof input.scenarioBaseRateUah === 'number' &&
+    Number.isFinite(input.scenarioBaseRateUah) &&
+    input.scenarioBaseRateUah >= 0 &&
+    input.roundingMode !== 'custom';
+  const baseR = hasScenarioRate ? input.scenarioBaseRateUah! : presetRates.baseSingle;
+  const appliedRates: TariffRateSet = hasScenarioRate
+    ? {
+        ...presetRates,
+        baseSingle: baseR,
+        baseDay2: baseR,
+        baseNight2: baseR * 0.5,
+        basePeak3: baseR * 1.5,
+        baseHalfPeak3: baseR,
+        baseNight3: input.roundingMode === 'supplier_rounded'
+          ? Math.round(baseR * 0.4 * 100) / 100
+          : baseR * 0.4,
+      }
+    : presetRates;
 
   const thresholdMode = input.heatingThresholdMode ?? 'marginal';
   const prefRatio =
@@ -150,6 +172,29 @@ export function calculateMeterPayback(input: MeterPaybackInput): MeterPaybackRes
     effectiveCostUah,
     monthlySavingUah,
     paybackMonths: effectiveCostUah / monthlySavingUah,
+  };
+}
+
+export function estimateMonthlyNightSharePct(
+  input: NightApplianceEstimateInput,
+): NightApplianceEstimateResult {
+  const totalBase = Math.max(50, Math.min(50_000, nonNeg(input.baseMonthlyKwh)));
+  const boilerNightKwh = input.hasBoiler ? Math.min(120, totalBase * 0.35) : 0;
+  const laundryNightKwh = Math.min(28, nonNeg(input.laundryPerWeek)) * 4.3 * 1.2;
+  const dishNightKwh = Math.min(28, nonNeg(input.dishwasherPerWeek)) * 4.3 * 1.1;
+  const stationNightKwh = Math.min(60, nonNeg(input.nightStationChargesPerMonth)) * 1.0;
+
+  const rawNight =
+    totalBase * 0.15 + boilerNightKwh + laundryNightKwh + dishNightKwh + stationNightKwh;
+  const nightKwh = Math.min(totalBase * 0.9, Math.max(totalBase * 0.05, rawNight));
+  const dayKwh = Math.max(0, totalBase - nightKwh);
+  const nightSharePct = Math.round((nightKwh / totalBase) * 100);
+
+  return {
+    nightKwh,
+    dayKwh,
+    totalKwh: totalBase,
+    nightSharePct,
   };
 }
 

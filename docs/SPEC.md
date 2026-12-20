@@ -480,6 +480,31 @@ Inputs: `{ events: IcsEventInput[], dtstampUtc: string }` where each event has `
    - Pure formatter receiving `{ state: AppStateV1, baseUrl: string, introText: string, openInBrowserHint?: string }` and forcing `uiMode: 'simple'` and `fontScale: 'lg'` in the generated `#s=v1/...` slash-delimited URL (zero PII, zero query parameters, safe for mobile Viber/Telegram linkifiers).
    - Guaranteed Zero-Markdown output (bans `*`, `_`, `~`, and `` ` ``) with optional 1-line in-app browser escape hint appended below the link.
 
+### 5.11 Green Zone `v3.2` Modules (`src/core/`)
+
+1. **Power-Return 5-Minute Countdown Timer (`evaluatePowerReturnTimer` in `src/core/energy/powerReturnTimer.ts`):**
+   - Pure function receiving `{ startedAtMs: number | null, nowMs: number, durationSec?: number }` (default `300` seconds / `5:00`, clamped `[60, 1800]`). Zero `Date.now()`.
+   - Returns `{ active: boolean, remainingSec: number, done: boolean }`. When active and `nowMs >= startedAtMs + durationSec * 1000`, `done = true` and `remainingSec = 0`.
+2. **Dew Point & ISO 13788 Mold-Risk Calculator (`calculateDewPointAndMoldRisk` in `src/core/v2/dewPoint.ts`):**
+   - Uses Alduchov–Eskridge (1996) Magnus constants ($a = 17.625$, $b = 243.04\text{ °C}$):
+     $$\gamma(T, \text{RH}) = \ln\!\left(\frac{\text{RH}}{100}\right) + \frac{a \cdot T}{b + T}, \qquad T_d = \frac{b \cdot \gamma}{a - \gamma}$$
+   - Surface relative humidity at cold wall/window temperature $T_{\text{surf}}$:
+     $$\text{RH}_{\text{surf}} = \min\!\left(100,\; 100 \cdot \frac{\text{RH}_{\text{in}}}{100} \cdot \exp\!\left(\frac{a \cdot T_{\text{in}}}{b + T_{\text{in}}} - \frac{a \cdot T_{\text{surf}}}{b + T_{\text{surf}}}\right)\right)$$
+   - Status classification per **ISO 13788**: `'CONDENSATION'` if $T_{\text{surf}} \le T_d$ or $\text{RH}_{\text{surf}} \ge 99.5\%$; `'MOLD_RISK'` if $\text{RH}_{\text{surf}} \ge 80\%$; `'CAUTION'` if $\text{RH}_{\text{surf}} \ge 75\%$; otherwise `'SAFE'`.
+3. **Hydroaccumulator Usable Water Volume (`calculateHydroaccumulatorUsableL` in `src/core/resources/hydroaccumulator.ts`):**
+   - Pure Boyle–Mariotte isothermal model ($P_{\text{atm}} = 1.013\text{ bar}$) with gauge pressures `prechargeBar`, `cutInBar`, `cutOutBar` (`cutOutBar > cutInBar`):
+     $$P_0 = P_{\text{pre}} + 1.013, \quad P_{\min} = P_{\text{cutIn}} + 1.013, \quad P_{\max} = P_{\text{cutOut}} + 1.013$$
+     $$V_{\text{usable}} = \max\!\left(0,\; V_{\text{tank}} \cdot P_0 \cdot \left(\frac{1}{\max(P_0, P_{\min})} - \frac{1}{\max(P_0, P_{\max})}\right)\right)$$
+   - Typical `100 L` (`pre=1.35`, `in=1.5`, `out=3.0`) yields `35.15 L` (`35.1%`). Flags `prechargeStatus: 'LOW_PRESSURE_RISK'` when `prechargeBar < 0.7 * cutInBar` (e.g. `pre = 0` drops usable reserve sharply toward `~10–15%`) and `'OVER_PRECHARGE'` when `prechargeBar >= cutInBar`.
+4. **Spring Generator E10 Conservation Check (`evaluateE10Conservation` in `src/core/v2/`):**
+   - Evaluates **Law No. 4777-IX** E10 bioethanol phase-separation risk across `[30, 90]` storage days (`'HIGH'` >= 60 days unstabilized, `'MEDIUM'` >= 30 days, `'LOW'` `< 30` days) and flags seasonal spring/warm-month (`month1Based` 3..10) conservation & periodic 30-min preventive run reminders.
+5. **Post-`2027-04-30` User Scenario Modeling & Night Appliance Share (`src/core/tariffs/`):**
+   - Optional `scenarioBaseRateUah` inside `TariffBillInput`: applies statutory zone coefficients (`1.0 / 0.5 / 1.5 / 0.4`) to a user-entered scenario rate strictly labeled as a hypothetical user scenario (*«Це ваш розрахунковий сценарій, а не прогноз»*).
+   - `estimateMonthlyNightSharePct`: deterministic simple-mode estimator for boiler, washing machine, dishwasher, and night battery recharge kWh share.
+6. **OSBB 2027 Upfront vs Post-Compensation Grant Delivery & Site Validator (`src/core/v2/osbbShare.ts` & `osbbGeneratorSite.ts`):**
+   - Adds optional `grantDeliveryMode: 'upfront' | 'post_credit_compensation'` to `OsbbShareInput` (`'upfront'` default). In `'post_credit_compensation'`, reports both upfront cash-outlay target/shares (`upfrontTargetKop`, `upfrontRateResKop`, `upfrontShare36Kop/54/72/Custom`) and net post-compensation cost (`targetKop`, `rateResKop`, `share*`).
+   - `validateOsbbGeneratorSite`: deterministic compliance checks against **MIA Order No. 67 (27.01.2026)** (group tanks `<= 100 L`, spacing `>= 1.0 m`, distance to windows/doors `>= 6 m` minimum / `>= 10–12 m` advisory for larger tanks, garage/outbuilding storage `<= 40 L` + `10 kg` oil at `>= 7 m` per MIA Order No. 1417 — independent of `2000 L` tax threshold) and **MOH (МОЗ) Order No. 463** sanitary noise limits (`<= 40/30 dBA` indoor day/night, `<= 55/45 dBA` site day/night).
+
 ---
 
 ## 6. `#preset=` Hash Deep-Link Catalog (Zero Server-Log Leakage)
@@ -496,6 +521,10 @@ All blog-to-calculator CTAs use hash fragments (`/#preset=<id>`), NEVER query pa
 | `family-60plus-care` | `energy` | Family 60+ care baseline (`uiMode: 'simple'`, `fontScale: 'lg'`, 512 Wh LiFePO4, 15 W DC router + 45 W light/phone, 2 adults KMU 261 water) |
 | `osbb-share` | `resources` | Opens lazy OSBB Hub -> Apartment Share calculator (`грн/м²`) |
 | `osbb-gen` | `resources` | Opens lazy OSBB Hub -> Generator 1h operating cost report |
+| `boiler-ups` | `energy` | Opens inverter startup peak & boiler UPS check (pure sine, `150 W` boiler load, `1000 W` inverter) |
+| `power-return-5m` | `energy` | Scrolls/opens the 5-minute post-outage power-return checklist & countdown card |
+| `hydroaccumulator` | `resources` | Opens the borehole hydroaccumulator (`100 L`, `1.35 / 1.5 / 3.0 bar`) reserve estimator |
+| `e10-storage` | `resources` | Opens E10 fuel rotation & spring generator conservation section |
 
 ---
 

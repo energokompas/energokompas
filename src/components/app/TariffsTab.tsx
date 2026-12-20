@@ -5,6 +5,7 @@ import {
   calculateMeterPayback,
   calculateStationTariffSynergy,
   calculateTariffBills,
+  estimateMonthlyNightSharePct,
   isTariffExpired,
 } from '../../core/tariffs/index.js';
 import type { HeatingThresholdMode, TariffRoundingMode } from '../../core/tariffs/types.js';
@@ -17,6 +18,11 @@ import { useApp } from './stateContext.js';
 export function TariffsTab() {
   const { state, dispatch, dict, todayIso } = useApp();
   const [synergyWhPreview, setSynergyWhPreview] = useState<number | null>(null);
+  const [nightCalcOpen, setNightCalcOpen] = useState(false);
+  const [ncBoiler, setNcBoiler] = useState(true);
+  const [ncLaundry, setNcLaundry] = useState(3);
+  const [ncDish, setNcDish] = useState(2);
+  const [ncStation, setNcStation] = useState(8);
   const t = state.tariffs;
   const e = state.energy;
   const whUnit = dict.whUnit;
@@ -35,6 +41,7 @@ export function TariffsTab() {
     roundingMode: t.roundingMode,
     heatingThresholdMode: effectiveHeatingMode,
     customRates: t.customRates,
+    scenarioBaseRateUah: t.scenarioRateUah ?? undefined,
   });
 
   const matchedPreset = METER_COST_PRESETS.find((p) => p.costUah === t.meterCostUah);
@@ -252,6 +259,93 @@ export function TariffsTab() {
                 {dict.kwhUnit} · {dict.nightSplitSummary} <strong>{t.nightKwh}</strong>{' '}
                 {dict.kwhUnit}
               </p>
+
+              <details
+                className="surface-elevated overflow-hidden rounded-xl border border-[var(--border-hairline)] p-3"
+                open={nightCalcOpen}
+                onToggle={(ev) => setNightCalcOpen(ev.currentTarget.open)}
+              >
+                <summary className="cursor-pointer text-xs font-bold text-[var(--accent-link)]">
+                  {dict.nightCalcToggleLabel}
+                </summary>
+                <div className="mt-3 space-y-2.5">
+                  <label className="tap-target inline-flex cursor-pointer items-center gap-2 text-xs font-semibold">
+                    <input
+                      type="checkbox"
+                      checked={ncBoiler}
+                      onChange={(ev) => setNcBoiler(ev.target.checked)}
+                      className="h-4 w-4"
+                    />
+                    <span>{dict.nightCalcBoilerLabel}</span>
+                  </label>
+                  <div className="grid gap-2 sm:grid-cols-3">
+                    <div>
+                      <label htmlFor="nc-laun" className="mb-1 block text-xs text-muted">
+                        {dict.nightCalcLaundryLabel}
+                      </label>
+                      <NumericInput
+                        id="nc-laun"
+                        min={0}
+                        max={28}
+                        value={ncLaundry}
+                        onChange={(v) => setNcLaundry(Math.round(v))}
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="nc-dish" className="mb-1 block text-xs text-muted">
+                        {dict.nightCalcDishLabel}
+                      </label>
+                      <NumericInput
+                        id="nc-dish"
+                        min={0}
+                        max={28}
+                        value={ncDish}
+                        onChange={(v) => setNcDish(Math.round(v))}
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="nc-stat" className="mb-1 block text-xs text-muted">
+                        {dict.nightCalcStationLabel}
+                      </label>
+                      <NumericInput
+                        id="nc-stat"
+                        min={0}
+                        max={60}
+                        value={ncStation}
+                        onChange={(v) => setNcStation(Math.round(v))}
+                      />
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const est = estimateMonthlyNightSharePct({
+                        baseMonthlyKwh: Math.max(50, bills.totalKwh),
+                        hasBoiler: ncBoiler,
+                        laundryPerWeek: ncLaundry,
+                        dishwasherPerWeek: ncDish,
+                        nightStationChargesPerMonth: ncStation,
+                      });
+                      const snapShare =
+                        est.nightSharePct >= 48 ? 55 : est.nightSharePct >= 32 ? 40 : 25;
+                      const halfPeak = Math.round(est.dayKwh / 2);
+                      const peak = Math.max(0, Math.round(est.dayKwh) - halfPeak);
+                      dispatch({
+                        type: 'PATCH_TARIFFS',
+                        patch: {
+                          nightSharePct: snapShare,
+                          peakKwh: peak,
+                          halfPeakKwh: halfPeak,
+                          nightKwh: Math.round(est.nightKwh),
+                        },
+                      });
+                    }}
+                    className="btn-secondary text-xs"
+                  >
+                    {dict.nightCalcApplyBtn}
+                  </button>
+                </div>
+              </details>
             </div>
           </div>
         ) : (
@@ -342,7 +436,11 @@ export function TariffsTab() {
                 detailsLabel={dict.legalDetailsToggle}
                 detailsContent={dict.heatingDocsNote}
               >
-                {dict.electricHeatingNote}
+                <div className="space-y-1">
+                  <p className="m-0">{dict.electricHeatingNote}</p>
+                  <p className="m-0 text-xs font-semibold">{dict.heating3PtTitle}</p>
+                  <p className="m-0 text-xs">{dict.heating3PtItems}</p>
+                </div>
               </AlertBanner>
               {!isSimple && bills.totalKwh > 2000 && (
                 <div className="flex flex-wrap gap-2">
@@ -379,6 +477,44 @@ export function TariffsTab() {
               )}
             </div>
           )}
+        </div>
+
+        <div className="surface-elevated space-y-2 border-t border-[var(--border-hairline)] p-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label htmlFor="tf-scenario-rate" className="text-xs font-bold">
+              {dict.tariffScenarioLabel}
+            </label>
+            {t.scenarioRateUah !== null && t.scenarioRateUah !== undefined && (
+              <button
+                type="button"
+                onClick={() => dispatch({ type: 'PATCH_TARIFFS', patch: { scenarioRateUah: null } })}
+                className="btn-secondary px-2.5 text-xs"
+              >
+                {dict.tariffScenarioResetBtn}
+              </button>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <input
+              id="tf-scenario-rate"
+              type="range"
+              min={2.0}
+              max={12.0}
+              step={0.1}
+              value={t.scenarioRateUah ?? 4.32}
+              onChange={(ev) =>
+                dispatch({
+                  type: 'PATCH_TARIFFS',
+                  patch: { scenarioRateUah: Number(ev.target.value) },
+                })
+              }
+              className="min-w-[180px] flex-1"
+            />
+            <span className="text-sm font-extrabold tabular-nums">
+              {(t.scenarioRateUah ?? 4.32).toFixed(2)} {dict.uahPerKwhUnit}
+            </span>
+          </div>
+          <p className="m-0 text-[11px] text-muted">{dict.tariffScenarioHint}</p>
         </div>
 
         <div className="border-t border-[var(--border-hairline)] pt-4">

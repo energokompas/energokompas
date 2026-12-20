@@ -56,7 +56,7 @@ test.describe('v1.1 & v2.0 Features, Print Card, Official Sources & Adaptive The
 
     // E10 Fuel Rotation & Generator hours
     await page.getByText(/Ротація палива \(E10\)/i).click();
-    await expect(page.getByText(/Закон № 4777-IX/i)).toBeVisible();
+    await expect(page.getByText(/Закон № 4777-IX/i).first()).toBeVisible();
 
     // Generic FIFO Stock Tracker
     await page.getByText(/Домашній FIFO-трекер/i).click();
@@ -266,5 +266,43 @@ test.describe('v1.1 & v2.0 Features, Print Card, Official Sources & Adaptive The
     } finally {
       await context.close();
     }
+  });
+
+  test('v3.2: 7 new offline modules and Focused Family Card (60+) work end-to-end', async ({
+    page,
+  }) => {
+    await page.goto('/uk/', { waitUntil: 'networkidle' });
+
+    // 1. Focused 60+ Family Card tucks edit controls under "Змінити налаштування" and keeps 5-min power-return timer accessible
+    await page.getByRole('button', { name: 'Батькам 60+' }).click();
+    await expect(page.getByText('Змінити налаштування')).toBeVisible();
+    await page.getByRole('button', { name: /Світло щойно дали — почати 5 хв/i }).click();
+    await expect(page.getByText(/Зачекайте ще 0[45]:/i)).toBeVisible();
+
+    // 2. Switch to Engineer mode + Borehole pump preset + soft-start
+    await page.getByRole('button', { name: 'Інженер', exact: true }).click();
+    await page.locator('#acc-inverter > summary').click();
+    await page.getByRole('button', { name: '+ Свердловинний насос' }).click();
+    await expect(page.getByLabel(/Плавний пуск \/ частотник/i)).toBeVisible();
+
+    // 3. Tariffs tab: post-30.04.2027 scenario & night appliance estimator & 3-pt 2.64 check
+    await page.getByRole('tab', { name: 'Тарифи' }).click();
+    await expect(page.getByText(/Модель іншого тарифу після 30\.04\.2027/i)).toBeVisible();
+    await expect(page.getByText(/Підказати частку ночі за приладами/i)).toBeVisible();
+
+    // 4. Resources tab: All-electric burner toggle, Dew Point ISO 13788, Hydroaccumulator 35.1%, E10 Spring conservation
+    await page.getByRole('tab', { name: 'Запаси' }).click();
+    await page.getByLabel(/Квартира без газу/i).check();
+    await expect(page.getByText(/Пам’ятка ДСНС для пальників у квартирі без газу/i)).toBeVisible();
+    await expect(page.getByText(/Точка роси й ризик плісняви \(ISO 13788\)/i)).toBeVisible();
+    await expect(page.locator('#hydro-section').getByText(/35\.1 L|35\.1 л \(35\.1%\)/i)).toBeVisible();
+
+    // 5. OSBB Hub: post-compensation toggle & Generator Site Validator
+    await page.locator('#osbb-hub-section > summary').click();
+    await page.getByRole('button', { name: /Пост-компенсація/i }).click();
+    await expect(page.getByText(/Первинний внесок до компенсації/i)).toBeVisible();
+    await page.getByRole('tab', { name: /Звіт генератора/i }).click();
+    await page.locator('#osbb-site-validator summary').click();
+    await expect(page.getByText(/Предварительно|Попередньо в межах орієнтирів МВС № 67/i)).toBeVisible();
   });
 });

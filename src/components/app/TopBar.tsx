@@ -19,6 +19,11 @@ interface TopBarProps {
 export function TopBar({ swNeedRefresh, onUpdateApp, onCheckSwUpdate }: TopBarProps) {
   const { state, dispatch, dict, todayIso } = useApp();
   const [isOffline, setIsOffline] = useState(false);
+  const [cachedLocales, setCachedLocales] = useState<Record<Locale, boolean>>({
+    uk: true,
+    ru: true,
+    en: true,
+  });
   const [langOpen, setLangOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -37,6 +42,27 @@ export function TopBar({ swNeedRefresh, onUpdateApp, onCheckSwUpdate }: TopBarPr
       window.removeEventListener('offline', sync);
     };
   }, []);
+
+  useEffect(() => {
+    if (!isOffline || typeof window === 'undefined' || !('caches' in window)) {
+      setCachedLocales({ uk: true, ru: true, en: true });
+      return;
+    }
+    let cancelled = false;
+    void Promise.all([
+      window.caches.match('/ru/').then((r) => Boolean(r)),
+      window.caches.match('/en/').then((r) => Boolean(r)),
+    ])
+      .then(([hasRu, hasEn]) => {
+        if (!cancelled) {
+          setCachedLocales({ uk: true, ru: hasRu, en: hasEn });
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [isOffline, langOpen, mobileMenuOpen]);
 
   // Close popovers/drawers on Escape or outside click
   useEffect(() => {
@@ -183,6 +209,19 @@ export function TopBar({ swNeedRefresh, onUpdateApp, onCheckSwUpdate }: TopBarPr
                 <nav aria-label={dict.langLabel} className="header-popover">
                   {SUPPORTED_LOCALES.map((loc) => {
                     const active = loc === dict.locale;
+                    const available = !isOffline || active || cachedLocales[loc];
+                    if (!available) {
+                      return (
+                        <span
+                          key={loc}
+                          aria-disabled="true"
+                          className="header-popover-item cursor-not-allowed opacity-55"
+                        >
+                          <span>{LOCALE_NATIVE_LABELS[loc]}</span>
+                          <span className="text-[10px] text-muted">{dict.offlineLangUnavailable}</span>
+                        </span>
+                      );
+                    }
                     return (
                       <a
                         key={loc}
@@ -257,6 +296,21 @@ export function TopBar({ swNeedRefresh, onUpdateApp, onCheckSwUpdate }: TopBarPr
               <nav aria-label={dict.langLabel} className="grid grid-cols-3 gap-1.5">
                 {SUPPORTED_LOCALES.map((loc) => {
                   const active = loc === dict.locale;
+                  const available = !isOffline || active || cachedLocales[loc];
+                  if (!available) {
+                    return (
+                      <span
+                        key={loc}
+                        aria-disabled="true"
+                        className="segmented-item surface-elevated cursor-not-allowed flex-col py-1 text-[11px] opacity-55"
+                      >
+                        <span>{LOCALE_NATIVE_LABELS[loc]}</span>
+                        <span className="text-[9px] leading-tight text-muted">
+                          {dict.offlineLangUnavailable}
+                        </span>
+                      </span>
+                    );
+                  }
                   return (
                     <a
                       key={loc}

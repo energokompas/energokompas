@@ -26,6 +26,8 @@ const { count, size, warnings } = await generateSW({
     'en/index.html',
     '**/guides/**',
     'guides/**',
+    '**/guides-meta.json',
+    'guides-meta.json',
     '**/guides-svg/**',
     'guides-svg/**',
     '**/og/**',
@@ -38,7 +40,9 @@ const { count, size, warnings } = await generateSW({
     'privacy/**',
     '**/about/**',
     'about/**',
-    // Lazy non-default locale dicts (ru/en) are runtime-cached on demand; OsbbToolsHub & uk stay precached for cold offline ОСББ
+    // Lazy non-default locale shells & dicts (ru/en) are runtime-cached on demand; OsbbToolsHub & uk stay precached for cold offline ОСББ
+    '_astro/AppShellRu.*.js',
+    '_astro/AppShellEn.*.js',
     '_astro/ru.*.js',
     '_astro/en.*.js',
     'sw.js',
@@ -83,19 +87,22 @@ const { count, size, warnings } = await generateSW({
       urlPattern: ({ url, sameOrigin }) =>
         sameOrigin &&
         (/^\/(ru|en)\/$/.test(url.pathname) ||
-          /^\/_astro\/(ru|en)\..*\.js$/.test(url.pathname)),
+          /^\/_astro\/(AppShellRu|AppShellEn|ru|en)\..*\.js$/.test(url.pathname)),
       handler: 'StaleWhileRevalidate',
       options: {
         cacheName: 'energokompas-locales-v1',
         expiration: {
-          maxEntries: 24,
+          maxEntries: 32,
           maxAgeSeconds: 60 * 60 * 24 * 90,
+        },
+        precacheFallback: {
+          fallbackURL: '/uk/',
         },
       },
     },
     {
       urlPattern: ({ url, sameOrigin }) =>
-        sameOrigin && /^\/(uk|ru|en)\/guides\/.*$/.test(url.pathname),
+        sameOrigin && /^\/(uk|ru|en)\/(guides\/.*|guides-meta\.json)$/.test(url.pathname),
       handler: 'StaleWhileRevalidate',
       options: {
         cacheName: 'energokompas-guides-v1',

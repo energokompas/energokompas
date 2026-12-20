@@ -4,6 +4,7 @@ import { calculateAutonomy } from '../../core/energy/index.js';
 import {
   addCalendarMonthsIso,
   calculateBatteryStoragePlan,
+  calculateHydroaccumulatorUsableL,
   calculateWaterReserve,
   estimateGeneratorFuel,
   estimateHybridGenStationCycle,
@@ -16,7 +17,9 @@ import type {
   WaterViewMode,
 } from '../../core/resources/types.js';
 import {
+  calculateDewPointAndMoldRisk,
   calculateFuelAndGeneratorPlan,
+  evaluateE10Conservation,
   evaluateFridgeOutage,
   type FreezerLoadLevel,
   type FuelType,
@@ -73,9 +76,13 @@ export function ResourcesTab() {
   const [icsStatus, setIcsStatus] = useState<string | null>(null);
   const [copyStatus, setCopyStatus] = useState<string | null>(null);
   const [genIcsStatus, setGenIcsStatus] = useState<string | null>(null);
+  const [e10Stabilized, setE10Stabilized] = useState(false);
   const [nowMs, setNowMs] = useState<number | null>(null);
   const [moreToolsOpen, setMoreToolsOpen] = useState(
-    () => lastPresetId === 'room-cooling',
+    () =>
+      lastPresetId === 'room-cooling' ||
+      lastPresetId === 'hydroaccumulator' ||
+      lastPresetId === 'e10-storage',
   );
 
   useEffect(() => {
@@ -85,7 +92,11 @@ export function ResourcesTab() {
   }, []);
 
   useEffect(() => {
-    if (lastPresetId === 'room-cooling') {
+    if (
+      lastPresetId === 'room-cooling' ||
+      lastPresetId === 'hydroaccumulator' ||
+      lastPresetId === 'e10-storage'
+    ) {
       setMoreToolsOpen(true);
     }
   }, [lastPresetId]);
@@ -719,6 +730,29 @@ export function ResourcesTab() {
             {dict.litersPerDayUnit} (×{water.heatMultiplier}).
           </p>
         </FormulaDetails>
+
+        {/* All-Electric Apartment (No Gas) Burner Safety Toggle */}
+        <div className="space-y-2 border-t border-[var(--border-hairline)] pt-3">
+          <label className="tap-target inline-flex cursor-pointer items-center gap-2.5 text-sm font-semibold">
+            <input
+              type="checkbox"
+              checked={state.v2.electricStoveOnly === true}
+              onChange={(ev) =>
+                dispatch({
+                  type: 'PATCH_V2',
+                  patch: { electricStoveOnly: ev.target.checked },
+                })
+              }
+              className="h-5 w-5"
+            />
+            <span>{dict.electricStoveToggleLabel}</span>
+          </label>
+          {state.v2.electricStoveOnly && (
+            <AlertBanner tier="warn" badge={dict.alertBadgeWarn} title={dict.electricStoveTitle}>
+              <p className="m-0 text-xs leading-relaxed">{dict.electricStoveBody}</p>
+            </AlertBanner>
+          )}
+        </div>
       </section>
 
       {/* 3. Static DSNS / MIA Order No. 1417 §2.11 Memo (Tier 1 Life Threat — NEVER collapsed) */}
@@ -1066,6 +1100,77 @@ export function ResourcesTab() {
             {dict.fuelE10LawNote}
           </p>
 
+          {/* v3.2 Spring Conservation E10 (Law No. 4777-IX) */}
+          {(() => {
+            const storedEpoch = Date.parse(`${state.v2.fuelStorageDateIso}T00:00:00Z`);
+            const nowEpoch = Date.parse(`${todayIso}T00:00:00Z`);
+            const daysStored =
+              Number.isFinite(storedEpoch) && Number.isFinite(nowEpoch)
+                ? Math.max(0, Math.floor((nowEpoch - storedEpoch) / 86_400_000))
+                : 0;
+            const month1 = Number(todayIso.slice(5, 7)) || 4;
+            const e10Cons = evaluateE10Conservation({
+              fuelType: state.v2.fuelType,
+              daysStored,
+              month1Based: month1,
+              stabilized: e10Stabilized,
+            });
+            return (
+              <div className="surface-elevated space-y-2 border border-[var(--border-hairline)] p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <strong className="text-xs">{dict.e10SpringModeLabel}</strong>
+                  <span
+                    className={
+                      e10Cons.phaseRisk === 'HIGH'
+                        ? 'status-pill-danger text-xs'
+                        : e10Cons.phaseRisk === 'MEDIUM'
+                          ? 'status-pill-warn text-xs'
+                          : 'status-pill-ok text-xs'
+                    }
+                  >
+                    {e10Cons.storageWindowDays[0]}–{e10Cons.storageWindowDays[1]} d ({e10Cons.phaseRisk})
+                  </span>
+                </div>
+                <label className="tap-target inline-flex cursor-pointer items-center gap-2 text-xs">
+                  <input
+                    type="checkbox"
+                    checked={e10Stabilized}
+                    onChange={(ev) => setE10Stabilized(ev.target.checked)}
+                    className="h-4 w-4"
+                  />
+                  <span>{dict.e10StabilizedLabel}</span>
+                </label>
+                <p className="m-0 text-xs text-muted">{dict.e10SpringSeasonWarn}</p>
+                <p className="m-0 text-xs leading-relaxed text-muted">{dict.e10SpringChecklist}</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const nextRunIso = addCalendarMonthsIso(todayIso, 2);
+                    const ics = generateIcsCalendar({
+                      dtstampUtc: getUtcDtstamp(),
+                      events: [
+                        {
+                          stableKey: 'generator-spring-30m-run',
+                          startDateIso: nextRunIso,
+                          summary: dict.e10SpringIcsSummary,
+                          description: dict.e10SpringChecklist,
+                        },
+                      ],
+                    });
+                    void shareOrDownloadIcs({
+                      icsContent: ics,
+                      filename: `energokompas-gen-run-${nextRunIso}.ics`,
+                      shareTitle: dict.e10SpringIcsSummary,
+                    }).then(() => setGenIcsStatus(dict.icsExportDone));
+                  }}
+                  className="btn-secondary text-xs"
+                >
+                  {dict.e10SpringIcsBtn}
+                </button>
+              </div>
+            );
+          })()}
+
           <div className="surface-elevated space-y-3 p-3">
             <div className="text-xs font-bold">{dict.genCalcTitle}</div>
             <div className="grid gap-2 sm:grid-cols-5">
@@ -1330,6 +1435,195 @@ export function ResourcesTab() {
 
       {/* 7b (v2.1B-D): Winter Room Cooling Estimator (+5°C / 0°C) */}
       <ResourcesRoomCoolingSection />
+
+      {/* 7b-2 (v3.2): Dew Point & ISO 13788 Mold-Risk Calculator */}
+      {(() => {
+        const dew = calculateDewPointAndMoldRisk({
+          indoorTempC: state.v2.dewIndoorTempC ?? 20,
+          relativeHumidityPct: state.v2.dewRhPct ?? 60,
+          surfaceTempC: state.v2.dewSurfaceTempC ?? 14,
+        });
+        const statusText =
+          dew.status === 'CONDENSATION'
+            ? dict.dewCondStatus
+            : dew.status === 'MOLD_RISK'
+              ? dict.dewMoldStatus
+              : dew.status === 'CAUTION'
+                ? dict.dewCautionStatus
+                : dict.dewSafeStatus;
+        return (
+          <section className="surface-card space-y-3 p-5" aria-label={dict.dewTitle}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="m-0 text-base font-bold">{dict.dewTitle}</h3>
+              <button
+                type="button"
+                onClick={() =>
+                  dispatch({
+                    type: 'PATCH_V2',
+                    patch: { dewIndoorTempC: 20, dewRhPct: 65, dewSurfaceTempC: 13 },
+                  })
+                }
+                className="btn-chip px-2.5 text-xs"
+              >
+                {dict.dewPanelPresetBtn}
+              </button>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div>
+                <label htmlFor="dew-tin" className="mb-1 block text-xs font-semibold text-muted">
+                  {dict.dewIndoorTempLabel}
+                </label>
+                <NumericInput
+                  id="dew-tin"
+                  min={0}
+                  max={40}
+                  step={0.5}
+                  value={state.v2.dewIndoorTempC ?? 20}
+                  onChange={(dewIndoorTempC) =>
+                    dispatch({ type: 'PATCH_V2', patch: { dewIndoorTempC } })
+                  }
+                />
+              </div>
+              <div>
+                <label htmlFor="dew-rh" className="mb-1 block text-xs font-semibold text-muted">
+                  {dict.dewRhLabel}
+                </label>
+                <NumericInput
+                  id="dew-rh"
+                  min={5}
+                  max={100}
+                  step={1}
+                  value={state.v2.dewRhPct ?? 60}
+                  onChange={(dewRhPct) => dispatch({ type: 'PATCH_V2', patch: { dewRhPct } })}
+                />
+              </div>
+              <div>
+                <label htmlFor="dew-tsurf" className="mb-1 block text-xs font-semibold text-muted">
+                  {dict.dewSurfTempLabel}
+                </label>
+                <NumericInput
+                  id="dew-tsurf"
+                  min={-20}
+                  max={40}
+                  step={0.5}
+                  value={state.v2.dewSurfaceTempC ?? 14}
+                  onChange={(dewSurfaceTempC) =>
+                    dispatch({ type: 'PATCH_V2', patch: { dewSurfaceTempC } })
+                  }
+                />
+              </div>
+            </div>
+            <div
+              className={
+                dew.status === 'CONDENSATION' || dew.status === 'MOLD_RISK'
+                  ? 'alert-danger text-xs sm:text-sm font-semibold tabular-nums'
+                  : dew.status === 'CAUTION'
+                    ? 'alert-warn text-xs sm:text-sm font-semibold tabular-nums'
+                    : 'alert-ok text-xs sm:text-sm font-semibold tabular-nums'
+              }
+              role="status"
+            >
+              <div>{statusText}</div>
+              <div className="mt-1 text-xs font-normal">
+                {dict.dewPointOutLabel}: {dew.dewPointC.toFixed(1)} °C · {dict.dewSurfRhLabel}:{' '}
+                {dew.surfaceRhPct.toFixed(0)}%
+              </div>
+            </div>
+            <p className="m-0 text-xs text-muted">{dict.dewVentHint}</p>
+          </section>
+        );
+      })()}
+
+      {/* 7b-3 (v3.2): Borehole Hydroaccumulator Usable Reserve (Boyle-Mariotte) */}
+      {(() => {
+        const hydro = calculateHydroaccumulatorUsableL({
+          tankLiters: state.v2.hydroTankL ?? 100,
+          prechargeBar: state.v2.hydroPrechargeBar ?? 1.35,
+          cutInBar: state.v2.hydroCutInBar ?? 1.5,
+          cutOutBar: state.v2.hydroCutOutBar ?? 3.0,
+        });
+        return (
+          <section id="hydro-section" className="surface-card space-y-3 p-5" aria-label={dict.hydroTitle}>
+            <h3 className="m-0 text-base font-bold">{dict.hydroTitle}</h3>
+            <div className="grid gap-3 sm:grid-cols-4">
+              <div>
+                <label htmlFor="hy-tank" className="mb-1 block text-xs font-semibold text-muted">
+                  {dict.hydroTankLabel}
+                </label>
+                <NumericInput
+                  id="hy-tank"
+                  min={10}
+                  max={5000}
+                  step={10}
+                  value={state.v2.hydroTankL ?? 100}
+                  onChange={(hydroTankL) => dispatch({ type: 'PATCH_V2', patch: { hydroTankL } })}
+                />
+              </div>
+              <div>
+                <label htmlFor="hy-pre" className="mb-1 block text-xs font-semibold text-muted">
+                  {dict.hydroPrechargeLabel}
+                </label>
+                <NumericInput
+                  id="hy-pre"
+                  min={0}
+                  max={8}
+                  step={0.05}
+                  value={state.v2.hydroPrechargeBar ?? 1.35}
+                  onChange={(hydroPrechargeBar) =>
+                    dispatch({ type: 'PATCH_V2', patch: { hydroPrechargeBar } })
+                  }
+                />
+              </div>
+              <div>
+                <label htmlFor="hy-in" className="mb-1 block text-xs font-semibold text-muted">
+                  {dict.hydroCutInLabel}
+                </label>
+                <NumericInput
+                  id="hy-in"
+                  min={0.5}
+                  max={8}
+                  step={0.1}
+                  value={state.v2.hydroCutInBar ?? 1.5}
+                  onChange={(hydroCutInBar) =>
+                    dispatch({ type: 'PATCH_V2', patch: { hydroCutInBar } })
+                  }
+                />
+              </div>
+              <div>
+                <label htmlFor="hy-out" className="mb-1 block text-xs font-semibold text-muted">
+                  {dict.hydroCutOutLabel}
+                </label>
+                <NumericInput
+                  id="hy-out"
+                  min={1}
+                  max={10}
+                  step={0.1}
+                  value={state.v2.hydroCutOutBar ?? 3.0}
+                  onChange={(hydroCutOutBar) =>
+                    dispatch({ type: 'PATCH_V2', patch: { hydroCutOutBar } })
+                  }
+                />
+              </div>
+            </div>
+            <div className="metric-hero-accent text-sm font-bold tabular-nums">
+              <div className="text-xs font-normal text-muted">{dict.hydroUsableLabel}</div>
+              <div>
+                {hydro.usableL.toFixed(1)} {dict.litersUnit} ({hydro.usablePct.toFixed(1)}%)
+              </div>
+            </div>
+            {hydro.prechargeStatus === 'LOW_PRESSURE_RISK' && (
+              <AlertBanner tier="warn" badge={dict.alertBadgeWarn}>
+                {dict.hydroFlatBladderWarn}
+              </AlertBanner>
+            )}
+            {hydro.prechargeStatus === 'OVER_PRECHARGE' && (
+              <AlertBanner tier="warn" badge={dict.alertBadgeWarn}>
+                {dict.hydroOverPreWarn}
+              </AlertBanner>
+            )}
+          </section>
+        );
+      })()}
           </div>
         );
         if (!isSimple) return extraTools;

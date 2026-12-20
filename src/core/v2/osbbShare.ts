@@ -1,5 +1,6 @@
 export type OsbbShareMode = 'area' | 'equal';
 export type OsbbGrantMode = 'percent' | 'fixed';
+export type OsbbGrantDeliveryMode = 'upfront' | 'post_credit_compensation';
 export type OsbbReserveMode = 'additive' | 'grossup';
 
 export interface OsbbShareInput {
@@ -8,6 +9,7 @@ export interface OsbbShareInput {
   readonly ancillaryUah: number;
   readonly grantMode: OsbbGrantMode;
   readonly grantValue: number;
+  readonly grantDeliveryMode?: OsbbGrantDeliveryMode;
   readonly reserveMode: OsbbReserveMode;
   readonly reservePct: number;
   readonly residentialAreaM2: number;
@@ -39,6 +41,15 @@ export interface OsbbShareSuccess {
   readonly share54Kop: number;
   readonly share72Kop: number;
   readonly shareCustomKop: number;
+  readonly grantDeliveryMode: OsbbGrantDeliveryMode;
+  readonly upfrontTargetKop: number;
+  readonly upfrontRateResKop: number;
+  readonly upfrontRateComKop: number;
+  readonly upfrontPerUnitKop: number;
+  readonly upfrontShare36Kop: number;
+  readonly upfrontShare54Kop: number;
+  readonly upfrontShare72Kop: number;
+  readonly upfrontShareCustomKop: number;
 }
 
 export type OsbbShareResult =
@@ -75,25 +86,27 @@ export function calcOsbbShare(input: OsbbShareInput): OsbbShareResult {
   }
 
   const netBaseKop = Math.max(0, equipKop - grantKop) + ancillaryKop;
+  const fullBaseKop = equipKop + ancillaryKop;
+  const deliveryMode: OsbbGrantDeliveryMode = input.grantDeliveryMode ?? 'upfront';
   const reservePctApplied = clampFinite(input.reservePct, 0, 50);
 
-  let targetKop: number;
-  let reserveKop: number;
-  if (input.reserveMode === 'grossup') {
-    if (reservePctApplied <= 0) {
-      targetKop = netBaseKop;
-      reserveKop = 0;
-    } else {
-      // Exact gross-up in integer math using basis points to avoid float precision drift
+  const applyReserve = (baseKop: number) => {
+    if (input.reserveMode === 'grossup') {
+      if (reservePctApplied <= 0) return { target: baseKop, reserve: 0 };
       const remBps = Math.round((100 - reservePctApplied) * 100);
-      targetKop = ceilIntDiv(netBaseKop * 10_000, remBps);
-      reserveKop = targetKop - netBaseKop;
+      const t = ceilIntDiv(baseKop * 10_000, remBps);
+      return { target: t, reserve: t - baseKop };
     }
-  } else {
     const resBps = Math.round(reservePctApplied * 100);
-    reserveKop = ceilIntDiv(netBaseKop * resBps, 10_000);
-    targetKop = netBaseKop + reserveKop;
-  }
+    const r = ceilIntDiv(baseKop * resBps, 10_000);
+    return { target: baseKop + r, reserve: r };
+  };
+
+  const { target: targetKop, reserve: reserveKop } = applyReserve(netBaseKop);
+  const upfrontTargetKop =
+    deliveryMode === 'post_credit_compensation'
+      ? applyReserve(fullBaseKop).target
+      : targetKop;
 
   const resM2 = clampFinite(input.residentialAreaM2, 0, 1_000_000);
   const comM2 = clampFinite(input.commercialAreaM2, 0, 1_000_000);
@@ -114,8 +127,12 @@ export function calcOsbbShare(input: OsbbShareInput): OsbbShareResult {
       return { valid: false, error: 'INVALID_UNITS' };
     }
     let perUnitKop = targetKop === 0 ? 0 : ceilIntDiv(targetKop, unitsCount);
+    let upfrontPerUnitKop = upfrontTargetKop === 0 ? 0 : ceilIntDiv(upfrontTargetKop, unitsCount);
     if (input.roundToWholeUah && perUnitKop > 0) {
       perUnitKop = ceilIntDiv(perUnitKop, 100) * 100;
+    }
+    if (input.roundToWholeUah && upfrontPerUnitKop > 0) {
+      upfrontPerUnitKop = ceilIntDiv(upfrontPerUnitKop, 100) * 100;
     }
     const collectedKop = perUnitKop * unitsCount;
     return {
@@ -139,6 +156,15 @@ export function calcOsbbShare(input: OsbbShareInput): OsbbShareResult {
       share54Kop: perUnitKop,
       share72Kop: perUnitKop,
       shareCustomKop: perUnitKop,
+      grantDeliveryMode: deliveryMode,
+      upfrontTargetKop,
+      upfrontRateResKop: 0,
+      upfrontRateComKop: 0,
+      upfrontPerUnitKop,
+      upfrontShare36Kop: upfrontPerUnitKop,
+      upfrontShare54Kop: upfrontPerUnitKop,
+      upfrontShare72Kop: upfrontPerUnitKop,
+      upfrontShareCustomKop: upfrontPerUnitKop,
     };
   }
 
@@ -146,27 +172,28 @@ export function calcOsbbShare(input: OsbbShareInput): OsbbShareResult {
     return { valid: false, error: 'INVALID_AREA' };
   }
 
-  let rateResKop = targetKop === 0 ? 0 : ceilIntDiv(targetKop * 100, effCent);
-  if (input.roundToWholeUah && rateResKop > 0) {
-    rateResKop = ceilIntDiv(rateResKop, 100) * 100;
-  }
-
-  const calcRatesAndTotal = (resRate: number) => {
-    const comRate = kCent === 0 ? 0 : ceilIntDiv(resRate * kCent, 100);
-    const col = Math.floor((resRate * resCent) / 100) + Math.floor((comRate * comCent) / 100);
-    return { comRate, col };
+  const solveRates = (tgtKop: number) => {
+    let rRes = tgtKop === 0 ? 0 : ceilIntDiv(tgtKop * 100, effCent);
+    if (input.roundToWholeUah && rRes > 0) {
+      rRes = ceilIntDiv(rRes, 100) * 100;
+    }
+    let rCom = kCent === 0 ? 0 : ceilIntDiv(rRes * kCent, 100);
+    let col = Math.floor((rRes * resCent) / 100) + Math.floor((rCom * comCent) / 100);
+    while (col < tgtKop) {
+      rRes += input.roundToWholeUah ? 100 : 1;
+      rCom = kCent === 0 ? 0 : ceilIntDiv(rRes * kCent, 100);
+      col = Math.floor((rRes * resCent) / 100) + Math.floor((rCom * comCent) / 100);
+    }
+    return { rRes, rCom, col };
   };
 
-  let { comRate: rateComKop, col: collectedKop } = calcRatesAndTotal(rateResKop);
-  // Step 1 kop upward only if sub-cent commercial rounding caused a shortfall vs targetKop
-  while (collectedKop < targetKop) {
-    rateResKop += input.roundToWholeUah ? 100 : 1;
-    const next = calcRatesAndTotal(rateResKop);
-    rateComKop = next.comRate;
-    collectedKop = next.col;
-  }
+  const { rRes: rateResKop, rCom: rateComKop, col: collectedKop } = solveRates(targetKop);
+  const { rRes: upfrontRateResKop, rCom: upfrontRateComKop } =
+    deliveryMode === 'post_credit_compensation'
+      ? solveRates(upfrontTargetKop)
+      : { rRes: rateResKop, rCom: rateComKop };
 
-  const flatCharge = (m2: number) => Math.round((rateResKop * Math.round(m2 * 100)) / 100);
+  const flatCharge = (rate: number, m2: number) => Math.round((rate * Math.round(m2 * 100)) / 100);
 
   return {
     valid: true,
@@ -185,9 +212,18 @@ export function calcOsbbShare(input: OsbbShareInput): OsbbShareResult {
     perUnitKop: 0,
     collectedKop,
     surplusKop: collectedKop - targetKop,
-    share36Kop: flatCharge(36),
-    share54Kop: flatCharge(54),
-    share72Kop: flatCharge(72),
-    shareCustomKop: flatCharge(customM2),
+    share36Kop: flatCharge(rateResKop, 36),
+    share54Kop: flatCharge(rateResKop, 54),
+    share72Kop: flatCharge(rateResKop, 72),
+    shareCustomKop: flatCharge(rateResKop, customM2),
+    grantDeliveryMode: deliveryMode,
+    upfrontTargetKop,
+    upfrontRateResKop,
+    upfrontRateComKop,
+    upfrontPerUnitKop: 0,
+    upfrontShare36Kop: flatCharge(upfrontRateResKop, 36),
+    upfrontShare54Kop: flatCharge(upfrontRateResKop, 54),
+    upfrontShare72Kop: flatCharge(upfrontRateResKop, 72),
+    upfrontShareCustomKop: flatCharge(upfrontRateResKop, customM2),
   };
 }

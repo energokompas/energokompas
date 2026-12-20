@@ -1,11 +1,40 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CACHE_NAMES } from '../../core/config/caches.js';
-import { useApp } from './stateContext.js';
+import { useApp, type GuideCardMeta } from './stateContext.js';
+
+const GUIDES_META_CACHE = new Map<string, readonly GuideCardMeta[]>();
 
 export function GuidesTab() {
-  const { dict, guides } = useApp();
+  const { dict } = useApp();
+  const [guides, setGuides] = useState<readonly GuideCardMeta[]>(
+    () => GUIDES_META_CACHE.get(dict.locale) ?? [],
+  );
   const [cacheState, setCacheState] = useState<'idle' | 'saving' | 'done'>('idle');
   const [cachedCount, setCachedCount] = useState(0);
+
+  useEffect(() => {
+    const existing = GUIDES_META_CACHE.get(dict.locale);
+    if (existing) {
+      setGuides(existing);
+      return;
+    }
+    let cancelled = false;
+    const metaUrl = `/${dict.locale}/guides-meta.json`;
+    void fetch(metaUrl, { credentials: 'same-origin' })
+      .then((resp) => (resp.ok ? (resp.json() as Promise<GuideCardMeta[]>) : []))
+      .then((list) => {
+        if (cancelled) return;
+        const safe = Array.isArray(list) ? list : [];
+        GUIDES_META_CACHE.set(dict.locale, safe);
+        setGuides(safe);
+      })
+      .catch(() => {
+        if (!cancelled) setGuides([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [dict.locale]);
 
   const handleSaveAllOffline = async () => {
     if (typeof window === 'undefined' || !('caches' in window)) return;
@@ -20,6 +49,17 @@ export function GuidesTab() {
         window.caches.open(CACHE_NAMES.guidesSvg),
         window.caches.open(CACHE_NAMES.staticPages),
       ]);
+      // Ensure locale index + guides-meta.json are cached for cold offline switching
+      const metaUrl = `/${dict.locale}/guides-meta.json`;
+      try {
+        const metaResp = await fetch(metaUrl, { credentials: 'same-origin' });
+        if (metaResp.ok) {
+          await guidesCache.put(metaUrl, metaResp.clone());
+        }
+      } catch {
+        // Ignore if already offline
+      }
+
       let savedArticles = 0;
       const BATCH_SIZE = 5;
       for (let i = 0; i < guides.length; i += BATCH_SIZE) {
@@ -45,18 +85,23 @@ export function GuidesTab() {
         );
         setCachedCount(savedArticles);
       }
-      // Also cache static compliance pages for active locale in their dedicated runtime cache
       await Promise.all(
-        [`/${dict.locale}/privacy/`, `/${dict.locale}/about/`].map(async (staticUrl) => {
-          try {
-            const staticResp = await fetch(staticUrl, { credentials: 'same-origin' });
-            if (staticResp.ok) {
-              await staticCache.put(staticUrl, staticResp.clone());
+        [`/${dict.locale}/`, `/${dict.locale}/privacy/`, `/${dict.locale}/about/`].map(
+          async (staticUrl) => {
+            try {
+              const staticResp = await fetch(staticUrl, { credentials: 'same-origin' });
+              if (staticResp.ok) {
+                const targetCache =
+                  staticUrl === `/${dict.locale}/`
+                    ? await window.caches.open(CACHE_NAMES.locales)
+                    : staticCache;
+                await targetCache.put(staticUrl, staticResp.clone());
+              }
+            } catch {
+              // Ignore optional static page errors
             }
-          } catch {
-            // Ignore optional static page errors
-          }
-        }),
+          },
+        ),
       );
       setCachedCount(savedArticles);
       setCacheState('done');

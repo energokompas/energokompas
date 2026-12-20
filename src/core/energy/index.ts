@@ -17,6 +17,7 @@ import type {
 } from './types.js';
 
 export type * from './types.js';
+export * from './powerReturnTimer.js';
 
 export const CHEMISTRY_DEFAULTS: Record<BatteryChemistry, ChemistrySpec> = {
   LiFePO4: {

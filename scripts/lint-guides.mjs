@@ -133,8 +133,8 @@ function checkSourceTree() {
       if (/<textarea\b|type=["']text["']/i.test(content)) {
         addError(file, 'OSBB-NO-FREE-TEXT', 'Free-text inputs (<input type="text"> / <textarea>) forbidden in OSBB components');
       }
-      if (/\b(IBAN|ЄДРПОУ|ЕГРПОУ|EDRPOU|UA\d{10,})\b/.test(content)) {
-        addError(file, 'OSBB-NO-PAYMENT', 'Payment/IBAN/EDRPOU entities forbidden in OSBB components');
+      if (/\b(IBAN|ЄДРПОУ|ЕГРПОУ|EDRPOU|UA\d{10,}|privat24|monobank|bank:\/\/)\b/i.test(content)) {
+        addError(file, 'OSBB-NO-PAYMENT', 'Payment/IBAN/EDRPOU/bank entities forbidden in OSBB components');
       }
     }
   }

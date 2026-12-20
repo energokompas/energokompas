@@ -23,8 +23,10 @@ import type {
 } from './types.js';
 
 export type * from './types.js';
+export * from './dewPoint.js';
 export * from './osbbShare.js';
 export * from './osbbGeneratorCost.js';
+export * from './osbbGeneratorSite.js';
 export * from './osbbFormatters.js';
 
 const FUEL_STORAGE_DAYS: Record<FuelType, number> = {
@@ -279,6 +281,49 @@ export function calculateColdVocV(input: ColdVocInput): ColdVocResult {
   return {
     vocColdV,
     exceedsMppt: mpptMaxV > 0 && vocColdV > mpptMaxV,
+  };
+}
+
+export interface E10ConservationInput {
+  readonly fuelType: FuelType;
+  readonly daysStored: number;
+  readonly month1Based: number;
+  readonly stabilized: boolean;
+}
+
+export interface E10ConservationResult {
+  readonly phaseRisk: 'LOW' | 'MEDIUM' | 'HIGH';
+  readonly springSeason: boolean;
+  readonly storageWindowDays: readonly [number, number];
+}
+
+export function evaluateE10Conservation(
+  input: E10ConservationInput,
+): E10ConservationResult {
+  const days = nonNeg(input.daysStored);
+  const month = Math.min(12, Math.max(1, Math.trunc(input.month1Based || 4)));
+  const springSeason = month >= 3 && month <= 10;
+
+  if (input.fuelType !== 'E10') {
+    const windowDays = FUEL_STORAGE_DAYS[input.fuelType];
+    return {
+      phaseRisk: days >= windowDays ? 'HIGH' : days >= windowDays * 0.7 ? 'MEDIUM' : 'LOW',
+      springSeason,
+      storageWindowDays: [windowDays, windowDays],
+    };
+  }
+
+  let phaseRisk: 'LOW' | 'MEDIUM' | 'HIGH' = 'LOW';
+  if ((!input.stabilized && days >= 60) || days >= 90) {
+    phaseRisk = 'HIGH';
+  } else if (days >= 30) {
+    phaseRisk = 'MEDIUM';
+  }
+
+  return {
+    phaseRisk,
+    springSeason,
+    storageWindowDays: [30, 90],
   };
 }
 

@@ -23,6 +23,7 @@ import type {
   FuelType,
   OsbbFuelInputMode,
   OsbbGenCostInput,
+  OsbbGrantDeliveryMode,
   OsbbMaintMode,
   OsbbShareInput,
   SolarCloudCover,
@@ -78,6 +79,7 @@ export interface AppStateV1 {
     acChargeW: number;
     dcChargeW: number;
     chargeEff: number;
+    powerReturnStartedAtMs?: number | null;
     cable: {
       sourceType: CableSourceType;
       targetVoltageV: 9 | 12;
@@ -108,6 +110,7 @@ export interface AppStateV1 {
     billInputMode: 'simple' | 'zones';
     nightSharePct: 25 | 40 | 55;
     heatingThresholdMode: HeatingThresholdMode;
+    scenarioRateUah?: number | null;
     synergy: {
       stationPriceUah: number;
       ratedCycles: number;
@@ -171,6 +174,14 @@ export interface AppStateV1 {
     genTankLiters: number;
     genGroupLiters: number;
     hybridDirectW: number;
+    electricStoveOnly?: boolean;
+    dewIndoorTempC?: number;
+    dewRhPct?: number;
+    dewSurfaceTempC?: number;
+    hydroTankL?: number;
+    hydroPrechargeBar?: number;
+    hydroCutInBar?: number;
+    hydroCutOutBar?: number;
     osbbPlanner: {
       heatW: number;
       waterW: number;
@@ -602,6 +613,12 @@ export function importAppStateJson(raw: string, fallbackDateIso = '2026-11-25'):
       acChargeW: clampNum(rawE['acChargeW'], def.energy.acChargeW, 10, 10_000),
       dcChargeW: clampNum(rawE['dcChargeW'], def.energy.dcChargeW, 10, 10_000),
       chargeEff: clampNum(rawE['chargeEff'], def.energy.chargeEff, 0.65, 0.98),
+      powerReturnStartedAtMs:
+        typeof rawE['powerReturnStartedAtMs'] === 'number' &&
+        Number.isFinite(rawE['powerReturnStartedAtMs']) &&
+        rawE['powerReturnStartedAtMs'] > 0
+          ? Math.trunc(rawE['powerReturnStartedAtMs'])
+          : null,
       cable: {
         sourceType: pickEnum(
           rawCable['sourceType'],
@@ -677,6 +694,10 @@ export function importAppStateJson(raw: string, fallbackDateIso = '2026-11-25'):
         ['marginal', 'cliff'] as const,
         def.tariffs.heatingThresholdMode ?? 'marginal',
       ),
+      scenarioRateUah:
+        typeof rawT['scenarioRateUah'] === 'number' && Number.isFinite(rawT['scenarioRateUah'])
+          ? clampNum(rawT['scenarioRateUah'], 4.32, 0.5, 25)
+          : null,
       synergy: {
         stationPriceUah: clampNum(
           rawSyn['stationPriceUah'],
@@ -800,6 +821,11 @@ export function importAppStateJson(raw: string, fallbackDateIso = '2026-11-25'):
             ancillaryUah: clampNum(rawV2['osbbShare']['ancillaryUah'], 60_000, 0, 100_000_000),
             grantMode: pickEnum(rawV2['osbbShare']['grantMode'], ['percent', 'fixed'] as const, 'fixed'),
             grantValue: clampNum(rawV2['osbbShare']['grantValue'], 200_000, 0, 100_000_000),
+            grantDeliveryMode: pickEnum<OsbbGrantDeliveryMode>(
+              rawV2['osbbShare']['grantDeliveryMode'],
+              ['upfront', 'post_credit_compensation'] as const,
+              'upfront',
+            ),
             reserveMode: pickEnum(rawV2['osbbShare']['reserveMode'], ['additive', 'grossup'] as const, 'additive'),
             reservePct: clampNum(rawV2['osbbShare']['reservePct'], 10, 0, 50),
             residentialAreaM2: clampNum(rawV2['osbbShare']['residentialAreaM2'], 5840, 0, 1_000_000),
@@ -857,6 +883,14 @@ export function importAppStateJson(raw: string, fallbackDateIso = '2026-11-25'):
       genTankLiters: clampNum(rawV2['genTankLiters'], def.v2.genTankLiters ?? 15, 1, 200),
       genGroupLiters: clampNum(rawV2['genGroupLiters'], def.v2.genGroupLiters ?? 20, 0, 500),
       hybridDirectW: clampNum(rawV2['hybridDirectW'], def.v2.hybridDirectW ?? 400, 50, 3000),
+      electricStoveOnly: pickBool(rawV2['electricStoveOnly'], false),
+      dewIndoorTempC: clampNum(rawV2['dewIndoorTempC'], 20, -10, 45),
+      dewRhPct: clampNum(rawV2['dewRhPct'], 60, 5, 100),
+      dewSurfaceTempC: clampNum(rawV2['dewSurfaceTempC'], 14, -30, 45),
+      hydroTankL: clampNum(rawV2['hydroTankL'], 100, 10, 5000),
+      hydroPrechargeBar: clampNum(rawV2['hydroPrechargeBar'], 1.35, 0, 8),
+      hydroCutInBar: clampNum(rawV2['hydroCutInBar'], 1.5, 0.5, 8),
+      hydroCutOutBar: clampNum(rawV2['hydroCutOutBar'], 3.0, 1.0, 10),
       osbbPlanner: isRecord(rawV2['osbbPlanner'])
         ? {
             heatW: clampNum(rawV2['osbbPlanner']['heatW'], 350, 0, 20_000),
