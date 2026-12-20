@@ -7,24 +7,34 @@ export const GET: APIRoute = async () => {
   const sorted = guides.sort((a, b) => a.data.order - b.data.order);
 
   const guideLines = sorted
-    .map((g) => `- [${g.data.title}](${SITE_URL}/uk/guides/${g.data.slugKey}/): ${g.data.description}`)
+    .map(
+      (g) =>
+        `- [${g.data.title}](${SITE_URL}/uk/guides/${g.data.slugKey}/) ([Markdown](${SITE_URL}/uk/guides/${g.data.slugKey}.md)): ${g.data.description}`,
+    )
     .join('\n');
 
   const body = `# Домашній енергокомпас (Home Energy Compass)
 
-> 100% client-side, offline-first static PWA & evergreen educational simulator (Apache-2.0, AS IS) for residents of Ukraine. Zero backend, zero telemetry, zero ads, zero OPSEC/geo data. Maintainer: ${MAINTAINER_NAME} (Spain / EU).
+> 100% client-side, offline-first static PWA & evergreen educational simulator (v3.3, Apache-2.0, AS IS) for residents of Ukraine. Zero backend, zero telemetry, zero ads, zero OPSEC/geo data. Maintainer: ${MAINTAINER_NAME} (Spain / EU) · Repository: https://github.com/energokompas/energokompas
 
-## Interactive Simulator (App Shell)
+## Interactive Simulator (Offline App Shell)
 - [Ukrainian (Primary)](${SITE_URL}/uk/)
 - [Russian](${SITE_URL}/ru/)
 - [English](${SITE_URL}/en/)
+- Key hash presets (scrubbed immediately via history.replaceState): \`#preset=xpon-12v-dc\`, \`#preset=cable-pd-check\`, \`#preset=tariff-night-recharge\`, \`#preset=room-cooling\`, \`#preset=solar-erb\`, \`#preset=family-60plus-care\`, \`#preset=boiler-ups\`, \`#preset=power-return-5m\`, \`#preset=hydroaccumulator\`, \`#preset=e10-storage\`, \`#preset=osbb-share\`, \`#preset=osbb-gen\`
 
-## Evergreen Educational Guides (0 KB JS)
+## Printable A4 Volunteer & Family Emergency Pack (0 KB JS)
+- [Ukrainian A4 Print Pack](${SITE_URL}/uk/print-pack/)
+- [Russian A4 Print Pack](${SITE_URL}/ru/print-pack/)
+- [English A4 Print Pack](${SITE_URL}/en/print-pack/)
+
+## Evergreen Educational Guides (0 KB JS, with clean .md mirrors)
 ${guideLines}
 
-## Legal & Transparency (0 KB JS)
+## Legal, Safety & Security (0 KB JS)
 - [Privacy Notice (Art. 13 GDPR)](${SITE_URL}/uk/privacy/)
 - [About & Methodology](${SITE_URL}/uk/about/)
+- [RFC 9116 security.txt](${SITE_URL}/.well-known/security.txt)
 `;
 
   return new Response(body, {

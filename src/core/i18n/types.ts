@@ -654,6 +654,29 @@ export interface TranslationDict {
   readonly seniorCardDoneBtn: string;
   readonly seniorCardAllModesBtn: string;
   readonly offlineLangUnavailable: string;
+
+  // Print Pack & About Card (StaticOnly, 0 KB JS)
+  readonly aboutPrintPackTitle: string;
+  readonly aboutPrintPackBody: string;
+  readonly aboutPrintPackBtn: string;
+  readonly printPackPageTitle: string;
+  readonly printPackMetaDesc: string;
+  readonly printPackHeading: string;
+  readonly printPackSubtitle: string;
+  readonly printPackBackAbout: string;
+  readonly printPackPrintHint: string;
+  readonly printPackPage1Heading: string;
+  readonly printPackContactsBlank: string;
+  readonly printPackWaterHeading: string;
+  readonly printPackWaterBody: string;
+  readonly printPackFridgeHeading: string;
+  readonly printPackFridgeBody: string;
+  readonly printPackPage2Heading: string;
+  readonly printPackBurnerHeading: string;
+  readonly printPackBurnerItems: string;
+  readonly printPackReturnHeading: string;
+  readonly printPackReturnItems: string;
+  readonly printPackFooterNote: string;
 }
 
 export type StaticOnlyKeys =
@@ -700,7 +723,28 @@ export type StaticOnlyKeys =
   | 'aboutA11yBody'
   | 'notFoundTitle'
   | 'notFoundBody'
-  | 'notFoundBackHome';
+  | 'notFoundBackHome'
+  | 'aboutPrintPackTitle'
+  | 'aboutPrintPackBody'
+  | 'aboutPrintPackBtn'
+  | 'printPackPageTitle'
+  | 'printPackMetaDesc'
+  | 'printPackHeading'
+  | 'printPackSubtitle'
+  | 'printPackBackAbout'
+  | 'printPackPrintHint'
+  | 'printPackPage1Heading'
+  | 'printPackContactsBlank'
+  | 'printPackWaterHeading'
+  | 'printPackWaterBody'
+  | 'printPackFridgeHeading'
+  | 'printPackFridgeBody'
+  | 'printPackPage2Heading'
+  | 'printPackBurnerHeading'
+  | 'printPackBurnerItems'
+  | 'printPackReturnHeading'
+  | 'printPackReturnItems'
+  | 'printPackFooterNote';
 
 export type AppDict = Omit<TranslationDict, StaticOnlyKeys>;
 

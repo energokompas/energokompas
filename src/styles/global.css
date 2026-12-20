@@ -1093,6 +1093,22 @@ h2[id] {
     font-size: 10.5pt !important;
     font-weight: 700;
   }
+  .print-pack-page .no-print {
+    display: none !important;
+  }
+  .print-pack-sheet {
+    border: 2pt solid #000000 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    padding: 12pt !important;
+    box-shadow: none !important;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .print-pack-sheet-2 {
+    break-before: page;
+    page-break-before: always;
+  }
 }
 
 /* v3.1: align anchor focus/scroll padding across desktop & mobile with sticky header */

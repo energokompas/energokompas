@@ -715,4 +715,34 @@ export const en: TranslationDict = {
   seniorCardDoneBtn: 'Collapse settings',
   seniorCardAllModesBtn: 'All modes (Apartment / HOA / Engineer)',
   offlineLangUnavailable: 'unavailable offline',
+  aboutPrintPackTitle: 'Printable Family & Neighbor Kit (A4, 0 KB JS)',
+  aboutPrintPackBody:
+    'Ready-to-print two-page A4 sheet for volunteers, HOAs, and 60+ relatives: fridge emergency card (101–112 & 1549), 24h poured-water barrier, DSNS burner safety memo, and 5-minute power-return checklist.',
+  aboutPrintPackBtn: 'Open A4 Printable Kit',
+  printPackPageTitle: '2-Page A4 Emergency Print Kit — Home Energy Compass',
+  printPackMetaDesc:
+    'Zero-JS two-page A4 emergency print sheet: fridge card 101–112 & 1549, 24h water barrier, DSNS burner safety rules, and 5-min power-return sequence.',
+  printPackHeading: 'Two-Page Emergency Print Kit for Family & Neighbors (A4)',
+  printPackSubtitle:
+    'Press Ctrl+P (or browser Print), select double-sided A4, and place on the fridge or entryway.',
+  printPackBackAbout: '← Back to Methodology',
+  printPackPrintHint: 'Tip: this page ships 0 KB JS and prints cleanly black-on-white.',
+  printPackPage1Heading: 'Sheet 1 · Fridge Card, Water Barrier & Food Safety',
+  printPackContactsBlank:
+    'Family / caregiver: _______________________________\nNeighbor with spare key / HOA: ____________________\nPrimary doctor / pharmacy: ________________________\nMain gas / water / boiler shutoff: ________________',
+  printPackWaterHeading: 'Water Reserve & 24-Hour Sanitary Barrier (CMU No. 261 / DSanPiN)',
+  printPackWaterBody:
+    '• CMU No. 261 baseline: from 3 L/person/day drinking water + sanitary/hygiene reserve.\n• Poured tap water in household containers is safe to drink unboiled for AT MOST 24 h (DSanPiN 2.2.4-171-10 §3.12). After 24 h, boil thoroughly or reclassify as technical/washing water.\n• Factory-sealed bottled water follows the label expiry date in a cool dark spot.',
+  printPackFridgeHeading: 'Cold Food Safety (FDA 4 / 24 / 48 h Rule)',
+  printPackFridgeBody:
+    '• Closed refrigerator (+4 °C) stays cold up to ~4 h; full freezer ~48 h; half-full freezer ~24 h.\n• If meat or dairy sat above +4 °C for more than 2 h — NEVER taste-test, discard safely.',
+  printPackPage2Heading: 'Sheet 2 · DSNS Burner Safety & First 5 Min After Power Returns',
+  printPackBurnerHeading: 'DSNS Portable Burner Safety Memo (MIA Order No. 1417)',
+  printPackBurnerItems:
+    '• Camping burners are built for outdoor air; indoors, use only briefly right next to an open window with cross-ventilation.\n• STRICTLY PROHIBITED: large red LPG cylinders in apartment buildings, warming cartridges near flames, or heating bricks/oversized pots.\n• Never ignite a frozen cartridge straight from cold storage; test seals with soapy water.',
+  printPackReturnHeading: 'First 5 Minutes After Grid Power Returns',
+  printPackReturnItems:
+    '1. Wait ~5 min for mains voltage (~230 V) to stabilize before reconnecting sensitive loads.\n2. Confirm portable space heaters and irons remain unplugged.\n3. Reconnect the gas boiler or critical controls first, then refrigerator, then high-wattage loads one by one.\n4. Set the charging station to recharge without overloading the branch circuit.',
+  printPackFooterNote:
+    'Educational reference material (AS IS, Apache-2.0). Zero ads, zero data collection · energokompas.org',
 };

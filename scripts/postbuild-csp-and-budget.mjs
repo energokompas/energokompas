@@ -33,7 +33,7 @@ function walkFiles(dir) {
 
 function isZeroJsRoute(relPosix) {
   if (relPosix === 'index.html' || relPosix === '404.html') return true;
-  if (/^(uk|ru|en)\/(privacy|about)\/index\.html$/.test(relPosix)) return true;
+  if (/^(uk|ru|en)\/(privacy|about|print-pack)\/index\.html$/.test(relPosix)) return true;
   if (/^(uk|ru|en)\/guides\/.+\/index\.html$/.test(relPosix)) return true;
   return false;
 }
@@ -308,13 +308,24 @@ if (!fs.existsSync(ogDir)) {
   fail('[OG] Missing dist/og directory');
 } else {
   const ogPngs = fs.readdirSync(ogDir).filter((f) => f.endsWith('.png'));
-  if (ogPngs.length < 3) {
-    fail(`[OG] Expected >= 3 OG PNG cards in dist/og, found ${ogPngs.length}`);
+  if (ogPngs.length < 24) {
+    fail(`[OG] Expected >= 24 OG PNG cards in dist/og, found ${ogPngs.length}`);
   }
   for (const png of ogPngs) {
     const size = fs.statSync(path.join(ogDir, png)).size;
     if (size > 300 * 1024) {
       fail(`[OG] dist/og/${png} exceeds 300 KB limit (${(size / 1024).toFixed(1)} KB)`);
+    }
+  }
+  for (const htmlFile of htmlFiles) {
+    const rel = path.relative(DIST, htmlFile).replace(/\\/g, '/');
+    const html = fs.readFileSync(htmlFile, 'utf8');
+    const ogMatches = html.matchAll(/property=["']og:image["'][^>]+content=["']https:\/\/[^/]+(\/og\/[^"']+)["']/gi);
+    for (const m of ogMatches) {
+      const ogDisk = path.join(DIST, m[1].replace(/^\/+/, ''));
+      if (!fs.existsSync(ogDisk)) {
+        fail(`[OG-REF] Missing og:image asset "${m[1]}" referenced in dist/${rel}`);
+      }
     }
   }
 }

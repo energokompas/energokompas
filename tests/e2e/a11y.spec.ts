@@ -48,6 +48,7 @@ test.describe('WCAG 2.1 AA / ДСТУ EN 301 549:2022 Accessibility (OLED Dark &
     const staticRoutes = [
       '/uk/privacy/',
       '/uk/about/',
+      '/uk/print-pack/',
       '/uk/guides/12v-dc-vs-230v-ac-xpon/',
       '/en/guides/tariff-arbitrage-vs-night-recharge/',
     ];

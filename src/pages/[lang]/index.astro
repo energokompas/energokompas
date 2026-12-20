@@ -3,7 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { AppShellEn } from '../../components/app/AppShellEn.js';
 import { AppShellRu } from '../../components/app/AppShellRu.js';
 import { AppShellUk } from '../../components/app/AppShellUk.js';
-import { SITE_URL } from '../../core/config/site.js';
+import { MAINTAINER_NAME, SITE_URL } from '../../core/config/site.js';
 import { getDictionary, SUPPORTED_LOCALES } from '../../core/i18n/index.js';
 import type { Locale } from '../../core/state/schema.js';
 
@@ -14,18 +14,34 @@ export function getStaticPaths() {
 const lang = Astro.params.lang as Locale;
 const dict = getDictionary(lang);
 const canonicalPath = `/${lang}/`;
+const canonicalUrl = `${SITE_URL}${canonicalPath}`;
 
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'WebApplication',
-  name: dict.siteName,
-  description: dict.siteTagline,
-  applicationCategory: 'UtilitiesApplication',
-  operatingSystem: 'Any',
-  inLanguage: dict.htmlLang,
-  url: `${SITE_URL}${canonicalPath}`,
-  isAccessibleForFree: true,
-  license: 'https://www.apache.org/licenses/LICENSE-2.0',
+  '@graph': [
+    {
+      '@type': 'WebApplication',
+      '@id': `${canonicalUrl}#webapp`,
+      name: dict.siteName,
+      description: dict.siteTagline,
+      applicationCategory: 'UtilitiesApplication',
+      operatingSystem: 'Any',
+      softwareVersion: '3.3',
+      inLanguage: dict.htmlLang,
+      url: canonicalUrl,
+      isAccessibleForFree: true,
+      license: 'https://www.apache.org/licenses/LICENSE-2.0',
+      author: { '@id': `${SITE_URL}/#maintainer` },
+      maintainer: { '@id': `${SITE_URL}/#maintainer` },
+      sameAs: ['https://github.com/energokompas/energokompas'],
+    },
+    {
+      '@type': 'Person',
+      '@id': `${SITE_URL}/#maintainer`,
+      name: MAINTAINER_NAME,
+      sameAs: ['https://github.com/energokompas/energokompas'],
+    },
+  ],
 };
 ---
 <BaseLayout

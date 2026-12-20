@@ -27,6 +27,10 @@ const ALLOWLISTED_PRESET_HASHES = [
   '#preset=family-60plus-care',
   '#preset=osbb-share',
   '#preset=osbb-gen',
+  '#preset=boiler-ups',
+  '#preset=power-return-5m',
+  '#preset=hydroaccumulator',
+  '#preset=e10-storage',
 ] as const;
 
 const safeHttpsSourceSchema = z

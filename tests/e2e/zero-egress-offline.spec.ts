@@ -38,9 +38,11 @@ test.describe('Zero Network Egress, Hardened _headers, #preset= Scrub & Offline 
       '/en/',
       '/uk/privacy/',
       '/uk/about/',
+      '/uk/print-pack/',
       '/uk/guides/12v-dc-vs-230v-ac-xpon/',
       '/uk/guides/cable-9v-12v-pd-multimeter/',
       '/uk/guides/tariff-arbitrage-vs-night-recharge/',
+      '/uk/guides/osbb-energy-financing-2027-eopora-credits/',
     ];
 
     for (const route of routes) {
@@ -57,6 +59,7 @@ test.describe('Zero Network Egress, Hardened _headers, #preset= Scrub & Offline 
   });
 
   test('serves hardened dist/_headers via wrangler dev (CSP sha256, Permissions-Policy, sw.js no-cache)', async ({
+    page,
     request,
   }) => {
     const appResp = await request.get('/uk/');
@@ -99,9 +102,35 @@ test.describe('Zero Network Egress, Hardened _headers, #preset= Scrub & Offline 
     expect(icon512Resp.status()).toBe(200);
     expect(icon512Resp.headers()['cross-origin-resource-policy']).toBe('cross-origin');
 
+    await page.goto('/uk/guides/osbb-energy-financing-2027-eopora-credits/', { waitUntil: 'networkidle' });
+    const guideOg = await page.locator('meta[property="og:image"]').getAttribute('content');
+    expect(guideOg).toBe('https://energokompas.org/og/osbb-uk.png');
+    const mdAlt = await page.locator('link[rel="alternate"][type="text/markdown"]').getAttribute('href');
+    expect(mdAlt).toBe('/uk/guides/osbb-energy-financing-2027-eopora-credits.md');
+
+    await page.goto('/uk/', { waitUntil: 'networkidle' });
+    const homeLd = await page.locator('script[type="application/ld+json"]').textContent();
+    expect(homeLd).toContain('"softwareVersion":"3.3"');
+    expect(homeLd).toContain('https://github.com/energokompas/energokompas');
+
     const secTxtResp = await request.get('/.well-known/security.txt');
     expect(secTxtResp.status()).toBe(200);
     expect(await secTxtResp.text()).toContain('mailto:privacy@energokompas.org');
+
+    const clusterOgResp = await request.get('/og/boiler-uk.png');
+    expect(clusterOgResp.status()).toBe(200);
+    expect(clusterOgResp.headers()['cross-origin-resource-policy']).toBe('cross-origin');
+
+    const llmsResp = await request.get('/llms.txt');
+    expect(llmsResp.status()).toBe(200);
+    const llmsBody = await llmsResp.text();
+    expect(llmsBody).toContain('/uk/print-pack/');
+    expect(llmsBody).toContain('charging-station-ups-eps-mode-10ms-20ms.md');
+
+    const mdGuideResp = await request.get('/uk/guides/charging-station-ups-eps-mode-10ms-20ms.md');
+    expect(mdGuideResp.status()).toBe(200);
+    expect((mdGuideResp.headers()['content-type'] ?? '').toLowerCase()).toContain('text/markdown');
+    expect(await mdGuideResp.text()).toContain('#preset=boiler-ups');
   });
 
   test('applies #preset= hash deep links and immediately scrubs URL hash via history.replaceState', async ({

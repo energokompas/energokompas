@@ -13,6 +13,8 @@ interface Props {
   canonicalPath: string;
   routeSuffix?: string;
   ogType?: 'website' | 'article';
+  ogImagePath?: string;
+  mdAlternateHref?: string;
   jsonLd?: Record<string, unknown>;
   allowScripts?: boolean;
   showStaticHeader?: boolean;
@@ -26,6 +28,8 @@ const {
   canonicalPath,
   routeSuffix = '/',
   ogType = 'website',
+  ogImagePath = `/og/home-${dict.locale}.png`,
+  mdAlternateHref,
   jsonLd,
   allowScripts = false,
   showStaticHeader = true,
@@ -33,6 +37,7 @@ const {
 } = Astro.props;
 
 const canonicalUrl = `${SITE_URL}${canonicalPath}`;
+const ogImageUrl = `${SITE_URL}${ogImagePath}`;
 const antiFoucScript = allowScripts
   ? `try{var s=localStorage.getItem('${STORAGE_KEY}');if(s){if(s.indexOf('"high-contrast-light"')!==-1){document.documentElement.setAttribute('data-theme','high-contrast-light');}if(s.indexOf('"fontScale":"lg"')!==-1){document.documentElement.setAttribute('data-font-scale','lg');}}else if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches){document.documentElement.setAttribute('data-theme','high-contrast-light');}}catch(e){}`
   : null;
@@ -49,6 +54,8 @@ const antiFoucScript = allowScripts
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="canonical" href={canonicalUrl} />
+    <link rel="describedby" href="/llms.txt" type="text/markdown" />
+    {mdAlternateHref && <link rel="alternate" type="text/markdown" href={mdAlternateHref} />}
 
     {SUPPORTED_LOCALES.map((loc) => (
       <link rel="alternate" hreflang={loc} href={`${SITE_URL}/${loc}${routeSuffix}`} />
@@ -61,13 +68,13 @@ const antiFoucScript = allowScripts
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:locale" content={dict.ogLocale} />
     <meta property="og:site_name" content={dict.siteName} />
-    <meta property="og:image" content={`${SITE_URL}/og/home-${dict.locale}.png`} />
+    <meta property="og:image" content={ogImageUrl} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={`${SITE_URL}/og/home-${dict.locale}.png`} />
+    <meta name="twitter:image" content={ogImageUrl} />
 
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     {antiFoucScript && <script is:inline set:html={antiFoucScript} />}

@@ -237,7 +237,7 @@ test.describe('v1.1 & v2.0 Features, Print Card, Official Sources & Adaptive The
     });
     const ldText = await page.locator('script[type="application/ld+json"]').textContent();
     expect(ldText).toContain('"FAQPage"');
-    expect(ldText).toContain('/og/home-uk.png');
+    expect(ldText).toContain('/og/tariff-uk.png');
     expect(ldText).toContain('#article');
   });
 
