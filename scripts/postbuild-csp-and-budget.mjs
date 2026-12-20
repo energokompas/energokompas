@@ -282,6 +282,18 @@ for (const htmlFile of htmlFiles) {
       fail(`[LINK-CHECK] Broken internal link/asset "${rawTarget}" in dist/${rel}`);
     }
   }
+
+  // Enforce rel="noopener noreferrer nofollow" on every external HTTPS <a> anchor
+  const extAnchorRe = /<a\b[^>]*\bhref=["']https?:\/\/[^"']+["'][^>]*>/gi;
+  let extM;
+  while ((extM = extAnchorRe.exec(html)) !== null) {
+    const tag = extM[0];
+    const relMatch = /\brel=["']([^"']*)["']/i.exec(tag);
+    const relTokens = new Set((relMatch?.[1] ?? '').toLowerCase().split(/\s+/).filter(Boolean));
+    if (!relTokens.has('nofollow') || !relTokens.has('noopener') || !relTokens.has('noreferrer')) {
+      fail(`[EXT-LINK-NOFOLLOW] External anchor in dist/${rel} missing rel="noopener noreferrer nofollow": ${tag.slice(0, 120)}`);
+    }
+  }
 }
 
 // 6. SEO <head>, OG Image Size (<= 300 KB) & RFC 9116 security.txt Verification

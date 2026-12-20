@@ -526,6 +526,10 @@ All blog-to-calculator CTAs use hash fragments (`/#preset=<id>`), NEVER query pa
 | `hydroaccumulator` | `resources` | Opens the borehole hydroaccumulator (`100 L`, `1.35 / 1.5 / 3.0 bar`) reserve estimator |
 | `e10-storage` | `resources` | Opens E10 fuel rotation & spring generator conservation section |
 
+### 6.1 UI Ergonomics & Outbound Link Contract (`v4.0`)
+- All external outbound links (`https://...`) MUST include `rel="noopener noreferrer nofollow"` (`nofollow` enforced by `scripts/postbuild-csp-and-budget.mjs` `[EXT-LINK-NOFOLLOW]` and `scripts/lint-guides.mjs`) so zero SEO link equity is transferred externally while preserving structured `JSON-LD` `citation` attribution.
+- All clickable controls (`a[href]`, `button:not(:disabled)`, `[role="button"]`, `[role="tab"]`, `summary`, `label[for]`, `select:not(:disabled)`, checkboxes, radios, range sliders) MUST declare `cursor: pointer` and meet `>= 48×48 px` touch target sizing where interactive (`>= 4.5:1` text contrast, `>= 3.0:1` UI boundary contrast).
+
 ---
 
 ## 7. Golden Test Suite Contract (Mandatory TDD Targets)

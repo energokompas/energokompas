@@ -212,7 +212,7 @@ export default function OsbbToolsHub({
       {/* Subtab 1: OSBB Apartment Share Calculator */}
       {subTab === 'share' && (
         <div className="space-y-4">
-          <h3 className="m-0 text-base font-bold">{osbbDict.shareTitle}</h3>
+          <h3 className="text-base font-bold">{osbbDict.shareTitle}</h3>
 
           <div className="flex flex-wrap gap-2">
             {(['area', 'equal'] as const).map((m: OsbbShareMode) => (
@@ -273,12 +273,12 @@ export default function OsbbToolsHub({
             >
               <div className="space-y-1">
                 {svitlodimStatus === 'expired' && (
-                  <p className="m-0 font-semibold">{appDict.programExpiredBanner}</p>
+                  <p className="font-semibold">{appDict.programExpiredBanner}</p>
                 )}
                 {svitlodimStatus === 'expiring_soon' && (
-                  <p className="m-0 font-semibold">{appDict.programExpiringSoonNote}</p>
+                  <p className="font-semibold">{appDict.programExpiringSoonNote}</p>
                 )}
-                <p className="m-0">{osbbDict.svitlodimBudgetNotice}</p>
+                <p>{osbbDict.svitlodimBudgetNotice}</p>
               </div>
             </AlertBanner>
             <div className="flex flex-wrap gap-1.5">
@@ -343,7 +343,7 @@ export default function OsbbToolsHub({
                 ))}
               </div>
             </div>
-            <p className="m-0 text-[11px] text-muted">{osbbDict.ancillaryNote}</p>
+            <p className="text-[11px] text-muted">{osbbDict.ancillaryNote}</p>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-3">
@@ -569,7 +569,7 @@ export default function OsbbToolsHub({
           {printBlockedReason && (
             <AlertBanner tier="warn" badge={appDict.alertBadgeWarn}>
               <div className="space-y-2">
-                <p className="m-0">
+                <p>
                   {printBlockedReason === 'webview'
                     ? appDict.webViewPrintBlockedHint
                     : appDict.iosPrintBlockedHint}
@@ -593,7 +593,7 @@ export default function OsbbToolsHub({
             badge={appDict.alertBadgeInfo}
             detailsLabel={appDict.legalDetailsToggle}
             detailsContent={
-              <ul className="m-0 list-disc space-y-1 pl-4">
+              <ul className="list-disc space-y-1 pl-4">
                 <li>{osbbDict.legalDisclaimer}</li>
                 <li>{osbbDict.firstFloorRule}</li>
                 <li>{osbbDict.sc914Note}</li>
@@ -608,7 +608,7 @@ export default function OsbbToolsHub({
       {/* Subtab 2: OSBB Generator 1h Operating Cost Report */}
       {subTab === 'gen' && (
         <div className="space-y-4">
-          <h3 className="m-0 text-base font-bold">{osbbDict.genTitle}</h3>
+          <h3 className="text-base font-bold">{osbbDict.genTitle}</h3>
 
           <div className="grid gap-3 sm:grid-cols-3">
             <div>
@@ -927,7 +927,7 @@ export default function OsbbToolsHub({
                   <div className={siteCheck.overallOk ? 'alert-ok text-xs font-semibold' : 'alert-danger text-xs font-semibold'} role="status">
                     {siteCheck.overallOk ? osbbDict.genSiteOkBanner : osbbDict.genSiteWarnBanner}
                   </div>
-                  <p className="m-0 text-[11px] leading-relaxed text-muted">{osbbDict.genSiteNormsNote}</p>
+                  <p className="text-[11px] leading-relaxed text-muted">{osbbDict.genSiteNormsNote}</p>
                 </div>
               </details>
             </div>
@@ -936,7 +936,7 @@ export default function OsbbToolsHub({
           {printBlockedReason && (
             <AlertBanner tier="warn" badge={appDict.alertBadgeWarn}>
               <div className="space-y-2">
-                <p className="m-0">
+                <p>
                   {printBlockedReason === 'webview'
                     ? appDict.webViewPrintBlockedHint
                     : appDict.iosPrintBlockedHint}
@@ -960,7 +960,7 @@ export default function OsbbToolsHub({
             badge={appDict.alertBadgeInfo}
             detailsLabel={appDict.legalDetailsToggle}
             detailsContent={
-              <ul className="m-0 list-disc space-y-1 pl-4">
+              <ul className="list-disc space-y-1 pl-4">
                 <li>{osbbDict.legalDisclaimer}</li>
                 <li>{osbbDict.firstFloorRule}</li>
                 <li>{osbbDict.ipk4429Notice}</li>
@@ -975,7 +975,7 @@ export default function OsbbToolsHub({
       {/* Subtab 3: OSBB Rough Backup Planner (moved from EnergyTab) */}
       {subTab === 'planner' && (
         <div className="space-y-4">
-          <h3 className="m-0 text-base font-bold">{osbbDict.plannerTitle}</h3>
+          <h3 className="text-base font-bold">{osbbDict.plannerTitle}</h3>
           <div className="grid gap-3 sm:grid-cols-3">
             <div>
               <label htmlFor="osbb-heat" className="mb-1 block text-xs font-semibold text-muted">
@@ -1080,7 +1080,7 @@ export default function OsbbToolsHub({
             {transferredNote && <span className="text-xs text-muted">{osbbDict.transferDoneNote}</span>}
           </div>
 
-          <p className="surface-elevated m-0 p-3 text-xs leading-relaxed text-muted">
+          <p className="surface-elevated p-3 text-xs leading-relaxed text-muted">
             {osbbDict.plannerDisclaimer}
           </p>
         </div>
@@ -1089,7 +1089,7 @@ export default function OsbbToolsHub({
       {fallbackPreview && (
         <div className="surface-elevated space-y-2 p-3">
           <div className="text-xs font-bold">{osbbDict.copyFallbackHint}</div>
-          <pre className="m-0 select-all whitespace-pre-wrap text-xs">{fallbackPreview}</pre>
+          <pre className="select-all whitespace-pre-wrap text-xs">{fallbackPreview}</pre>
         </div>
       )}
 
@@ -1159,7 +1159,7 @@ export default function OsbbToolsHub({
                       d="M0,0h7v1h-7zM9,0h1v1h-1zM14,0h1v1h-1zM16,0h1v1h-1zM18,0h7v1h-7zM0,1h1v1h-1zM6,1h1v1h-1zM8,1h2v1h-2zM11,1h2v1h-2zM15,1h2v1h-2zM18,1h1v1h-1zM24,1h1v1h-1zM0,2h1v1h-1zM2,2h3v1h-3zM6,2h1v1h-1zM9,2h3v1h-3zM15,2h2v1h-2zM18,2h1v1h-1zM20,2h3v1h-3zM24,2h1v1h-1zM0,3h1v1h-1zM2,3h3v1h-3zM6,3h1v1h-1zM8,3h2v1h-2zM11,3h4v1h-4zM18,3h1v1h-1zM20,3h3v1h-3zM24,3h1v1h-1zM0,4h1v1h-1zM2,4h3v1h-3zM6,4h1v1h-1zM10,4h1v1h-1zM12,4h1v1h-1zM16,4h1v1h-1zM18,4h1v1h-1zM20,4h3v1h-3zM24,4h1v1h-1zM0,5h1v1h-1zM6,5h1v1h-1zM8,5h1v1h-1zM10,5h1v1h-1zM15,5h2v1h-2zM18,5h1v1h-1zM24,5h1v1h-1zM0,6h7v1h-7zM8,6h1v1h-1zM10,6h1v1h-1zM12,6h1v1h-1zM14,6h1v1h-1zM16,6h1v1h-1zM18,6h7v1h-7zM11,7h1v1h-1zM14,7h1v1h-1zM16,7h1v1h-1zM0,8h5v1h-5zM6,8h9v1h-9zM17,8h1v1h-1zM19,8h1v1h-1zM21,8h1v1h-1zM23,8h1v1h-1zM0,9h1v1h-1zM3,9h3v1h-3zM8,9h2v1h-2zM11,9h2v1h-2zM14,9h1v1h-1zM16,9h1v1h-1zM19,9h1v1h-1zM23,9h1v1h-1zM0,10h3v1h-3zM5,10h3v1h-3zM9,10h1v1h-1zM13,10h1v1h-1zM15,10h3v1h-3zM19,10h1v1h-1zM21,10h1v1h-1zM23,10h2v1h-2zM0,11h1v1h-1zM2,11h1v1h-1zM5,11h1v1h-1zM8,11h5v1h-5zM14,11h1v1h-1zM19,11h1v1h-1zM24,11h1v1h-1zM2,12h2v1h-2zM6,12h4v1h-4zM11,12h3v1h-3zM17,12h2v1h-2zM20,12h1v1h-1zM22,12h3v1h-3zM0,13h2v1h-2zM5,13h1v1h-1zM8,13h1v1h-1zM10,13h2v1h-2zM13,13h1v1h-1zM16,13h1v1h-1zM19,13h1v1h-1zM21,13h1v1h-1zM23,13h1v1h-1zM0,14h1v1h-1zM3,14h1v1h-1zM6,14h1v1h-1zM9,14h2v1h-2zM13,14h9v1h-9zM23,14h2v1h-2zM0,15h1v1h-1zM2,15h1v1h-1zM4,15h2v1h-2zM7,15h1v1h-1zM16,15h5v1h-5zM24,15h1v1h-1zM0,16h1v1h-1zM2,16h1v1h-1zM6,16h3v1h-3zM13,16h2v1h-2zM16,16h5v1h-5zM22,16h1v1h-1zM8,17h2v1h-2zM11,17h1v1h-1zM13,17h1v1h-1zM15,17h2v1h-2zM20,17h2v1h-2zM0,18h7v1h-7zM8,18h3v1h-3zM13,18h2v1h-2zM16,18h1v1h-1zM18,18h1v1h-1zM20,18h1v1h-1zM22,18h3v1h-3zM0,19h1v1h-1zM6,19h1v1h-1zM9,19h1v1h-1zM11,19h1v1h-1zM14,19h1v1h-1zM16,19h1v1h-1zM20,19h2v1h-2zM24,19h1v1h-1zM0,20h1v1h-1zM2,20h3v1h-3zM6,20h1v1h-1zM8,20h1v1h-1zM10,20h11v1h-11zM22,20h2v1h-2zM0,21h1v1h-1zM2,21h3v1h-3zM6,21h1v1h-1zM8,21h1v1h-1zM10,21h3v1h-3zM14,21h1v1h-1zM16,21h3v1h-3zM20,21h5v1h-5zM0,22h1v1h-1zM2,22h3v1h-3zM6,22h1v1h-1zM8,22h1v1h-1zM13,22h1v1h-1zM17,22h1v1h-1zM21,22h2v1h-2zM24,22h1v1h-1zM0,23h1v1h-1zM6,23h1v1h-1zM8,23h4v1h-4zM15,23h2v1h-2zM18,23h4v1h-4zM24,23h1v1h-1zM0,24h7v1h-7zM8,24h1v1h-1zM12,24h3v1h-3zM19,24h6v1h-6z"
                     />
                   </svg>
-                  <p className="m-0 text-xs">{appDict.fridgeQrCaption}</p>
+                  <p className="text-xs">{appDict.fridgeQrCaption}</p>
                 </div>
               </div>
             )}
@@ -1214,7 +1214,7 @@ export default function OsbbToolsHub({
                       d="M0,0h7v1h-7zM9,0h1v1h-1zM14,0h1v1h-1zM16,0h1v1h-1zM18,0h7v1h-7zM0,1h1v1h-1zM6,1h1v1h-1zM8,1h2v1h-2zM11,1h2v1h-2zM15,1h2v1h-2zM18,1h1v1h-1zM24,1h1v1h-1zM0,2h1v1h-1zM2,2h3v1h-3zM6,2h1v1h-1zM9,2h3v1h-3zM15,2h2v1h-2zM18,2h1v1h-1zM20,2h3v1h-3zM24,2h1v1h-1zM0,3h1v1h-1zM2,3h3v1h-3zM6,3h1v1h-1zM8,3h2v1h-2zM11,3h4v1h-4zM18,3h1v1h-1zM20,3h3v1h-3zM24,3h1v1h-1zM0,4h1v1h-1zM2,4h3v1h-3zM6,4h1v1h-1zM10,4h1v1h-1zM12,4h1v1h-1zM16,4h1v1h-1zM18,4h1v1h-1zM20,4h3v1h-3zM24,4h1v1h-1zM0,5h1v1h-1zM6,5h1v1h-1zM8,5h1v1h-1zM10,5h1v1h-1zM15,5h2v1h-2zM18,5h1v1h-1zM24,5h1v1h-1zM0,6h7v1h-7zM8,6h1v1h-1zM10,6h1v1h-1zM12,6h1v1h-1zM14,6h1v1h-1zM16,6h1v1h-1zM18,6h7v1h-7zM11,7h1v1h-1zM14,7h1v1h-1zM16,7h1v1h-1zM0,8h5v1h-5zM6,8h9v1h-9zM17,8h1v1h-1zM19,8h1v1h-1zM21,8h1v1h-1zM23,8h1v1h-1zM0,9h1v1h-1zM3,9h3v1h-3zM8,9h2v1h-2zM11,9h2v1h-2zM14,9h1v1h-1zM16,9h1v1h-1zM19,9h1v1h-1zM23,9h1v1h-1zM0,10h3v1h-3zM5,10h3v1h-3zM9,10h1v1h-1zM13,10h1v1h-1zM15,10h3v1h-3zM19,10h1v1h-1zM21,10h1v1h-1zM23,10h2v1h-2zM0,11h1v1h-1zM2,11h1v1h-1zM5,11h1v1h-1zM8,11h5v1h-5zM14,11h1v1h-1zM19,11h1v1h-1zM24,11h1v1h-1zM2,12h2v1h-2zM6,12h4v1h-4zM11,12h3v1h-3zM17,12h2v1h-2zM20,12h1v1h-1zM22,12h3v1h-3zM0,13h2v1h-2zM5,13h1v1h-1zM8,13h1v1h-1zM10,13h2v1h-2zM13,13h1v1h-1zM16,13h1v1h-1zM19,13h1v1h-1zM21,13h1v1h-1zM23,13h1v1h-1zM0,14h1v1h-1zM3,14h1v1h-1zM6,14h1v1h-1zM9,14h2v1h-2zM13,14h9v1h-9zM23,14h2v1h-2zM0,15h1v1h-1zM2,15h1v1h-1zM4,15h2v1h-2zM7,15h1v1h-1zM16,15h5v1h-5zM24,15h1v1h-1zM0,16h1v1h-1zM2,16h1v1h-1zM6,16h3v1h-3zM13,16h2v1h-2zM16,16h5v1h-5zM22,16h1v1h-1zM8,17h2v1h-2zM11,17h1v1h-1zM13,17h1v1h-1zM15,17h2v1h-2zM20,17h2v1h-2zM0,18h7v1h-7zM8,18h3v1h-3zM13,18h2v1h-2zM16,18h1v1h-1zM18,18h1v1h-1zM20,18h1v1h-1zM22,18h3v1h-3zM0,19h1v1h-1zM6,19h1v1h-1zM9,19h1v1h-1zM11,19h1v1h-1zM14,19h1v1h-1zM16,19h1v1h-1zM20,19h2v1h-2zM24,19h1v1h-1zM0,20h1v1h-1zM2,20h3v1h-3zM6,20h1v1h-1zM8,20h1v1h-1zM10,20h11v1h-11zM22,20h2v1h-2zM0,21h1v1h-1zM2,21h3v1h-3zM6,21h1v1h-1zM8,21h1v1h-1zM10,21h3v1h-3zM14,21h1v1h-1zM16,21h3v1h-3zM20,21h5v1h-5zM0,22h1v1h-1zM2,22h3v1h-3zM6,22h1v1h-1zM8,22h1v1h-1zM13,22h1v1h-1zM17,22h1v1h-1zM21,22h2v1h-2zM24,22h1v1h-1zM0,23h1v1h-1zM6,23h1v1h-1zM8,23h4v1h-4zM15,23h2v1h-2zM18,23h4v1h-4zM24,23h1v1h-1zM0,24h7v1h-7zM8,24h1v1h-1zM12,24h3v1h-3zM19,24h6v1h-6z"
                     />
                   </svg>
-                  <p className="m-0 text-xs">{appDict.fridgeQrCaption}</p>
+                  <p className="text-xs">{appDict.fridgeQrCaption}</p>
                 </div>
               </div>
             )}

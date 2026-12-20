@@ -112,6 +112,14 @@ function checkSourceTree() {
       }
     }
 
+    // External anchors in .astro/.tsx must include rel="...nofollow..."
+    if ((file.endsWith('.astro') || file.endsWith('.tsx')) && content.includes('target="_blank"')) {
+      const bareRelRe = /rel=["']noopener noreferrer["']/g;
+      if (bareRelRe.test(content)) {
+        addError(file, 'EXT-LINK-NOFOLLOW', 'External anchor uses rel="noopener noreferrer" without nofollow');
+      }
+    }
+
     // Single source of truth for maintainer/email/domain
     if (norm !== siteConfigPath) {
       if (/privacy@example\.invalid|Artur Yusupov|energokompas\.workers\.dev/i.test(content)) {

@@ -76,7 +76,7 @@ export function NumericInput({
       onFocus={() => setFocused(true)}
       onChange={handleChange}
       onBlur={handleBlur}
-      className={steppers ? `${className} min-w-0 flex-1 text-center` : className}
+      className={steppers ? 'ek-stepper-input' : className}
     />
   );
 
@@ -89,12 +89,12 @@ export function NumericInput({
   };
 
   return (
-    <div className="flex items-stretch gap-1">
+    <div className="ek-stepper">
       <button
         type="button"
         onClick={() => nudge(-1)}
         aria-label={`−${step}`}
-        className="btn-secondary min-h-[48px] min-w-[44px] shrink-0 px-2 text-base font-bold"
+        className="ek-stepper-btn"
       >
         −
       </button>
@@ -103,7 +103,7 @@ export function NumericInput({
         type="button"
         onClick={() => nudge(1)}
         aria-label={`+${step}`}
-        className="btn-secondary min-h-[48px] min-w-[44px] shrink-0 px-2 text-base font-bold"
+        className="ek-stepper-btn"
       >
         +
       </button>

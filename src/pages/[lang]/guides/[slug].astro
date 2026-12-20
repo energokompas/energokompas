@@ -113,20 +113,20 @@ const jsonLd = {
 >
   <article class="space-y-6">
     <header class="space-y-2">
-      <p class="m-0 text-xs font-bold uppercase tracking-wide text-[var(--accent-primary)]">
+      <p class="text-xs font-bold uppercase tracking-wide text-[var(--accent-primary)]">
         {dict.asIsBadge} · {dict.guidesTitle}
       </p>
-      <h1 class="m-0 text-2xl font-bold sm:text-3xl">{entry.data.title}</h1>
-      <p class="m-0 text-muted leading-relaxed">{entry.data.description}</p>
+      <h1 class="text-2xl font-bold sm:text-3xl">{entry.data.title}</h1>
+      <p class="text-muted leading-relaxed">{entry.data.description}</p>
     </header>
 
     <aside class="alert-warn space-y-1" role="note" aria-label={dict.guidesSafetyHeading}>
       <div class="font-bold text-sm">{dict.guidesSafetyHeading}</div>
-      <p class="m-0 text-sm leading-relaxed">{entry.data.safetyNotice}</p>
+      <p class="text-sm leading-relaxed">{entry.data.safetyNotice}</p>
     </aside>
 
     {entry.data.diagramSvg && (
-      <figure class="surface-card m-0 overflow-hidden p-3">
+      <figure class="surface-card overflow-hidden p-3">
         <img
           src={entry.data.diagramSvg}
           alt={entry.data.diagramAlt ?? entry.data.title}
@@ -143,7 +143,7 @@ const jsonLd = {
 
     {entry.data.faq && entry.data.faq.length > 0 && (
       <section class="surface-card space-y-3 p-5" aria-label="FAQ">
-        <h2 class="m-0 text-lg font-bold">FAQ</h2>
+        <h2 class="text-lg font-bold">FAQ</h2>
         <div class="space-y-2">
           {entry.data.faq.map((item) => (
             <details class="surface-elevated overflow-hidden">
@@ -167,12 +167,12 @@ const jsonLd = {
       </a>
     </div>
 
-    <section class="surface-card space-y-2 p-4" aria-labelledby="sources-heading">
-      <h2 id="sources-heading" class="m-0 text-base font-bold">{dict.guidesSourcesTitle}</h2>
-      <ul class="m-0 list-disc space-y-1 pl-5 text-sm">
+    <section class="surface-card flex flex-col gap-3 p-5" aria-labelledby="sources-heading">
+      <h2 id="sources-heading" class="text-base font-bold">{dict.guidesSourcesTitle}</h2>
+      <ul class="flex flex-col gap-2 list-disc pl-5 text-sm">
         {entry.data.sources.map((src) => (
           <li>
-            <a href={src.url} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1">
+            <a href={src.url} target="_blank" rel="noopener noreferrer nofollow" class="inline-flex items-center gap-1">
               <span>{src.label}</span>
               <span class="sr-only"> ({dict.externalNewTab})</span>
               <span aria-hidden="true">↗</span>

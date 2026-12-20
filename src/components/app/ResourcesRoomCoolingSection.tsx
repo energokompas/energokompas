@@ -152,7 +152,7 @@ export function ResourcesRoomCoolingSection() {
             </div>
           </div>
         </div>
-        <p className="m-0 text-xs text-muted tabular-nums">
+        <p className="text-xs text-muted tabular-nums">
           {dict.roomRangeNote} {roomCooling.asymptoticTempC.toFixed(1)} °C.
         </p>
 

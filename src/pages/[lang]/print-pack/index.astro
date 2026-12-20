@@ -32,20 +32,20 @@ const canonicalPath = `/${lang}${routeSuffix}`;
           {dict.guidesBackToApp}
         </a>
       </div>
-      <h1 class="m-0 text-2xl font-bold sm:text-3xl">{dict.printPackHeading}</h1>
-      <p class="m-0 text-muted leading-relaxed">{dict.printPackSubtitle}</p>
-      <p class="alert-info m-0 text-sm">{dict.printPackPrintHint}</p>
+      <h1 class="text-2xl font-bold sm:text-3xl">{dict.printPackHeading}</h1>
+      <p class="text-muted leading-relaxed">{dict.printPackSubtitle}</p>
+      <p class="alert-info text-sm">{dict.printPackPrintHint}</p>
     </header>
 
     <!-- Sheet 1: Fridge Emergency Card + 24h Water + FDA 4/24/48 -->
     <section class="print-pack-sheet surface-card space-y-4 p-5" aria-labelledby="sheet1-heading">
       <div class="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--border-hairline)] pb-3">
         <div class="space-y-1">
-          <p class="m-0 text-xs font-bold uppercase tracking-wide text-[var(--accent-primary)]">
+          <p class="text-xs font-bold uppercase tracking-wide text-[var(--accent-primary)]">
             {dict.printPackPage1Heading}
           </p>
-          <h2 id="sheet1-heading" class="m-0 text-xl font-extrabold">{dict.fridgeCardTitle}</h2>
-          <p class="fridge-emergency-num m-0 text-2xl font-extrabold tracking-wide">
+          <h2 id="sheet1-heading" class="text-xl font-extrabold">{dict.fridgeCardTitle}</h2>
+          <p class="fridge-emergency-num text-2xl font-extrabold tracking-wide">
             101 · 102 · 103 · 104 · 112 · 1549
           </p>
         </div>
@@ -68,21 +68,21 @@ const canonicalPath = `/${lang}${routeSuffix}`;
         </div>
       </div>
 
-      <p class="m-0 whitespace-pre-line font-semibold leading-relaxed text-sm">
+      <p class="whitespace-pre-line font-semibold leading-relaxed text-sm">
         {dict.fridgeCardPhonesLabel}
       </p>
-      <p class="m-0 whitespace-pre-line font-mono text-sm leading-loose">
+      <p class="whitespace-pre-line font-mono text-sm leading-loose">
         {dict.printPackContactsBlank}
       </p>
 
       <div class="grid gap-4 sm:grid-cols-2">
         <div class="rounded-lg border border-[var(--border-hairline)] p-3 space-y-1.5">
-          <h3 class="m-0 text-base font-bold">{dict.printPackWaterHeading}</h3>
-          <p class="m-0 whitespace-pre-line text-sm leading-relaxed">{dict.printPackWaterBody}</p>
+          <h3 class="text-base font-bold">{dict.printPackWaterHeading}</h3>
+          <p class="whitespace-pre-line text-sm leading-relaxed">{dict.printPackWaterBody}</p>
         </div>
         <div class="rounded-lg border border-[var(--border-hairline)] p-3 space-y-1.5">
-          <h3 class="m-0 text-base font-bold">{dict.printPackFridgeHeading}</h3>
-          <p class="m-0 whitespace-pre-line text-sm leading-relaxed">{dict.printPackFridgeBody}</p>
+          <h3 class="text-base font-bold">{dict.printPackFridgeHeading}</h3>
+          <p class="whitespace-pre-line text-sm leading-relaxed">{dict.printPackFridgeBody}</p>
         </div>
       </div>
     </section>
@@ -92,21 +92,21 @@ const canonicalPath = `/${lang}${routeSuffix}`;
       class="print-pack-sheet print-pack-sheet-2 surface-card space-y-4 p-5"
       aria-labelledby="sheet2-heading"
     >
-      <p class="m-0 text-xs font-bold uppercase tracking-wide text-[var(--accent-primary)]">
+      <p class="text-xs font-bold uppercase tracking-wide text-[var(--accent-primary)]">
         {dict.printPackPage2Heading}
       </p>
 
       <div class="rounded-lg border-2 border-[var(--danger-border)] p-4 space-y-2">
-        <h2 id="sheet2-heading" class="m-0 text-lg font-extrabold">{dict.printPackBurnerHeading}</h2>
-        <p class="m-0 whitespace-pre-line text-sm leading-relaxed">{dict.printPackBurnerItems}</p>
+        <h2 id="sheet2-heading" class="text-lg font-extrabold">{dict.printPackBurnerHeading}</h2>
+        <p class="whitespace-pre-line text-sm leading-relaxed">{dict.printPackBurnerItems}</p>
       </div>
 
       <div class="rounded-lg border border-[var(--border-hairline)] p-4 space-y-2">
-        <h3 class="m-0 text-lg font-extrabold">{dict.printPackReturnHeading}</h3>
-        <p class="m-0 whitespace-pre-line text-sm leading-relaxed">{dict.printPackReturnItems}</p>
+        <h3 class="text-lg font-extrabold">{dict.printPackReturnHeading}</h3>
+        <p class="whitespace-pre-line text-sm leading-relaxed">{dict.printPackReturnItems}</p>
       </div>
 
-      <p class="m-0 border-t border-[var(--border-hairline)] pt-2 text-xs text-muted">
+      <p class="border-t border-[var(--border-hairline)] pt-2 text-xs text-muted">
         {dict.printPackFooterNote}
       </p>
     </section>

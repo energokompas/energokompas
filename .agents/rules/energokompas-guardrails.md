@@ -11,3 +11,4 @@ Follow all rules in `AGENTS.md`, `docs/SPEC.md`, `docs/COMPLIANCE.md`, and `docs
 - **Zero-JS & Budget:** Static compliance and `/guides/*` pages MUST ship `0 KB JS`; App Shell Workbox `precache` MUST remain `<= 200 KB gzip`.
 - **Single Config Source:** Always read maintainer name, privacy email, and site URL from `src/core/config/site.ts`.
 - **Pure Core TDD:** Keep `src/core/` 100% pure (no DOM, React, Astro, or `Date.now()`), tested against Golden Suite A1–A6, B1–B5, C1–C4.
+- **External Links & Interactive Cursor:** Every external `https://` link MUST carry `rel="noopener noreferrer nofollow"` (never pass SEO link equity externally; verified by `[EXT-LINK-NOFOLLOW]` in postbuild/lint), and every link, tab, button, `summary`, and interactive control MUST use `cursor: pointer`.

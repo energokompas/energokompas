@@ -259,10 +259,10 @@ export function EnergyTab({
   return (
     <div className="space-y-6">
       <header className="space-y-1.5">
-        <h1 className="m-0 text-2xl font-extrabold tracking-tight sm:text-3xl">
+        <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
           {dict.energyTitle}
         </h1>
-        <p className="m-0 text-base text-muted leading-relaxed">{dict.energyIntro}</p>
+        <p className="text-base text-muted leading-relaxed">{dict.energyIntro}</p>
       </header>
 
       {isParentsScenario && (
@@ -304,7 +304,7 @@ export function EnergyTab({
       {/* Executive Hero Summary Dashboard — Instant Plain-Language Answer */}
       <section className="hero-dashboard space-y-4" aria-labelledby="hero-summary-heading">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="hero-summary-heading" className="m-0 text-sm font-bold uppercase tracking-wider text-muted">
+          <h2 id="hero-summary-heading" className="text-sm font-bold uppercase tracking-wider text-muted">
             {dict.summaryHeroTitle}
           </h2>
           <span className="text-xs text-muted">{dict.rangeHint}</span>
@@ -486,10 +486,10 @@ export function EnergyTab({
             1
           </span>
           <div className="space-y-0.5">
-            <h2 id="station-heading" className="m-0 text-lg font-bold sm:text-xl">
+            <h2 id="station-heading" className="text-lg font-bold sm:text-xl">
               {dict.stationSectionTitle}
             </h2>
-            <p className="m-0 text-sm text-muted">
+            <p className="text-sm text-muted">
               {isSimple ? dict.simplePresetGroupLabel : dict.quickPresetsLabel}
             </p>
           </div>
@@ -586,7 +586,7 @@ export function EnergyTab({
               onChange={(capacityWh) => dispatch({ type: 'PATCH_ENERGY', patch: { capacityWh } })}
               className="field-input h-12"
             />
-            <p className="field-hint m-0">{dict.capacityHint}</p>
+            <p className="field-hint">{dict.capacityHint}</p>
           </div>
 
           <div>
@@ -606,7 +606,7 @@ export function EnergyTab({
               <option value="AGM">{dict.chemAgmOption}</option>
             </select>
             {!isSimple && (
-              <p className="field-hint m-0 tabular-nums">
+              <p className="field-hint tabular-nums">
                 DoD {(spec.defaultDod * 100).toFixed(0)}% · SoH {(spec.defaultSoh * 100).toFixed(0)}%
               </p>
             )}
@@ -625,7 +625,7 @@ export function EnergyTab({
               onChange={(tempC) => dispatch({ type: 'PATCH_ENERGY', patch: { tempC } })}
               className="field-input h-12"
             />
-            <p className="field-hint m-0">{dict.tempHint}</p>
+            <p className="field-hint">{dict.tempHint}</p>
           </div>
         </div>
 
@@ -792,10 +792,10 @@ export function EnergyTab({
         )}
 
         <FormulaDetails summary={dict.formulaToggleLabel}>
-          <p className="m-0">
+          <p>
             <code>E_usable = capacityWh × DoD × SoH × kT({e.chemistry}, {e.tempC}°C)</code>
           </p>
-          <p className="m-0 tabular-nums">
+          <p className="tabular-nums">
             {e.capacityWh} × {e.dod.toFixed(2)} × {autonomy.appliedCoeffs.soh.toFixed(2)} ×{' '}
             {autonomy.kT.toFixed(3)} ={' '}
             <strong>
@@ -813,10 +813,10 @@ export function EnergyTab({
             2
           </span>
           <div className="space-y-0.5">
-            <h2 id="acdc-heading" className="m-0 text-lg font-bold sm:text-xl">
+            <h2 id="acdc-heading" className="text-lg font-bold sm:text-xl">
               {dict.acVsDcTitle}
             </h2>
-            <p className="m-0 text-sm text-muted leading-relaxed">{dict.acVsDcSubtitle}</p>
+            <p className="text-sm text-muted leading-relaxed">{dict.acVsDcSubtitle}</p>
           </div>
         </div>
 
@@ -951,8 +951,8 @@ export function EnergyTab({
               onChange={(xponLoadW) => dispatch({ type: 'PATCH_ENERGY', patch: { xponLoadW } })}
               className="field-input h-12"
             />
-            <p className="field-hint m-0">{dict.xponHint}</p>
-            <p className="field-hint m-0">{dict.labelWattsHelper}</p>
+            <p className="field-hint">{dict.xponHint}</p>
+            <p className="field-hint">{dict.labelWattsHelper}</p>
             <div className="space-y-1 pt-1">
               <div className="text-xs font-semibold text-muted">{dict.dcIdleLabel}</div>
               <div className="grid grid-cols-2 gap-2">
@@ -984,14 +984,14 @@ export function EnergyTab({
         </div>
 
         <FormulaDetails summary={dict.formulaToggleLabel}>
-          <p className="m-0">
+          <p>
             <code>t_AC = E_usable / (idleW + acLoadW / acEff)</code>;{' '}
             <code>t_DC = E_usable / (dcLoadW / dcEff)</code>
           </p>
           {isSimple &&
             autonomy.ac.conservativeHours !== null &&
             autonomy.ac.realisticHours !== null && (
-              <p className="m-0 tabular-nums">
+              <p className="tabular-nums">
                 AC: {autonomy.ac.conservativeHours.toFixed(2)}–
                 {autonomy.ac.realisticHours.toFixed(2)} {dict.bottleneckUnitHours}
                 {autonomy.dc.conservativeHours !== null && autonomy.dc.realisticHours !== null
@@ -999,7 +999,7 @@ export function EnergyTab({
                   : ''}
               </p>
             )}
-          <p className="m-0 text-xs leading-relaxed text-muted">
+          <p className="text-xs leading-relaxed text-muted">
             AC: idle {autonomy.appliedCoeffs.idleW.toFixed(1)} {dict.wattsUnit}, eff{' '}
             {autonomy.appliedCoeffs.acEff.toFixed(2)} ({dict.conservativeLabel}:{' '}
             {autonomy.appliedCoeffs.idleWCons.toFixed(1)} {dict.wattsUnit}, eff{' '}
@@ -1019,7 +1019,7 @@ export function EnergyTab({
               <span className="accordion-chevron" aria-hidden="true">▾</span>
             </summary>
             <div className="accordion-body">
-              <ul className="m-0 list-disc space-y-2 pl-5 text-sm leading-relaxed">
+              <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed">
                 <li>{dict.boilerItemSine}</li>
                 <li>{dict.boilerItemNeutral}</li>
                 <li>{dict.boilerItemSurge}</li>
@@ -1066,10 +1066,10 @@ export function EnergyTab({
       /* Progressive Disclosure: Additional Enterprise Tools with Live Status Pills */
       <div className="space-y-3 pt-2">
         <div className="space-y-0.5 px-1">
-          <h2 className="m-0 text-base font-bold text-[var(--text-primary)]">
+          <h2 className="text-base font-bold text-[var(--text-primary)]">
             {dict.advancedToolsHeading}
           </h2>
-          <p className="m-0 text-xs text-muted">{dict.advancedToolsHint}</p>
+          <p className="text-xs text-muted">{dict.advancedToolsHint}</p>
         </div>
 
         {/* Accordion 3: Powerbank mAh -> Wh */}
@@ -1176,7 +1176,7 @@ export function EnergyTab({
             </div>
 
             <FormulaDetails summary={dict.formulaToggleLabel}>
-              <p className="m-0">
+              <p>
                 <code>nominalWh = (mAh × V_cell) / 1000</code>;{' '}
                 <code>realisticWh = nominalWh × eff × SoH × kT(NMC, {e.tempC}°C)</code>
               </p>
@@ -1214,7 +1214,7 @@ export function EnergyTab({
           </summary>
 
           <div className="accordion-body space-y-4">
-            <p className="m-0 text-xs text-muted">{dict.inverterNoAveragingNote}</p>
+            <p className="text-xs text-muted">{dict.inverterNoAveragingNote}</p>
 
             <div className="grid items-end gap-3 sm:grid-cols-2">
               <div>
@@ -1381,7 +1381,7 @@ export function EnergyTab({
                   {dict.boreholePresetBtn}
                 </button>
               )}
-              <p className="field-hint m-0">{dict.fridgeDutyNote}</p>
+              <p className="field-hint">{dict.fridgeDutyNote}</p>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
@@ -1407,7 +1407,7 @@ export function EnergyTab({
             </div>
 
             <FormulaDetails summary={dict.formulaToggleLabel}>
-              <p className="m-0">
+              <p>
                 <code>P_cont = Σ P_i</code>; <code>P_surge = P_cont + max(P_i × (m_i - 1))</code>
               </p>
             </FormulaDetails>
@@ -1492,7 +1492,7 @@ export function EnergyTab({
                 12 / 4 {dict.bottleneckUnitHours}
               </button>
             </div>
-            <p className="m-0 text-xs text-muted">{dict.schedulePresetsNote}</p>
+            <p className="text-xs text-muted">{dict.schedulePresetsNote}</p>
 
             <div className="grid items-end gap-3 sm:grid-cols-3">
               <div>
@@ -1843,7 +1843,7 @@ export function EnergyTab({
                 <summary className="cursor-pointer font-semibold underline underline-offset-2">
                   {dict.chartPointsToggle}
                 </summary>
-                <p className="m-0 mt-1 tabular-nums">
+                <p className="mt-1 tabular-nums">
                   E_off: {erb.energyConsumedWh.toFixed(0)} {whUnit} · E_chg:{' '}
                   {erb.energyChargedWh.toFixed(0)} {whUnit} · ERB: {erb.erbPct.toFixed(1)}%
                 </p>
@@ -1851,11 +1851,11 @@ export function EnergyTab({
             </div>
 
             <FormulaDetails summary={dict.formulaToggleLabel}>
-              <p className="m-0">
+              <p>
                 <code>E_off = drawW × t_off</code>;{' '}
                 <code>E_chg = min(P_chg_batt, C_max × capacityWh) × t_on × f_taper</code>
               </p>
-              <p className="m-0 tabular-nums">
+              <p className="tabular-nums">
                 {e.chemistry}: C_max = {spec.cMaxRate}C, f_taper = {spec.fTaper}; E_off ={' '}
                 {erb.energyConsumedWh.toFixed(1)} {whUnit}, E_chg = {erb.energyChargedWh.toFixed(1)}{' '}
                 {whUnit}.
@@ -1873,7 +1873,7 @@ export function EnergyTab({
       {/* Family 60+ Care Profile, 15-Min Pre-Outage & 5-Minute Power-Return Checklists */}
       <section className="surface-card space-y-3 p-5" aria-label={dict.familyProfileTitle}>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="m-0 text-base font-bold">{dict.familyProfileTitle}</h2>
+          <h2 className="text-base font-bold">{dict.familyProfileTitle}</h2>
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
@@ -1907,7 +1907,7 @@ export function EnergyTab({
         <div id="power-return-card" className="space-y-2.5">
           <AlertBanner tier="warn" badge={dict.alertBadgeWarn} title={dict.powerReturnTitle} role="note">
             <div className="space-y-2.5">
-              <p className="m-0">{dict.powerReturnBody}</p>
+              <p>{dict.powerReturnBody}</p>
               <div className="flex flex-wrap items-center gap-2">
                 {!powerReturnTimer.active ? (
                   <button
@@ -1966,7 +1966,7 @@ export function EnergyTab({
         title={dict.dsnsTitle}
         role="note"
       >
-        <ul className="m-0 list-disc space-y-1.5 pl-5 text-sm leading-snug">
+        <ul className="list-disc space-y-1.5 pl-5 text-sm leading-snug">
           {dict.dsnsBody.split('\n').map((line) => (
             <li key={line}>{line}</li>
           ))}

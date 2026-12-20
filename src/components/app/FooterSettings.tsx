@@ -190,7 +190,7 @@ export function FooterSettings() {
             className="surface-elevated space-y-4 p-4 sm:p-5"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="m-0 text-base font-bold sm:text-lg">{dict.settingsTitle}</h2>
+              <h2 className="text-base font-bold sm:text-lg">{dict.settingsTitle}</h2>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
@@ -201,9 +201,9 @@ export function FooterSettings() {
             </div>
 
             <div className="space-y-1 border-t border-[var(--border-hairline)] pt-3 text-xs text-muted">
-              <p className="m-0">{dict.settingsStorageNote}</p>
+              <p>{dict.settingsStorageNote}</p>
               {storageUsageLabel && (
-                <p className="m-0 font-semibold tabular-nums">
+                <p className="font-semibold tabular-nums">
                   {dict.storageEstimatedLabel}: {storageUsageLabel}
                 </p>
               )}

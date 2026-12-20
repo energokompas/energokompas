@@ -55,7 +55,7 @@ export function EnergyV2Accordions({
           </span>
         </summary>
         <div className="accordion-body space-y-4">
-          <p className="m-0 text-xs text-muted">{dict.plan24Hint}</p>
+          <p className="text-xs text-muted">{dict.plan24Hint}</p>
           <div className="grid grid-cols-6 gap-1.5 sm:grid-cols-12">
             {state.v2.abstractOffSlots.map((isOff, hourIdx) => (
               <button

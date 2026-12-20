@@ -206,17 +206,17 @@ export function ResourcesTab() {
   return (
     <div className="space-y-6">
       <header className="space-y-1.5">
-        <h1 className="m-0 text-2xl font-extrabold tracking-tight sm:text-3xl">
+        <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
           {dict.resourcesTitle}
         </h1>
-        <p className="m-0 text-base leading-relaxed text-muted">{dict.resourcesIntro}</p>
+        <p className="text-base leading-relaxed text-muted">{dict.resourcesIntro}</p>
       </header>
 
       {/* Executive Hero Summary Dashboard — Instant Plain-Language Answer */}
       <section className="hero-dashboard space-y-4" aria-labelledby="resources-hero-heading">
         <h2
           id="resources-hero-heading"
-          className="m-0 text-sm font-bold uppercase tracking-wider text-muted"
+          className="text-sm font-bold uppercase tracking-wider text-muted"
         >
           {dict.summaryHeroTitle}
         </h2>
@@ -250,7 +250,7 @@ export function ResourcesTab() {
       </section>
 
       {/* Group 1: Safety, Warmth & Battery */}
-      <h2 className="m-0 pt-1 text-xs font-extrabold tracking-wider text-muted uppercase">
+      <h2 className="pt-1 text-xs font-extrabold tracking-wider text-muted uppercase">
         {dict.resGroupSafetyWarmth}
       </h2>
 
@@ -261,10 +261,10 @@ export function ResourcesTab() {
             1
           </span>
           <div className="space-y-0.5">
-            <h2 id="storage-heading" className="m-0 text-lg font-bold sm:text-xl">
+            <h2 id="storage-heading" className="text-lg font-bold sm:text-xl">
               {dict.storageTitle}
             </h2>
-            <p className="m-0 text-sm leading-relaxed text-muted">{dict.storageSubtitle}</p>
+            <p className="text-sm leading-relaxed text-muted">{dict.storageSubtitle}</p>
           </div>
         </div>
 
@@ -371,11 +371,11 @@ export function ResourcesTab() {
         </div>
 
         {storage.needsBmsCalibrationMemo && (
-          <p className="surface-elevated m-0 p-3 text-xs leading-relaxed text-muted">
+          <p className="surface-elevated p-3 text-xs leading-relaxed text-muted">
             {dict.storageBmsMemo}
           </p>
         )}
-        <p className="surface-elevated m-0 p-3 text-xs leading-relaxed text-muted">
+        <p className="surface-elevated p-3 text-xs leading-relaxed text-muted">
           {dict.storageOffHint}
         </p>
 
@@ -394,7 +394,7 @@ export function ResourcesTab() {
         </div>
 
         <FormulaDetails summary={dict.formulaToggleLabel}>
-          <p className="m-0 tabular-nums">
+          <p className="tabular-nums">
             {storage.startSocPct}% − {storage.selfDischargePctPerMonth}% ×{' '}
             {storage.checkIntervalMonths} = <strong>{storage.projectedSocPct.toFixed(1)}%</strong>{' '}
             (min {storage.minSafeSocPct}%).
@@ -403,7 +403,7 @@ export function ResourcesTab() {
       </section>
 
       {/* Group 2: Water, Food & Fridge */}
-      <h2 className="m-0 pt-1 text-xs font-extrabold tracking-wider text-muted uppercase">
+      <h2 className="pt-1 text-xs font-extrabold tracking-wider text-muted uppercase">
         {dict.resGroupWaterFridge}
       </h2>
 
@@ -414,10 +414,10 @@ export function ResourcesTab() {
             2
           </span>
           <div className="space-y-0.5">
-            <h2 id="water-heading" className="m-0 text-lg font-bold sm:text-xl">
+            <h2 id="water-heading" className="text-lg font-bold sm:text-xl">
               {dict.waterTitle}
             </h2>
-            <p className="m-0 text-sm leading-relaxed text-muted">{dict.waterSubtitle}</p>
+            <p className="text-sm leading-relaxed text-muted">{dict.waterSubtitle}</p>
           </div>
         </div>
 
@@ -629,7 +629,7 @@ export function ResourcesTab() {
             </div>
           </div>
           {!tapWaterTimer.active ? (
-            <p className="m-0 text-xs text-muted">{dict.tapWaterTimerIdle}</p>
+            <p className="text-xs text-muted">{dict.tapWaterTimerIdle}</p>
           ) : tapWaterTimer.status === 'expired_24h' ? (
             <div className="alert-danger py-2 px-3 text-xs font-bold">
               {dict.tapWaterTimerExpired.replace(
@@ -644,11 +644,11 @@ export function ResourcesTab() {
                 .replace('{h}', tapWaterTimer.remainingHours.toFixed(1))}
             </div>
           ) : (
-            <p className="m-0 text-xs font-semibold text-[var(--ok-text)] tabular-nums">
+            <p className="text-xs font-semibold text-[var(--ok-text)] tabular-nums">
               {dict.tapWaterTimerFresh.replace('{h}', tapWaterTimer.remainingHours.toFixed(1))}
             </p>
           )}
-          <p className="m-0 text-xs leading-relaxed text-muted">
+          <p className="text-xs leading-relaxed text-muted">
             {dict.tapWaterTimerConditionsHint}
           </p>
         </div>
@@ -723,7 +723,7 @@ export function ResourcesTab() {
         </div>
 
         <FormulaDetails summary={dict.formulaToggleLabel}>
-          <p className="m-0 tabular-nums">
+          <p className="tabular-nums">
             {dict.waterViewDrinking}: {water.drinkingDailyL.toFixed(1)} {dict.litersPerDayUnit} ·{' '}
             {dict.waterViewCooking}: {water.drinkingAndCookingDailyL.toFixed(1)}{' '}
             {dict.litersPerDayUnit} · {dict.waterViewFull}: {water.fullEmergencyDailyL.toFixed(1)}{' '}
@@ -749,7 +749,7 @@ export function ResourcesTab() {
           </label>
           {state.v2.electricStoveOnly && (
             <AlertBanner tier="warn" badge={dict.alertBadgeWarn} title={dict.electricStoveTitle}>
-              <p className="m-0 text-xs leading-relaxed">{dict.electricStoveBody}</p>
+              <p className="text-xs leading-relaxed">{dict.electricStoveBody}</p>
             </AlertBanner>
           )}
         </div>
@@ -762,7 +762,7 @@ export function ResourcesTab() {
         title={dict.miaGasTitle}
         role="note"
       >
-        <ul className="m-0 list-disc space-y-1.5 pl-5 text-sm leading-snug">
+        <ul className="list-disc space-y-1.5 pl-5 text-sm leading-snug">
           {dict.miaGasBody.split('\n').map((line) => (
             <li key={line}>{line}</li>
           ))}
@@ -771,15 +771,15 @@ export function ResourcesTab() {
 
       {/* 4. FDA / USDA 4 / 24 / 48 h Fridge Safety Reference + Offline Outage Timer (v2.1B-C) */}
       <section className="surface-card space-y-4 p-5 sm:p-6" aria-label={dict.fdaFridgeTitle}>
-        <h2 className="m-0 text-lg font-bold">{dict.fdaFridgeTitle}</h2>
-        <ul className="m-0 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-muted">
+        <h2 className="text-lg font-bold">{dict.fdaFridgeTitle}</h2>
+        <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-muted">
           {dict.fdaFridgeBody.split('\n').map((line) => (
             <li key={line}>{line}</li>
           ))}
         </ul>
 
         <div className="surface-elevated space-y-3 p-4">
-          <h3 className="m-0 text-sm font-bold">{dict.fridgeTimerTitle}</h3>
+          <h3 className="text-sm font-bold">{dict.fridgeTimerTitle}</h3>
           <div className="grid gap-3 sm:grid-cols-3">
             <div>
               <label htmlFor="fridge-elapsed" className="mb-1 block text-xs font-semibold text-muted">
@@ -886,8 +886,8 @@ export function ResourcesTab() {
               {fridgeTimer.freezerLimitHours} {dict.bottleneckUnitHours}
             </div>
           </div>
-          <p className="m-0 text-xs leading-relaxed text-muted">{dict.fridgeCyclicWarn}</p>
-          <p className="m-0 text-xs leading-relaxed text-muted">{dict.fridgeDiscardHint}</p>
+          <p className="text-xs leading-relaxed text-muted">{dict.fridgeCyclicWarn}</p>
+          <p className="text-xs leading-relaxed text-muted">{dict.fridgeDiscardHint}</p>
         </div>
       </section>
 
@@ -898,8 +898,8 @@ export function ResourcesTab() {
         aria-label={dict.fridgeCardTitle}
       >
         <div className="space-y-1">
-          <h2 className="m-0 text-lg font-bold">{dict.fridgeCardTitle}</h2>
-          <p className="m-0 text-sm text-muted">{dict.fridgeCardSubtitle}</p>
+          <h2 className="text-lg font-bold">{dict.fridgeCardTitle}</h2>
+          <p className="text-sm text-muted">{dict.fridgeCardSubtitle}</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <button
@@ -953,7 +953,7 @@ export function ResourcesTab() {
         {printBlockedReason && (
           <AlertBanner tier="warn" badge={dict.alertBadgeWarn}>
             <div className="space-y-2">
-              <p className="m-0">
+              <p>
                 {printBlockedReason === 'webview'
                   ? dict.webViewPrintBlockedHint
                   : dict.iosPrintBlockedHint}
@@ -977,20 +977,20 @@ export function ResourcesTab() {
         {printSlot &&
           createPortal(
             <div data-print-surface="fridge" className="fridge-print-only hidden space-y-3">
-              <h3 className="m-0 text-xl font-extrabold">{dict.siteName}</h3>
-              <p className="m-0">
+              <h3 className="text-xl font-extrabold">{dict.siteName}</h3>
+              <p>
                 <strong>{dict.acRuntimeLabel}:</strong>{' '}
                 {autonomy.ac.conservativeHours !== null && autonomy.ac.realisticHours !== null
                   ? `${autonomy.ac.conservativeHours.toFixed(1)}–${autonomy.ac.realisticHours.toFixed(1)} ${dict.bottleneckUnitHours}`
                   : '—'}
               </p>
-              <p className="m-0">
+              <p>
                 <strong>{dict.dcRuntimeLabel}:</strong>{' '}
                 {autonomy.dc.conservativeHours !== null && autonomy.dc.realisticHours !== null
                   ? `${autonomy.dc.conservativeHours.toFixed(1)}–${autonomy.dc.realisticHours.toFixed(1)} ${dict.bottleneckUnitHours}`
                   : '—'}
               </p>
-              <p className="m-0">
+              <p>
                 <strong>{dict.waterSafeDrinkingLabel}:</strong>{' '}
                 {water.safeDrinkingStockL.toFixed(1)} {dict.litersUnit} ({water.bottles6L} × 6{' '}
                 {dict.litersUnit},{' '}
@@ -999,14 +999,14 @@ export function ResourcesTab() {
                   : '—'}
                 )
               </p>
-              <p className="m-0 text-sm">
+              <p className="text-sm">
                 <strong>FDA/USDA:</strong> 4 / 24 / 48 {dict.bottleneckUnitHours} ·{' '}
                 {dict.powerReturnTitle}
               </p>
-              <p className="fridge-emergency-num m-0 font-extrabold">101 · 102 · 103 · 104 · 112</p>
-              <p className="m-0 whitespace-pre-line font-semibold">{dict.fridgeCardPhonesLabel}</p>
-              <p className="m-0 text-sm font-semibold">1549 «СТРУМ»</p>
-              <p className="m-0 text-sm">{dict.dsnsBody.split('\n')[0]}</p>
+              <p className="fridge-emergency-num font-extrabold">101 · 102 · 103 · 104 · 112</p>
+              <p className="whitespace-pre-line font-semibold">{dict.fridgeCardPhonesLabel}</p>
+              <p className="text-sm font-semibold">1549 «СТРУМ»</p>
+              <p className="text-sm">{dict.dsnsBody.split('\n')[0]}</p>
               <div className="flex items-center gap-3 pt-2">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -1022,7 +1022,7 @@ export function ResourcesTab() {
                     d="M0,0h7v1h-7zM9,0h1v1h-1zM14,0h1v1h-1zM16,0h1v1h-1zM18,0h7v1h-7zM0,1h1v1h-1zM6,1h1v1h-1zM8,1h2v1h-2zM11,1h2v1h-2zM15,1h2v1h-2zM18,1h1v1h-1zM24,1h1v1h-1zM0,2h1v1h-1zM2,2h3v1h-3zM6,2h1v1h-1zM9,2h3v1h-3zM15,2h2v1h-2zM18,2h1v1h-1zM20,2h3v1h-3zM24,2h1v1h-1zM0,3h1v1h-1zM2,3h3v1h-3zM6,3h1v1h-1zM8,3h2v1h-2zM11,3h4v1h-4zM18,3h1v1h-1zM20,3h3v1h-3zM24,3h1v1h-1zM0,4h1v1h-1zM2,4h3v1h-3zM6,4h1v1h-1zM10,4h1v1h-1zM12,4h1v1h-1zM16,4h1v1h-1zM18,4h1v1h-1zM20,4h3v1h-3zM24,4h1v1h-1zM0,5h1v1h-1zM6,5h1v1h-1zM8,5h1v1h-1zM10,5h1v1h-1zM15,5h2v1h-2zM18,5h1v1h-1zM24,5h1v1h-1zM0,6h7v1h-7zM8,6h1v1h-1zM10,6h1v1h-1zM12,6h1v1h-1zM14,6h1v1h-1zM16,6h1v1h-1zM18,6h7v1h-7zM11,7h1v1h-1zM14,7h1v1h-1zM16,7h1v1h-1zM0,8h5v1h-5zM6,8h9v1h-9zM17,8h1v1h-1zM19,8h1v1h-1zM21,8h1v1h-1zM23,8h1v1h-1zM0,9h1v1h-1zM3,9h3v1h-3zM8,9h2v1h-2zM11,9h2v1h-2zM14,9h1v1h-1zM16,9h1v1h-1zM19,9h1v1h-1zM23,9h1v1h-1zM0,10h3v1h-3zM5,10h3v1h-3zM9,10h1v1h-1zM13,10h1v1h-1zM15,10h3v1h-3zM19,10h1v1h-1zM21,10h1v1h-1zM23,10h2v1h-2zM0,11h1v1h-1zM2,11h1v1h-1zM5,11h1v1h-1zM8,11h5v1h-5zM14,11h1v1h-1zM19,11h1v1h-1zM24,11h1v1h-1zM2,12h2v1h-2zM6,12h4v1h-4zM11,12h3v1h-3zM17,12h2v1h-2zM20,12h1v1h-1zM22,12h3v1h-3zM0,13h2v1h-2zM5,13h1v1h-1zM8,13h1v1h-1zM10,13h2v1h-2zM13,13h1v1h-1zM16,13h1v1h-1zM19,13h1v1h-1zM21,13h1v1h-1zM23,13h1v1h-1zM0,14h1v1h-1zM3,14h1v1h-1zM6,14h1v1h-1zM9,14h2v1h-2zM13,14h9v1h-9zM23,14h2v1h-2zM0,15h1v1h-1zM2,15h1v1h-1zM4,15h2v1h-2zM7,15h1v1h-1zM16,15h5v1h-5zM24,15h1v1h-1zM0,16h1v1h-1zM2,16h1v1h-1zM6,16h3v1h-3zM13,16h2v1h-2zM16,16h5v1h-5zM22,16h1v1h-1zM8,17h2v1h-2zM11,17h1v1h-1zM13,17h1v1h-1zM15,17h2v1h-2zM20,17h2v1h-2zM0,18h7v1h-7zM8,18h3v1h-3zM13,18h2v1h-2zM16,18h1v1h-1zM18,18h1v1h-1zM20,18h1v1h-1zM22,18h3v1h-3zM0,19h1v1h-1zM6,19h1v1h-1zM9,19h1v1h-1zM11,19h1v1h-1zM14,19h1v1h-1zM16,19h1v1h-1zM20,19h2v1h-2zM24,19h1v1h-1zM0,20h1v1h-1zM2,20h3v1h-3zM6,20h1v1h-1zM8,20h1v1h-1zM10,20h11v1h-11zM22,20h2v1h-2zM0,21h1v1h-1zM2,21h3v1h-3zM6,21h1v1h-1zM8,21h1v1h-1zM10,21h3v1h-3zM14,21h1v1h-1zM16,21h3v1h-3zM20,21h5v1h-5zM0,22h1v1h-1zM2,22h3v1h-3zM6,22h1v1h-1zM8,22h1v1h-1zM13,22h1v1h-1zM17,22h1v1h-1zM21,22h2v1h-2zM24,22h1v1h-1zM0,23h1v1h-1zM6,23h1v1h-1zM8,23h4v1h-4zM15,23h2v1h-2zM18,23h4v1h-4zM24,23h1v1h-1zM0,24h7v1h-7zM8,24h1v1h-1zM12,24h3v1h-3zM19,24h6v1h-6z"
                   />
                 </svg>
-                <p className="m-0 text-xs font-semibold">{dict.fridgeQrCaption}</p>
+                <p className="text-xs font-semibold">{dict.fridgeQrCaption}</p>
               </div>
             </div>,
             printSlot,
@@ -1030,7 +1030,7 @@ export function ResourcesTab() {
       </section>
 
       {/* Group 3: Generator, Fuel & HOA (OSBB) */}
-      <h2 className="m-0 pt-1 text-xs font-extrabold tracking-wider text-muted uppercase">
+      <h2 className="pt-1 text-xs font-extrabold tracking-wider text-muted uppercase">
         {dict.resGroupGenFuel}
       </h2>
 
@@ -1096,7 +1096,7 @@ export function ResourcesTab() {
             </div>
           )}
 
-          <p className="surface-elevated m-0 p-3 text-xs leading-relaxed text-muted">
+          <p className="surface-elevated p-3 text-xs leading-relaxed text-muted">
             {dict.fuelE10LawNote}
           </p>
 
@@ -1140,8 +1140,8 @@ export function ResourcesTab() {
                   />
                   <span>{dict.e10StabilizedLabel}</span>
                 </label>
-                <p className="m-0 text-xs text-muted">{dict.e10SpringSeasonWarn}</p>
-                <p className="m-0 text-xs leading-relaxed text-muted">{dict.e10SpringChecklist}</p>
+                <p className="text-xs text-muted">{dict.e10SpringSeasonWarn}</p>
+                <p className="text-xs leading-relaxed text-muted">{dict.e10SpringChecklist}</p>
                 <button
                   type="button"
                   onClick={() => {
@@ -1274,7 +1274,7 @@ export function ResourcesTab() {
               <summary className="cursor-pointer font-semibold underline underline-offset-2">
                 {dict.legalDetailsToggle}
               </summary>
-              <p className="m-0 mt-1 leading-relaxed">{dict.genLimitsBreakdown}</p>
+              <p className="mt-1 leading-relaxed">{dict.genLimitsBreakdown}</p>
             </details>
 
             <div className="border-t border-[var(--border-hairline)] pt-3 space-y-2">
@@ -1318,7 +1318,7 @@ export function ResourcesTab() {
 
             <div className="border-t border-[var(--border-hairline)] pt-3 space-y-2">
               <div className="text-xs font-bold">{dict.coTitle}</div>
-              <p className="m-0 text-xs leading-relaxed text-muted">{dict.coBody}</p>
+              <p className="text-xs leading-relaxed text-muted">{dict.coBody}</p>
               <button
                 type="button"
                 onClick={() => {
@@ -1454,7 +1454,7 @@ export function ResourcesTab() {
         return (
           <section className="surface-card space-y-3 p-5" aria-label={dict.dewTitle}>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="m-0 text-base font-bold">{dict.dewTitle}</h3>
+              <h3 className="text-base font-bold">{dict.dewTitle}</h3>
               <button
                 type="button"
                 onClick={() =>
@@ -1529,7 +1529,7 @@ export function ResourcesTab() {
                 {dew.surfaceRhPct.toFixed(0)}%
               </div>
             </div>
-            <p className="m-0 text-xs text-muted">{dict.dewVentHint}</p>
+            <p className="text-xs text-muted">{dict.dewVentHint}</p>
           </section>
         );
       })()}
@@ -1544,7 +1544,7 @@ export function ResourcesTab() {
         });
         return (
           <section id="hydro-section" className="surface-card space-y-3 p-5" aria-label={dict.hydroTitle}>
-            <h3 className="m-0 text-base font-bold">{dict.hydroTitle}</h3>
+            <h3 className="text-base font-bold">{dict.hydroTitle}</h3>
             <div className="grid gap-3 sm:grid-cols-4">
               <div>
                 <label htmlFor="hy-tank" className="mb-1 block text-xs font-semibold text-muted">
@@ -1665,7 +1665,7 @@ export function ResourcesTab() {
                 fallback={
                   <div className="min-h-[96px] space-y-2 p-4 text-xs text-muted" role="status" aria-live="polite">
                     <div className="h-4 w-44 rounded bg-[var(--bg-elevated)]" aria-hidden="true" />
-                    <p className="m-0">{dict.loadingSectionLabel}</p>
+                    <p>{dict.loadingSectionLabel}</p>
                   </div>
                 }
               >
@@ -1680,10 +1680,10 @@ export function ResourcesTab() {
 
       {/* 8. Official Government & Standards Sources */}
       <section className="surface-card space-y-2.5 p-5" aria-label={dict.officialSourcesTitle}>
-        <h2 className="m-0 text-base font-bold">{dict.officialSourcesTitle}</h2>
-        <ul className="m-0 list-disc space-y-1.5 pl-5 text-sm">
+        <h2 className="text-base font-bold">{dict.officialSourcesTitle}</h2>
+        <ul className="list-disc space-y-1.5 pl-5 text-sm">
           <li>
-            <a href="https://dsns.gov.ua" target="_blank" rel="noopener noreferrer">
+            <a href="https://dsns.gov.ua" target="_blank" rel="noopener noreferrer nofollow">
               ДСНС України (dsns.gov.ua) <span aria-hidden="true">↗</span>
             </a>
           </li>
@@ -1691,19 +1691,19 @@ export function ResourcesTab() {
             <a
               href="https://zakon.rada.gov.ua/laws/show/z0252-15"
               target="_blank"
-              rel="noopener noreferrer"
+              rel="noopener noreferrer nofollow"
             >
               Наказ МВС № 1417 — Правила пожежної безпеки (zakon.rada.gov.ua){' '}
               <span aria-hidden="true">↗</span>
             </a>
           </li>
           <li>
-            <a href="https://moz.gov.ua" target="_blank" rel="noopener noreferrer">
+            <a href="https://moz.gov.ua" target="_blank" rel="noopener noreferrer nofollow">
               МОЗ України / ДСанПіН 2.2.4-171-10 (moz.gov.ua) <span aria-hidden="true">↗</span>
             </a>
           </li>
           <li>
-            <a href="https://www.fsis.usda.gov" target="_blank" rel="noopener noreferrer">
+            <a href="https://www.fsis.usda.gov" target="_blank" rel="noopener noreferrer nofollow">
               USDA / FDA Food Safety (4 / 24 / 48 h) <span aria-hidden="true">↗</span>
             </a>
           </li>

@@ -106,11 +106,11 @@ export function TariffsTab() {
   return (
     <div className="space-y-6">
       <header className="space-y-1.5">
-        <h1 className="m-0 text-2xl font-extrabold tracking-tight sm:text-3xl">
+        <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
           {dict.tariffsTitle}
         </h1>
-        <p className="m-0 text-base leading-relaxed text-muted">{dict.tariffsIntro}</p>
-        <p className="m-0 text-xs text-muted">{dict.tariffResolutionNote}</p>
+        <p className="text-base leading-relaxed text-muted">{dict.tariffsIntro}</p>
+        <p className="text-xs text-muted">{dict.tariffResolutionNote}</p>
       </header>
 
       {expired && (
@@ -124,7 +124,7 @@ export function TariffsTab() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2
             id="tariffs-hero-heading"
-            className="m-0 text-sm font-bold uppercase tracking-wider text-muted"
+            className="text-sm font-bold uppercase tracking-wider text-muted"
           >
             {dict.summaryHeroTitle}
           </h2>
@@ -171,7 +171,7 @@ export function TariffsTab() {
             <span className="step-badge" aria-hidden="true">
               1
             </span>
-            <h2 id="tariff-calc-heading" className="m-0 text-lg font-bold sm:text-xl">
+            <h2 id="tariff-calc-heading" className="text-lg font-bold sm:text-xl">
               {dict.singleZoneLabel} / {dict.twoZoneLabel} / {dict.threeZoneLabel}
             </h2>
           </div>
@@ -254,7 +254,7 @@ export function TariffsTab() {
                   </button>
                 ))}
               </div>
-              <p className="m-0 text-xs text-muted tabular-nums">
+              <p className="text-xs text-muted tabular-nums">
                 {dict.dayNightSplitSummary} <strong>{t.peakKwh + t.halfPeakKwh}</strong>{' '}
                 {dict.kwhUnit} · {dict.nightSplitSummary} <strong>{t.nightKwh}</strong>{' '}
                 {dict.kwhUnit}
@@ -437,9 +437,9 @@ export function TariffsTab() {
                 detailsContent={dict.heatingDocsNote}
               >
                 <div className="space-y-1">
-                  <p className="m-0">{dict.electricHeatingNote}</p>
-                  <p className="m-0 text-xs font-semibold">{dict.heating3PtTitle}</p>
-                  <p className="m-0 text-xs">{dict.heating3PtItems}</p>
+                  <p>{dict.electricHeatingNote}</p>
+                  <p className="text-xs font-semibold">{dict.heating3PtTitle}</p>
+                  <p className="text-xs">{dict.heating3PtItems}</p>
                 </div>
               </AlertBanner>
               {!isSimple && bills.totalKwh > 2000 && (
@@ -514,7 +514,7 @@ export function TariffsTab() {
               {(t.scenarioRateUah ?? 4.32).toFixed(2)} {dict.uahPerKwhUnit}
             </span>
           </div>
-          <p className="m-0 text-[11px] text-muted">{dict.tariffScenarioHint}</p>
+          <p className="text-[11px] text-muted">{dict.tariffScenarioHint}</p>
         </div>
 
         <div className="border-t border-[var(--border-hairline)] pt-4">
@@ -662,21 +662,21 @@ export function TariffsTab() {
           }
         >
           <div className="font-bold">{dict.threeVsTwoRuleLabel}</div>
-          <p className="m-0 mt-1 tabular-nums">
+          <p className="mt-1 tabular-nums">
             {bills.isThreeZoneCheaperActual ? dict.threeVsTwoCheaper : dict.threeVsTwoNotCheaper} (
             {t.nightKwh} / {bills.breakEvenNightKwh} {dict.kwhUnit}).
           </p>
-          <p className="m-0 mt-1 text-xs text-muted">{dict.threeZonePeakHint}</p>
+          <p className="mt-1 text-xs text-muted">{dict.threeZonePeakHint}</p>
         </div>
 
         <FormulaDetails summary={dict.formulaToggleLabel}>
-          <p className="m-0 tabular-nums">
+          <p className="tabular-nums">
             <code>
               N &gt; 5×P ({t.nightKwh} vs {bills.breakEvenNightKwh} {dict.kwhUnit}); ≤2000:{' '}
               {(bills.prefRatio * 100).toFixed(1)}%
             </code>
           </p>
-          <p className="m-0 tabular-nums">
+          <p className="tabular-nums">
             1z: {bills.appliedRates.baseSingle} · 2z: {bills.appliedRates.baseDay2}/
             {bills.appliedRates.baseNight2} · 3z: {bills.appliedRates.basePeak3}/
             {bills.appliedRates.baseHalfPeak3}/{bills.appliedRates.baseNight3} {dict.uahPerKwhUnit}.
@@ -690,7 +690,7 @@ export function TariffsTab() {
           <span className="step-badge" aria-hidden="true">
             2
           </span>
-          <h2 id="payback-heading" className="m-0 text-lg font-bold sm:text-xl">
+          <h2 id="payback-heading" className="text-lg font-bold sm:text-xl">
             {dict.paybackTitle}
           </h2>
         </div>
@@ -793,7 +793,7 @@ export function TariffsTab() {
         </div>
 
         <FormulaDetails summary={dict.formulaToggleLabel}>
-          <p className="m-0 tabular-nums">
+          <p className="tabular-nums">
             <code>(cost − discount) / saving</code> = {payback.effectiveCostUah.toFixed(2)} /{' '}
             {payback.monthlySavingUah.toFixed(2)} {dict.uahUnit}.
           </p>
@@ -807,10 +807,10 @@ export function TariffsTab() {
             3
           </span>
           <div className="space-y-1.5">
-            <h2 id="synergy-heading" className="m-0 text-lg font-bold sm:text-xl">
+            <h2 id="synergy-heading" className="text-lg font-bold sm:text-xl">
               {dict.synergyTitle}
             </h2>
-            <p className="m-0 text-sm leading-relaxed text-muted">{dict.synergyTakeaway}</p>
+            <p className="text-sm leading-relaxed text-muted">{dict.synergyTakeaway}</p>
           </div>
         </div>
 
@@ -968,11 +968,11 @@ export function TariffsTab() {
         </div>
 
         <FormulaDetails summary={dict.formulaToggleLabel}>
-          <p className="m-0">
+          <p>
             <code>η_RT = chgEff × invEff</code>;{' '}
             <code>C_deg = price / (kWh × cycles × DoD × avgSoH × invEff)</code>
           </p>
-          <p className="m-0 tabular-nums">
+          <p className="tabular-nums">
             {dict.arbitrageGrossLabel}: {synergy.arbitrageGrossGainUahPerKwh.toFixed(2)}{' '}
             {dict.uahPerKwhUnit} · {dict.nightRechargeSavingLabel}: +
             {synergy.nightRechargeSavingUahPerKwh.toFixed(2)} {dict.uahPerKwhUnit}.

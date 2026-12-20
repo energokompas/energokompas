@@ -113,10 +113,10 @@ export function GuidesTab() {
   return (
     <div className="space-y-6">
       <header className="space-y-1.5">
-        <h1 className="m-0 text-2xl font-extrabold tracking-tight sm:text-3xl">
+        <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
           {dict.guidesTitle}
         </h1>
-        <p className="m-0 text-base leading-relaxed text-muted">{dict.guidesSubtitle}</p>
+        <p className="text-base leading-relaxed text-muted">{dict.guidesSubtitle}</p>
       </header>
 
       <div className="flex flex-wrap items-center gap-3">
@@ -151,8 +151,8 @@ export function GuidesTab() {
                 {idx + 1}
               </span>
               <div className="space-y-1.5">
-                <h2 className="m-0 text-lg font-bold leading-snug sm:text-xl">{guide.title}</h2>
-                <p className="m-0 text-sm leading-relaxed text-muted">{guide.description}</p>
+                <h2 className="text-lg font-bold leading-snug sm:text-xl">{guide.title}</h2>
+                <p className="text-sm leading-relaxed text-muted">{guide.description}</p>
               </div>
             </div>
             <div className="pl-11">

@@ -110,24 +110,24 @@ const jsonLd = {
   routeSuffix="/privacy/"
   jsonLd={jsonLd}
 >
-  <article class="space-y-6">
-    <header class="space-y-2">
-      <p class="m-0 text-xs font-semibold uppercase tracking-wide text-[var(--accent-primary)]">
+  <article class="flex flex-col gap-6">
+    <header class="flex flex-col gap-2">
+      <p class="text-xs font-semibold uppercase tracking-wide text-[var(--accent-primary)]">
         {dict.asIsBadge} · {PROJECT_LICENSE}
       </p>
-      <h1 class="m-0 text-2xl font-bold sm:text-3xl">{dict.privacyPageTitle}</h1>
-      <p class="m-0 text-muted">{dict.privacyMetaDesc}</p>
+      <h1 class="text-2xl font-bold sm:text-3xl">{dict.privacyPageTitle}</h1>
+      <p class="text-muted leading-relaxed">{dict.privacyMetaDesc}</p>
     </header>
 
-    <section class="surface-card space-y-3 p-5">
-      <h2 class="m-0 text-lg font-bold">{privacyLabels.layerTitle}</h2>
-      <div class="overflow-x-auto">
+    <section class="surface-card flex flex-col gap-4 p-5 sm:p-6">
+      <h2 class="text-lg font-bold">{privacyLabels.layerTitle}</h2>
+      <div class="overflow-x-auto rounded-xl border border-[var(--border-hairline)]">
         <table class="w-full border-collapse text-left text-sm">
           <tbody>
             {privacyLabels.layerRows.map(([k, v]) => (
-              <tr class="border-b border-[var(--border-subtle)] last:border-b-0">
-                <th scope="row" class="py-2 pr-4 align-top font-semibold text-muted">{k}</th>
-                <td class="py-2 align-top">{v}</td>
+              <tr class="border-b border-[var(--border-hairline)] last:border-b-0 odd:bg-[var(--bg-elevated)]/40">
+                <th scope="row" class="px-4 py-3 align-top font-semibold text-muted">{k}</th>
+                <td class="px-4 py-3 align-top leading-relaxed">{v}</td>
               </tr>
             ))}
           </tbody>
@@ -135,61 +135,61 @@ const jsonLd = {
       </div>
     </section>
 
-    <section class="surface-card space-y-3 p-5">
-      <h2 class="m-0 text-lg font-bold">{dict.privacyControllerHeading}</h2>
-      <p class="m-0 leading-relaxed">{dict.privacyControllerBodyPrefix}</p>
-      <dl class="surface-elevated m-0 grid gap-2 p-4 text-sm sm:grid-cols-2">
-        <div>
+    <section class="surface-card flex flex-col gap-4 p-5 sm:p-6">
+      <h2 class="text-lg font-bold">{dict.privacyControllerHeading}</h2>
+      <p class="leading-relaxed">{dict.privacyControllerBodyPrefix}</p>
+      <dl class="surface-elevated grid gap-3 p-4 text-sm sm:grid-cols-2">
+        <div class="flex flex-col gap-1">
           <dt class="font-semibold text-muted">{privacyLabels.controller}</dt>
-          <dd class="m-0 font-bold">{MAINTAINER_NAME}</dd>
+          <dd class="font-bold">{MAINTAINER_NAME}</dd>
         </div>
-        <div>
+        <div class="flex flex-col gap-1">
           <dt class="font-semibold text-muted">{privacyLabels.email}</dt>
-          <dd class="m-0 font-bold">
+          <dd class="font-bold">
             <a href={`mailto:${PRIVACY_EMAIL}`}>{PRIVACY_EMAIL}</a>
           </dd>
         </div>
       </dl>
-      <p class="m-0 text-sm text-muted leading-relaxed">{dict.privacyControllerBodySuffix}</p>
+      <p class="text-sm text-muted leading-relaxed">{dict.privacyControllerBodySuffix}</p>
     </section>
 
-    <section class="surface-card space-y-3 p-5">
-      <h2 class="m-0 text-lg font-bold">{dict.privacyZeroCollectionHeading}</h2>
-      <p class="m-0 leading-relaxed">{dict.privacyZeroCollectionBody}</p>
-      <div class="surface-elevated space-y-1 p-3 text-sm text-muted">
-        <p class="m-0 font-semibold">{privacyLabels.storageTitle}</p>
-        <ul class="m-0 list-disc space-y-1 pl-5">
+    <section class="surface-card flex flex-col gap-4 p-5 sm:p-6">
+      <h2 class="text-lg font-bold">{dict.privacyZeroCollectionHeading}</h2>
+      <p class="leading-relaxed">{dict.privacyZeroCollectionBody}</p>
+      <div class="surface-elevated flex flex-col gap-2.5 p-4 text-sm text-muted">
+        <p class="font-semibold text-[var(--text-primary)]">{privacyLabels.storageTitle}</p>
+        <ul class="flex flex-col gap-2 list-disc pl-5 leading-relaxed">
           {privacyLabels.storageItems.map((item) => (
-            <li><code>{item}</code></li>
+            <li><code class="text-xs sm:text-sm">{item}</code></li>
           ))}
         </ul>
       </div>
     </section>
 
-    <section class="surface-card space-y-3 p-5">
-      <h2 class="m-0 text-lg font-bold">{dict.privacyCloudflareHeading}</h2>
-      <p class="m-0 leading-relaxed">{dict.privacyCloudflareBody}</p>
-      <div class="alert-info text-sm">
-        <p class="m-0 font-bold">{privacyLabels.objectionHeading}</p>
-        <p class="m-0 mt-1 leading-relaxed">{privacyLabels.objectionBody}</p>
+    <section class="surface-card flex flex-col gap-4 p-5 sm:p-6">
+      <h2 class="text-lg font-bold">{dict.privacyCloudflareHeading}</h2>
+      <p class="leading-relaxed">{dict.privacyCloudflareBody}</p>
+      <div class="alert-info flex flex-col gap-1.5 text-sm">
+        <p class="font-bold text-[var(--info-title)]">{privacyLabels.objectionHeading}</p>
+        <p class="leading-relaxed">{privacyLabels.objectionBody}</p>
       </div>
     </section>
 
-    <section class="surface-card space-y-3 p-5">
-      <h2 class="m-0 text-lg font-bold">{dict.privacyRightsHeading}</h2>
-      <p class="m-0 leading-relaxed">{dict.privacyRightsBody}</p>
-      <p class="m-0">
+    <section class="surface-card flex flex-col gap-4 p-5 sm:p-6">
+      <h2 class="text-lg font-bold">{dict.privacyRightsHeading}</h2>
+      <p class="leading-relaxed">{dict.privacyRightsBody}</p>
+      <div>
         <a
           href={AEPD_URL}
           target="_blank"
-          rel="noopener noreferrer"
+          rel="noopener noreferrer nofollow"
           class="btn-secondary text-sm"
         >
           <span>{dict.privacyAepdLinkLabel}</span>
           <span class="sr-only"> ({dict.externalNewTab})</span>
           <span aria-hidden="true">↗</span>
         </a>
-      </p>
+      </div>
     </section>
 
     <div>

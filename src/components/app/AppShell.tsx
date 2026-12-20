@@ -43,7 +43,7 @@ class TabErrorBoundary extends Component<
     if (this.state.hasError) {
       return (
         <div role="alert" className="surface-card space-y-3 p-5">
-          <p className="m-0 text-sm font-semibold">{this.props.title}</p>
+          <p className="text-sm font-semibold">{this.props.title}</p>
           <button
             type="button"
             onClick={() => window.location.reload()}
@@ -295,7 +295,7 @@ function AppShellInner() {
           {showIosItpBanner && (
             <AlertBanner tier="warn" badge={dict.alertBadgeWarn} title={dict.iosItpTitle}>
               <div className="space-y-2.5">
-                <p className="m-0 leading-relaxed">{dict.iosItpBody}</p>
+                <p className="leading-relaxed">{dict.iosItpBody}</p>
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
@@ -336,7 +336,7 @@ function AppShellInner() {
           {showInAppBanner && (
             <AlertBanner tier="info" badge={dict.alertBadgeInfo} title={dict.inAppBrowserTitle}>
               <div className="space-y-2.5">
-                <p className="m-0 leading-relaxed">{dict.inAppBrowserBody}</p>
+                <p className="leading-relaxed">{dict.inAppBrowserBody}</p>
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
@@ -369,7 +369,7 @@ function AppShellInner() {
 
           {storageWriteWarn && (
             <AlertBanner tier="warn" badge={dict.alertBadgeWarn} title={dict.alertBadgeWarn}>
-              <p className="m-0 leading-relaxed">{dict.storageQuotaWarn}</p>
+              <p className="leading-relaxed">{dict.storageQuotaWarn}</p>
             </AlertBanner>
           )}
 
@@ -379,123 +379,124 @@ function AppShellInner() {
             </div>
           )}
 
-          {/* v2.6: Compact 3-Button Scenario Router ("Квартира | Батькам 60+ | Для ОСББ") */}
-          <div className="grid grid-cols-3 gap-1.5" role="group" aria-label={dict.siteName}>
-            <button
-              type="button"
-              onClick={() => {
-                setActiveScenario('apt');
-                setEmergencyCardOpen(false);
-                dispatch({ type: 'SET_UI_MODE', uiMode: 'simple' });
-                dispatch({ type: 'SET_TAB', tab: 'energy' });
-                dispatch({ type: 'SET_CHEMISTRY', chemistry: 'LiFePO4' });
-                dispatch({ type: 'PATCH_ENERGY', patch: { capacityWh: 1024 } });
-              }}
-              className={
-                activeScenario === 'apt' && state.activeTab === 'energy'
-                  ? 'btn-chip btn-chip-active px-2 text-xs font-bold sm:text-sm'
-                  : 'btn-chip px-2 text-xs font-semibold sm:text-sm'
-              }
-            >
-              {dict.scenarioApartmentBtn}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setActiveScenario('parents');
-                setEmergencyCardOpen(false);
-                dispatch({ type: 'APPLY_PRESET', presetId: 'family-60plus-care' });
-              }}
-              className={
-                activeScenario === 'parents'
-                  ? 'btn-chip btn-chip-active px-2 text-xs font-bold sm:text-sm'
-                  : 'btn-chip px-2 text-xs font-semibold sm:text-sm'
-              }
-            >
-              {dict.scenarioParents60Btn}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setActiveScenario('osbb');
-                setEmergencyCardOpen(false);
-                requestOpenOsbb();
-              }}
-              className={
-                activeScenario === 'osbb' && state.activeTab === 'resources'
-                  ? 'btn-chip btn-chip-active px-2 text-xs font-bold sm:text-sm'
-                  : 'btn-chip px-2 text-xs font-semibold sm:text-sm'
-              }
-            >
-              {dict.scenarioOsbbBtn}
-            </button>
-          </div>
-
-          {/* v2.6: 1-Tap Controls Row — [Простий | Інженер] + [A+] + [Екстрена картка] */}
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div
-              className="inline-grid grid-cols-2 gap-1 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-1"
-              role="group"
-              aria-label={dict.uiModeGroupLabel}
-            >
+          {/* v4.0: Unified Control Deck — Scenario Router + UI Mode + A+ + Emergency Card */}
+          <div className="control-deck">
+            <div className="grid grid-cols-3 gap-1.5" role="group" aria-label={dict.siteName}>
               <button
                 type="button"
-                aria-pressed={state.uiMode === 'simple'}
-                onClick={() => dispatch({ type: 'SET_UI_MODE', uiMode: 'simple' })}
+                onClick={() => {
+                  setActiveScenario('apt');
+                  setEmergencyCardOpen(false);
+                  dispatch({ type: 'SET_UI_MODE', uiMode: 'simple' });
+                  dispatch({ type: 'SET_TAB', tab: 'energy' });
+                  dispatch({ type: 'SET_CHEMISTRY', chemistry: 'LiFePO4' });
+                  dispatch({ type: 'PATCH_ENERGY', patch: { capacityWh: 1024 } });
+                }}
                 className={
-                  state.uiMode === 'simple'
-                    ? 'tap-target rounded-lg bg-[var(--accent-primary)] px-3 text-xs font-extrabold text-[var(--accent-on-primary)] sm:text-sm'
-                    : 'tap-target rounded-lg px-3 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-chip)] sm:text-sm'
+                  activeScenario === 'apt' && state.activeTab === 'energy'
+                    ? 'btn-chip btn-chip-active px-2 text-xs font-bold sm:text-sm'
+                    : 'btn-chip px-2 text-xs font-semibold sm:text-sm'
                 }
               >
-                {dict.uiModeSimpleBtn}
+                {dict.scenarioApartmentBtn}
               </button>
               <button
                 type="button"
-                aria-pressed={state.uiMode === 'expert'}
-                onClick={() => dispatch({ type: 'SET_UI_MODE', uiMode: 'expert' })}
+                onClick={() => {
+                  setActiveScenario('parents');
+                  setEmergencyCardOpen(false);
+                  dispatch({ type: 'APPLY_PRESET', presetId: 'family-60plus-care' });
+                }}
                 className={
-                  state.uiMode === 'expert'
-                    ? 'tap-target rounded-lg bg-[var(--accent-primary)] px-3 text-xs font-extrabold text-[var(--accent-on-primary)] sm:text-sm'
-                    : 'tap-target rounded-lg px-3 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-chip)] sm:text-sm'
+                  activeScenario === 'parents'
+                    ? 'btn-chip btn-chip-active px-2 text-xs font-bold sm:text-sm'
+                    : 'btn-chip px-2 text-xs font-semibold sm:text-sm'
                 }
               >
-                {dict.uiModeExpertBtn}
+                {dict.scenarioParents60Btn}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveScenario('osbb');
+                  setEmergencyCardOpen(false);
+                  requestOpenOsbb();
+                }}
+                className={
+                  activeScenario === 'osbb' && state.activeTab === 'resources'
+                    ? 'btn-chip btn-chip-active px-2 text-xs font-bold sm:text-sm'
+                    : 'btn-chip px-2 text-xs font-semibold sm:text-sm'
+                }
+              >
+                {dict.scenarioOsbbBtn}
               </button>
             </div>
 
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                aria-pressed={state.fontScale === 'lg'}
-                aria-label={dict.fontScaleBtnLabel}
-                title={dict.fontScaleBtnLabel}
-                onClick={() =>
-                  dispatch({
-                    type: 'SET_FONT_SCALE',
-                    fontScale: state.fontScale === 'lg' ? 'normal' : 'lg',
-                  })
-                }
-                className={
-                  state.fontScale === 'lg'
-                    ? 'btn-chip btn-chip-active px-3 text-sm font-extrabold'
-                    : 'btn-chip px-3 text-sm font-extrabold'
-                }
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-2.5">
+              <div
+                className="segmented-shell inline-grid grid-cols-2"
+                role="group"
+                aria-label={dict.uiModeGroupLabel}
               >
-                A+
-              </button>
-              <button
-                type="button"
-                aria-pressed={emergencyCardOpen}
-                onClick={() => setEmergencyCardOpen((v) => !v)}
-                className={
-                  emergencyCardOpen
-                    ? 'btn-chip btn-chip-active px-2.5 text-xs font-bold sm:px-3'
-                    : 'btn-secondary px-2.5 text-xs font-bold sm:px-3'
-                }
-              >
-                {dict.emergencyCardOpenBtn}
-              </button>
+                <button
+                  type="button"
+                  aria-pressed={state.uiMode === 'simple'}
+                  onClick={() => dispatch({ type: 'SET_UI_MODE', uiMode: 'simple' })}
+                  className={
+                    state.uiMode === 'simple'
+                      ? 'segmented-item segmented-item-active px-3 text-xs sm:text-sm'
+                      : 'segmented-item px-3 text-xs sm:text-sm'
+                  }
+                >
+                  {dict.uiModeSimpleBtn}
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={state.uiMode === 'expert'}
+                  onClick={() => dispatch({ type: 'SET_UI_MODE', uiMode: 'expert' })}
+                  className={
+                    state.uiMode === 'expert'
+                      ? 'segmented-item segmented-item-active px-3 text-xs sm:text-sm'
+                      : 'segmented-item px-3 text-xs sm:text-sm'
+                  }
+                >
+                  {dict.uiModeExpertBtn}
+                </button>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  aria-pressed={state.fontScale === 'lg'}
+                  aria-label={dict.fontScaleBtnLabel}
+                  title={dict.fontScaleBtnLabel}
+                  onClick={() =>
+                    dispatch({
+                      type: 'SET_FONT_SCALE',
+                      fontScale: state.fontScale === 'lg' ? 'normal' : 'lg',
+                    })
+                  }
+                  className={
+                    state.fontScale === 'lg'
+                      ? 'btn-chip btn-chip-active px-3 text-sm font-extrabold'
+                      : 'btn-chip px-3 text-sm font-extrabold'
+                  }
+                >
+                  A+
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={emergencyCardOpen}
+                  onClick={() => setEmergencyCardOpen((v) => !v)}
+                  className={
+                    emergencyCardOpen
+                      ? 'btn-chip btn-chip-active px-3 text-xs font-bold sm:px-3.5'
+                      : 'btn-secondary px-3 text-xs font-bold sm:px-3.5'
+                  }
+                >
+                  {dict.emergencyCardOpenBtn}
+                </button>
+              </div>
             </div>
           </div>
 
@@ -505,7 +506,7 @@ function AppShellInner() {
               aria-label={dict.emergencyCardTitle}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h1 className="m-0 text-lg font-extrabold sm:text-xl">
+                <h1 className="text-lg font-extrabold sm:text-xl">
                   {dict.emergencyCardTitle}
                 </h1>
                 <button
@@ -551,17 +552,17 @@ function AppShellInner() {
               </div>
               {state.v2.electricStoveOnly && (
                 <AlertBanner tier="warn" badge={dict.alertBadgeWarn} title={dict.electricStoveTitle}>
-                  <p className="m-0 text-xs leading-relaxed">{dict.electricStoveBody}</p>
+                  <p className="text-xs leading-relaxed">{dict.electricStoveBody}</p>
                 </AlertBanner>
               )}
             </section>
           ) : (
             <>
-              {/* Primary 4-Tab Navigation: 1x4 compact bar on mobile, auto-2x2 at A+ (<400px) or <340px */}
+              {/* Primary 4-Tab Navigation: pill-track */}
               <nav
                 role="tablist"
                 aria-label={dict.siteName}
-                className="primary-tablist gap-1 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-1 sm:gap-1.5 sm:p-1.5"
+                className="primary-tablist"
               >
                 {tabs.map((tab, idx) => {
                   const active = state.activeTab === tab.id;
@@ -609,7 +610,7 @@ function AppShellInner() {
                     ▾
                   </span>
                 </summary>
-                <p className="m-0 border-t border-[var(--border-hairline)] px-3.5 py-2.5 text-xs leading-relaxed text-muted">
+                <p className="border-t border-[var(--border-hairline)] px-3.5 py-2.5 text-xs leading-relaxed text-muted">
                   {dict.asIsDisclaimer}
                 </p>
               </details>
@@ -632,7 +633,7 @@ function AppShellInner() {
                       >
                         <div className="h-4 w-40 rounded bg-[var(--bg-elevated)]" aria-hidden="true" />
                         <div className="h-3 w-full rounded bg-[var(--bg-elevated)]" aria-hidden="true" />
-                        <p className="m-0 text-xs">{dict.loadingSectionLabel}</p>
+                        <p className="text-xs">{dict.loadingSectionLabel}</p>
                       </div>
                     }
                   >

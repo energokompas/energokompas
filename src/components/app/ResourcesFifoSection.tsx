@@ -91,9 +91,9 @@ export function ResourcesFifoSection() {
         </div>
 
         {fifo.items.length === 0 ? (
-          <p className="m-0 text-xs text-muted">{dict.fifoEmptyHint}</p>
+          <p className="text-xs text-muted">{dict.fifoEmptyHint}</p>
         ) : (
-          <ul className="m-0 list-none space-y-2 p-0">
+          <ul className="list-none space-y-2 p-0">
             {fifo.items.map((item) => (
               <li
                 key={item.id}

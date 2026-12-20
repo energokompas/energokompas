@@ -193,7 +193,7 @@ export function EnergyCableBoilerSection({
                   <span>{dict.cableSupports12vPdoLabel}</span>
                 </label>
               </div>
-              <p className="m-0 text-xs text-muted">{dict.cablePps11vNote}</p>
+              <p className="text-xs text-muted">{dict.cablePps11vNote}</p>
             </div>
           )}
 
@@ -313,7 +313,7 @@ export function EnergyCableBoilerSection({
               )}
             </div>
             {cable.issues.length > 0 && (
-              <ul className="m-0 list-disc space-y-1 pl-5 text-sm">
+              <ul className="list-disc space-y-1 pl-5 text-sm">
                 {cable.issues.map((iss) => (
                   <li key={iss.code}>{cableIssueText(iss.code)}</li>
                 ))}
@@ -322,10 +322,10 @@ export function EnergyCableBoilerSection({
           </div>
 
           <FormulaDetails summary={dict.formulaToggleLabel}>
-            <p className="m-0">
+            <p>
               <code>USB-A Boost: P_max = V_in × I_in × eff; I_max = P_max / V_target</code>
             </p>
-            <p className="m-0 tabular-nums">
+            <p className="tabular-nums">
               {e.cable.targetVoltageV} V × {e.cable.deviceRequiredA} A ={' '}
               {cable.requiredW.toFixed(2)} {dict.wattsUnit}.
             </p>
@@ -349,7 +349,7 @@ export function EnergyCableBoilerSection({
           </span>
         </summary>
         <div className="accordion-body">
-          <ul className="m-0 list-disc space-y-2 pl-5 text-sm leading-relaxed">
+          <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed">
             <li>{dict.boilerItemSine}</li>
             <li>{dict.boilerItemNeutral}</li>
             <li>{dict.boilerItemSurge}</li>

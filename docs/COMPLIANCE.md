@@ -43,7 +43,7 @@ Every code change, dependency, guide article, and UI copy string is evaluated ag
    - Hardened JSON import (`<= 100 KB`, strips/rejects `__proto__`, `constructor`, `prototype`, clamps all numeric fields).
    - Local JSON export + 1-click «Очистити всі локальні дані» wipe button.
 7. **Zero-Log Hash Deep Links:** Strictly `#preset=...`, immediately cleared via `history.replaceState` after applying.
-8. **External Links & Buttons (Security + Accessibility + SEO + GEO):** Every external link MUST use `https://` with zero `utm_`/`ref=` params, `rel="noopener noreferrer"` on `target="_blank"`, descriptive text + explicit new-tab indicator (`sr-only` + `↗`), `>= 48×48 px` tap target when styled as a button, and primary official/government sources (`zakon.rada.gov.ua`, `dsns.gov.ua`, `moz.gov.ua`, `mvs.gov.ua`, `cip.gov.ua`, `fsis.usda.gov`, `aepd.es`, `eur-lex.europa.eu`) with `JSON-LD` `citation` metadata.
+8. **External Links & Buttons (Security + Accessibility + SEO + GEO):** Every external link MUST use `https://` with zero `utm_`/`ref=` params, `rel="noopener noreferrer nofollow"` (zero external SEO link-equity transfer + `noopener noreferrer` on `target="_blank"`), descriptive text + explicit new-tab indicator (`sr-only` + `↗`), `>= 48×48 px` tap target when styled as a button, `cursor: pointer` on every clickable control, and primary official/government sources (`zakon.rada.gov.ua`, `dsns.gov.ua`, `moz.gov.ua`, `mvs.gov.ua`, `cip.gov.ua`, `fsis.usda.gov`, `aepd.es`, `eur-lex.europa.eu`) with `JSON-LD` `citation` metadata.
 
 ---
 

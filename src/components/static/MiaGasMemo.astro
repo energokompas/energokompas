@@ -12,7 +12,7 @@ const { dict } = Astro.props;
     <svg class="h-5 w-5 shrink-0" aria-hidden="true"><use href="#ic-shield" /></svg>
     <h2>{dict.miaGasTitle}</h2>
   </div>
-  <ul class="m-0 list-disc space-y-1.5 pl-5 text-sm leading-snug">
+  <ul class="list-disc space-y-1.5 pl-5 text-sm leading-snug">
     {dict.miaGasBody.split('\n').map((line) => <li>{line}</li>)}
   </ul>
 </aside>

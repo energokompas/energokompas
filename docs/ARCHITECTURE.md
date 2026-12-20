@@ -296,6 +296,9 @@ Executed immediately after `astro build`:
    - Fails build if total gzipped precache `> 200 * 1024` bytes (`200 KB`), and prints a per-category breakdown table (HTML, JS, CSS, Icons/Manifest).
 4. **Zero-Egress Static Audit:**
    - Scans `dist/**/*.{html,js,css}` for forbidden external asset URLs (e.g. `fonts.googleapis.com`, `fonts.gstatic.com`, `cdn.jsdelivr.net`, `unpkg.com`, `youtube.com`, `t.me`, `/cdn-cgi/rum`, `?preset=`). Fails build on any match.
+5. **External Link `nofollow` & Interactive `cursor: pointer` Standard (`v4.0`):**
+   - `[EXT-LINK-NOFOLLOW]` in `scripts/postbuild-csp-and-budget.mjs` and `scripts/lint-guides.mjs` verifies that every external `<a href="https://...">` includes `rel="noopener noreferrer nofollow"` (preserving domain PageRank while keeping `JSON-LD` `citation` attribution).
+   - `src/styles/global.css` organizes base tokens/rules inside `@layer base` and component classes inside `@layer components` with a 3-tier tonal surface hierarchy and global `cursor: pointer` on all links, tabs, buttons, `summary`, `label[for]`, `select`, checkboxes, radios, and sliders.
 
 ---
 

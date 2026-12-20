@@ -42,44 +42,44 @@ const jsonLd = {
   jsonLd={jsonLd}
   hideFooterHumanitarian={true}
 >
-  <article class="space-y-6">
-    <header class="space-y-2">
-      <p class="m-0 text-xs font-semibold uppercase tracking-wide text-[var(--accent-primary)]">
+  <article class="flex flex-col gap-6">
+    <header class="flex flex-col gap-2">
+      <p class="text-xs font-semibold uppercase tracking-wide text-[var(--accent-primary)]">
         {dict.asIsBadge} · {PROJECT_LICENSE}
       </p>
-      <h1 class="m-0 text-2xl font-bold sm:text-3xl">{dict.aboutPageTitle}</h1>
-      <p class="m-0 text-muted">{dict.aboutMetaDesc}</p>
+      <h1 class="text-2xl font-bold sm:text-3xl">{dict.aboutPageTitle}</h1>
+      <p class="text-muted leading-relaxed">{dict.aboutMetaDesc}</p>
     </header>
 
-    <section class="surface-card space-y-3 p-5">
-      <h2 class="m-0 text-lg font-bold">{dict.aboutMissionHeading}</h2>
-      <p class="m-0 leading-relaxed">{dict.aboutMissionBody}</p>
+    <section class="surface-card flex flex-col gap-3 p-5 sm:p-6">
+      <h2 class="text-lg font-bold">{dict.aboutMissionHeading}</h2>
+      <p class="leading-relaxed">{dict.aboutMissionBody}</p>
     </section>
 
-    <section class="surface-card space-y-3 p-5">
-      <h2 class="m-0 text-lg font-bold">{dict.aboutMethodologyHeading}</h2>
-      <p class="m-0 leading-relaxed">{dict.aboutMethodologyBody}</p>
+    <section class="surface-card flex flex-col gap-3 p-5 sm:p-6">
+      <h2 class="text-lg font-bold">{dict.aboutMethodologyHeading}</h2>
+      <p class="leading-relaxed">{dict.aboutMethodologyBody}</p>
     </section>
 
-    <section class="surface-card space-y-3 p-5">
-      <h2 class="m-0 text-lg font-bold">{dict.aboutScopeHeading}</h2>
-      <p class="m-0 leading-relaxed">{dict.aboutScopeBody}</p>
+    <section class="surface-card flex flex-col gap-3 p-5 sm:p-6">
+      <h2 class="text-lg font-bold">{dict.aboutScopeHeading}</h2>
+      <p class="leading-relaxed">{dict.aboutScopeBody}</p>
     </section>
 
     <DsnsWarning dict={dict} />
     <MiaGasMemo dict={dict} />
 
     <section class="surface-card space-y-3 p-5" aria-labelledby="about-humanitarian-heading">
-      <h2 id="about-humanitarian-heading" class="m-0 text-lg font-bold">
+      <h2 id="about-humanitarian-heading" class="text-lg font-bold">
         {dict.humanitarianTitle}
       </h2>
-      <p class="m-0 text-muted leading-relaxed">{dict.humanitarianBody}</p>
-      <ul class="m-0 flex flex-wrap gap-3 p-0 list-none">
+      <p class="text-muted leading-relaxed">{dict.humanitarianBody}</p>
+      <ul class="flex flex-wrap gap-3 p-0 list-none">
         <li>
           <a
             href={HUMANITARIAN_LINKS.united24Medical}
             target="_blank"
-            rel="noopener noreferrer"
+            rel="noopener noreferrer nofollow"
             class="btn-secondary text-sm"
           >
             <span>{dict.humanitarianU24Medical}</span>
@@ -91,7 +91,7 @@ const jsonLd = {
           <a
             href={HUMANITARIAN_LINKS.united24Demining}
             target="_blank"
-            rel="noopener noreferrer"
+            rel="noopener noreferrer nofollow"
             class="btn-secondary text-sm"
           >
             <span>{dict.humanitarianU24Demining}</span>
@@ -103,7 +103,7 @@ const jsonLd = {
           <a
             href={HUMANITARIAN_LINKS.redCrossUa}
             target="_blank"
-            rel="noopener noreferrer"
+            rel="noopener noreferrer nofollow"
             class="btn-secondary text-sm"
           >
             <span>{dict.humanitarianRedCross}</span>
@@ -115,8 +115,8 @@ const jsonLd = {
     </section>
 
     <section class="surface-card space-y-3 p-5">
-      <h2 class="m-0 text-lg font-bold">{dict.aboutPrintPackTitle}</h2>
-      <p class="m-0 leading-relaxed">{dict.aboutPrintPackBody}</p>
+      <h2 class="text-lg font-bold">{dict.aboutPrintPackTitle}</h2>
+      <p class="leading-relaxed">{dict.aboutPrintPackBody}</p>
       <div>
         <a href={`/${lang}/print-pack/`} class="btn-secondary text-sm">
           {dict.aboutPrintPackBtn}
@@ -125,13 +125,13 @@ const jsonLd = {
     </section>
 
     <section class="surface-card space-y-3 p-5">
-      <h2 class="m-0 text-lg font-bold">{dict.aboutA11yHeading}</h2>
-      <p class="m-0 leading-relaxed">{dict.aboutA11yBody}</p>
+      <h2 class="text-lg font-bold">{dict.aboutA11yHeading}</h2>
+      <p class="leading-relaxed">{dict.aboutA11yBody}</p>
     </section>
 
     <section class="surface-card space-y-3 p-5">
-      <h2 class="m-0 text-lg font-bold">{dict.aboutLicenseHeading}</h2>
-      <p class="m-0 leading-relaxed">{dict.aboutLicenseBody}</p>
+      <h2 class="text-lg font-bold">{dict.aboutLicenseHeading}</h2>
+      <p class="leading-relaxed">{dict.aboutLicenseBody}</p>
     </section>
 
     <div class="flex flex-wrap gap-3">

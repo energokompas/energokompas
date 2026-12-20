@@ -139,4 +139,45 @@ test.describe('WCAG 2.1 AA / ДСТУ EN 301 549:2022 Accessibility (OLED Dark &
       }
     }
   });
+
+  test('v4.0: interactive controls use cursor: pointer, privacy spacing is non-zero, and external links include nofollow', async ({
+    page,
+  }) => {
+    for (const route of ['/uk/', '/ru/privacy/', '/uk/about/']) {
+      await page.goto(route, { waitUntil: 'networkidle' });
+      const badCursors = await page.evaluate(() => {
+        const selector =
+          'a[href], button:not(:disabled), [role="tab"], [role="button"], summary, label[for], select:not(:disabled), input[type="checkbox"]:not(:disabled), input[type="radio"]:not(:disabled), input[type="range"]:not(:disabled)';
+        const bad: string[] = [];
+        for (const el of document.querySelectorAll<HTMLElement>(selector)) {
+          const rect = el.getBoundingClientRect();
+          if (rect.width === 0 || rect.height === 0) continue;
+          const style = window.getComputedStyle(el);
+          if (style.visibility === 'hidden' || style.display === 'none') continue;
+          if (style.cursor !== 'pointer') {
+            bad.push(`${el.tagName}.${el.className}: "${style.cursor}"`);
+          }
+        }
+        return bad;
+      });
+      expect(badCursors, `Non-pointer cursors on ${route}`).toEqual([]);
+
+      const missingNofollow = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLAnchorElement>('a[href^="https://"]')]
+          .filter((a) => !(a.getAttribute('rel') ?? '').toLowerCase().split(/\s+/).includes('nofollow'))
+          .map((a) => a.href),
+      );
+      expect(missingNofollow, `Missing nofollow on ${route}`).toEqual([]);
+    }
+
+    // Regression check for screenshot #1: /ru/privacy/ paragraph before nested .surface-elevated keeps clear gap >= 8px
+    await page.goto('/ru/privacy/', { waitUntil: 'networkidle' });
+    const privacyGap = await page.evaluate(() => {
+      const box = document.querySelector<HTMLElement>('article section:nth-of-type(3) .surface-elevated');
+      const prev = box?.previousElementSibling as HTMLElement | null;
+      if (!box || !prev) return -1;
+      return Math.round(box.getBoundingClientRect().top - prev.getBoundingClientRect().bottom);
+    });
+    expect(privacyGap).toBeGreaterThanOrEqual(8);
+  });
 });
