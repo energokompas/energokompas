@@ -123,7 +123,7 @@ export function TopBar({ swNeedRefresh, onUpdateApp, onCheckSwUpdate }: TopBarPr
   return (
     <>
       <header className="chrome-bar px-2 sm:px-4">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-1 sm:gap-2">
           {/* Left: Compact Brand Lockup + Unified Smart Status Slot */}
           <div className="flex min-w-0 items-center gap-1 sm:gap-2">
             <a

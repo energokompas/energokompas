@@ -306,7 +306,7 @@
     text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
-    transition: background-color 140ms ease, border-color 140ms ease;
+    transition: border-color 140ms ease;
   }
 
   .header-nav-link:hover {
@@ -334,7 +334,7 @@
     text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
-    transition: background-color 140ms ease, transform 80ms ease;
+    transition: border-color 140ms ease, transform 80ms ease;
   }
 
   .header-nav-guides:hover {
@@ -389,7 +389,7 @@
     text-decoration: none;
     cursor: pointer;
     list-style: none;
-    transition: background-color 140ms ease, border-color 140ms ease;
+    transition: border-color 140ms ease;
   }
 
   .header-icon-btn::-webkit-details-marker {
@@ -427,7 +427,6 @@
     font-weight: 600;
     text-decoration: none;
     cursor: pointer;
-    transition: background-color 120ms ease;
   }
 
   .header-popover-item:hover {
@@ -536,7 +535,7 @@
     background-color: var(--bg-elevated);
     color: var(--text-primary);
     line-height: 1.15;
-    transition: border-color 140ms ease, background-color 140ms ease;
+    transition: border-color 140ms ease;
   }
 
   .bottleneck-btn:hover .bottleneck-pill {
@@ -602,7 +601,7 @@
     line-height: 1.15;
     text-decoration: none;
     cursor: pointer;
-    transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+    transition: box-shadow 140ms ease;
   }
 
   .primary-tab-item:hover {
@@ -648,7 +647,6 @@
     font-size: 0.75rem;
     cursor: pointer;
     list-style: none;
-    transition: background-color 140ms ease;
   }
 
   .asis-summary::-webkit-details-marker {
@@ -699,7 +697,6 @@
     font-weight: 700;
     cursor: pointer;
     list-style: none;
-    transition: background-color 140ms ease;
   }
 
   .formula-summary::-webkit-details-marker {
@@ -740,7 +737,7 @@
     font-weight: 600;
     text-decoration: none;
     cursor: pointer;
-    transition: background-color 120ms ease, color 120ms ease;
+    transition: box-shadow 120ms ease;
   }
 
   .segmented-item:hover {
@@ -791,7 +788,6 @@
     font-weight: 800;
     cursor: pointer;
     flex-shrink: 0;
-    transition: background-color 120ms ease;
   }
 
   .ek-stepper-btn:hover {
@@ -923,7 +919,6 @@
     padding: 0.875rem 1.25rem;
     cursor: pointer;
     list-style: none;
-    transition: background-color 140ms ease;
   }
 
   @media (min-width: 640px) {
@@ -1056,7 +1051,7 @@
     text-decoration: none;
     cursor: pointer;
     box-shadow: var(--shadow-elevated);
-    transition: background-color 140ms ease, border-color 140ms ease, transform 80ms ease;
+    transition: border-color 140ms ease, transform 80ms ease;
   }
 
   .btn-primary:hover {
@@ -1083,7 +1078,7 @@
     font-weight: 600;
     text-decoration: none;
     cursor: pointer;
-    transition: background-color 140ms ease, border-color 140ms ease, transform 80ms ease;
+    transition: border-color 140ms ease, transform 80ms ease;
   }
 
   .btn-secondary:hover {
@@ -1110,7 +1105,7 @@
     font-size: 0.875rem;
     font-weight: 600;
     cursor: pointer;
-    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+    transition: border-color 140ms ease;
   }
 
   .btn-chip:hover {
