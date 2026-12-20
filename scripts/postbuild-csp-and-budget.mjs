@@ -33,7 +33,7 @@ function walkFiles(dir) {
 
 function isZeroJsRoute(relPosix) {
   if (relPosix === 'index.html' || relPosix === '404.html') return true;
-  if (/^(uk|ru|en)\/(privacy|about|print-pack)\/index\.html$/.test(relPosix)) return true;
+  if (/^(uk|ru|en)\/(privacy|about|print-pack|guides)\/index\.html$/.test(relPosix)) return true;
   if (/^(uk|ru|en)\/guides\/.+\/index\.html$/.test(relPosix)) return true;
   return false;
 }

@@ -10,81 +10,90 @@ interface Props {
 const { dict, hideHumanitarianBanner = false } = Astro.props;
 const base = `/${dict.locale}`;
 ---
-<footer class="mt-14 border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-10">
-  <div class="mx-auto max-w-4xl flex flex-col gap-6">
-    {!hideHumanitarianBanner && (
-      <section
-        class="surface-elevated flex flex-col gap-3.5 p-5 sm:p-6"
-        aria-labelledby="humanitarian-banner-heading"
-      >
-        <h2 id="humanitarian-banner-heading" class="text-base font-bold">
-          {dict.humanitarianTitle}
-        </h2>
-        <p class="text-sm text-muted leading-relaxed">
-          {dict.humanitarianBody}
-        </p>
-        <ul class="grid gap-2.5 p-0 list-none sm:flex sm:flex-wrap sm:gap-3">
-          <li>
-            <a
-              href={HUMANITARIAN_LINKS.united24Medical}
-              target="_blank"
-              rel="noopener noreferrer nofollow"
-              class="btn-secondary w-full text-sm sm:w-auto"
-            >
-              <span>{dict.humanitarianU24Medical}</span>
-              <span class="sr-only"> ({dict.externalNewTab})</span>
-              <span aria-hidden="true">↗</span>
-            </a>
-          </li>
-          <li>
-            <a
-              href={HUMANITARIAN_LINKS.united24Demining}
-              target="_blank"
-              rel="noopener noreferrer nofollow"
-              class="btn-secondary w-full text-sm sm:w-auto"
-            >
-              <span>{dict.humanitarianU24Demining}</span>
-              <span class="sr-only"> ({dict.externalNewTab})</span>
-              <span aria-hidden="true">↗</span>
-            </a>
-          </li>
-          <li>
-            <a
-              href={HUMANITARIAN_LINKS.redCrossUa}
-              target="_blank"
-              rel="noopener noreferrer nofollow"
-              class="btn-secondary w-full text-sm sm:w-auto"
-            >
-              <span>{dict.humanitarianRedCross}</span>
-              <span class="sr-only"> ({dict.externalNewTab})</span>
-              <span aria-hidden="true">↗</span>
-            </a>
-          </li>
-        </ul>
-      </section>
-    )}
+<footer class="mt-12 border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-8">
+  <div class="mx-auto max-w-6xl flex flex-col gap-5">
+    <div class={hideHumanitarianBanner ? 'flex flex-col gap-2' : 'grid gap-5 lg:grid-cols-[1.05fr_1fr] lg:items-start'}>
+      <div class="flex flex-col gap-1.5 text-xs text-muted">
+        <p class="text-sm font-bold text-[var(--text-primary)]">{dict.asIsBadge}</p>
+        <p class="leading-relaxed">{dict.asIsDisclaimer}</p>
+        <p class="pt-1">{dict.footerLicenseLine}</p>
+      </div>
 
-    <div class="flex flex-col gap-3 text-sm sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-      <nav aria-label={dict.siteName} class="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-4">
+      {!hideHumanitarianBanner && (
+        <section
+          class="surface-elevated flex flex-col gap-2.5 p-4"
+          aria-labelledby="humanitarian-banner-heading"
+        >
+          <h2 id="humanitarian-banner-heading" class="text-sm font-bold">
+            {dict.humanitarianTitle}
+          </h2>
+          <p class="text-xs text-muted leading-relaxed">
+            {dict.humanitarianBody}
+          </p>
+          <ul class="grid gap-2 p-0 list-none sm:flex sm:flex-wrap sm:gap-2">
+            <li>
+              <a
+                href={HUMANITARIAN_LINKS.united24Medical}
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+                class="btn-secondary w-full px-3 text-xs sm:w-auto"
+              >
+                <span>{dict.humanitarianU24Medical}</span>
+                <span class="sr-only"> ({dict.externalNewTab})</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href={HUMANITARIAN_LINKS.united24Demining}
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+                class="btn-secondary w-full px-3 text-xs sm:w-auto"
+              >
+                <span>{dict.humanitarianU24Demining}</span>
+                <span class="sr-only"> ({dict.externalNewTab})</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href={HUMANITARIAN_LINKS.redCrossUa}
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+                class="btn-secondary w-full px-3 text-xs sm:w-auto"
+              >
+                <span>{dict.humanitarianRedCross}</span>
+                <span class="sr-only"> ({dict.externalNewTab})</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </li>
+          </ul>
+        </section>
+      )}
+    </div>
+
+    <div class="flex flex-col gap-3 border-t border-[var(--border-hairline)] pt-4 text-sm sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+      <nav aria-label={dict.siteName} class="flex flex-wrap items-center gap-1.5 sm:gap-3">
         <a href={`${base}/`} class="tap-target inline-flex items-center justify-center rounded-xl px-2.5 text-center text-xs font-semibold hover:bg-[var(--bg-elevated)] sm:text-sm">
           {dict.navCalculator}
         </a>
-        <a href={`${base}/privacy/`} class="tap-target inline-flex items-center justify-center rounded-xl px-2.5 text-center text-xs font-semibold hover:bg-[var(--bg-elevated)] sm:text-sm">
-          {dict.navPrivacy}
+        <a href={`${base}/guides/`} class="tap-target inline-flex items-center gap-1.5 justify-center rounded-xl px-2.5 text-center text-xs font-bold text-[var(--accent-primary)] hover:bg-[var(--bg-elevated)] sm:text-sm">
+          <span>{dict.navGuidesShort}</span>
+          <span class="text-xs font-extrabold">(30)</span>
+        </a>
+        <a href={`${base}/print-pack/`} class="tap-target inline-flex items-center justify-center rounded-xl px-2.5 text-center text-xs font-semibold hover:bg-[var(--bg-elevated)] sm:text-sm">
+          {dict.navPrintPack}
         </a>
         <a href={`${base}/about/`} class="tap-target inline-flex items-center justify-center rounded-xl px-2.5 text-center text-xs font-semibold hover:bg-[var(--bg-elevated)] sm:text-sm">
           {dict.navAbout}
+        </a>
+        <a href={`${base}/privacy/`} class="tap-target inline-flex items-center justify-center rounded-xl px-2.5 text-center text-xs font-semibold hover:bg-[var(--bg-elevated)] sm:text-sm">
+          {dict.navPrivacy}
         </a>
       </nav>
       <div id="footer-settings-btn-slot" class="empty:hidden"></div>
     </div>
 
     <div id="footer-settings-panel-slot" class="empty:hidden"></div>
-
-    <div class="flex flex-col gap-1.5 border-t border-[var(--border-hairline)] pt-5 text-xs text-muted">
-      <p class="font-semibold text-[var(--text-primary)]">{dict.asIsBadge}</p>
-      <p class="leading-relaxed">{dict.asIsDisclaimer}</p>
-      <p class="pt-1">{dict.footerLicenseLine}</p>
-    </div>
   </div>
 </footer>

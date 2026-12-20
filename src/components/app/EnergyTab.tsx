@@ -265,209 +265,216 @@ export function EnergyTab({
         <p className="text-base text-muted leading-relaxed">{dict.energyIntro}</p>
       </header>
 
-      {isParentsScenario && (
-        <section className="surface-card flex flex-wrap items-center justify-between gap-2 border-2 border-[var(--accent-primary)] p-4">
-          <strong className="text-sm font-extrabold">{dict.familyProfileTitle}</strong>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                dispatch({ type: 'SET_TAB', tab: 'resources' });
-                window.setTimeout(() => {
-                  document.getElementById('fridge-card-section')?.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'start',
-                  });
-                }, 80);
-              }}
-              className="btn-primary text-xs sm:text-sm"
-            >
-              {dict.fridgeCardPrintBtn}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                const url = `${window.location.origin}/${dict.locale}/${encodeSnapshotHash(state)}`;
-                void navigator.clipboard
-                  ?.writeText(url)
-                  .then(() => setSnapCopied(true))
-                  .catch(() => setSnapCopied(false));
-              }}
-              className="btn-secondary text-xs sm:text-sm"
-            >
-              {snapCopied ? dict.familyProfileCopied : dict.copySnapshotSafariBtn}
-            </button>
-          </div>
-        </section>
-      )}
-
-      {/* Executive Hero Summary Dashboard — Instant Plain-Language Answer */}
-      <section className="hero-dashboard space-y-4" aria-labelledby="hero-summary-heading">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="hero-summary-heading" className="text-sm font-bold uppercase tracking-wider text-muted">
-            {dict.summaryHeroTitle}
-          </h2>
-          <span className="text-xs text-muted">{dict.rangeHint}</span>
-        </div>
-
-        <div className="grid gap-3 sm:grid-cols-3">
-          <div className="metric-hero flex flex-col justify-between gap-2.5">
-            <div className="space-y-1">
-              <div className="text-xs font-semibold text-muted">{dict.acRuntimeLabel}</div>
-              <div className="text-xl font-extrabold leading-tight tabular-nums sm:text-2xl">
-                {formatHumanRange(
-                  autonomy.ac.conservativeHours,
-                  autonomy.ac.realisticHours,
-                  dict.bottleneckUnitHours,
-                  dict.minutesUnit,
-                )}
+      <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-start">
+        {/* Right sticky column on desktop: Instant Hero KPI & Parents 60+ card */}
+        <div className="order-1 space-y-4 lg:sticky lg:top-[136px] lg:order-2">
+          {isParentsScenario && (
+            <section className="surface-card flex flex-wrap items-center justify-between gap-2 border-2 border-[var(--accent-primary)] p-4">
+              <strong className="text-sm font-extrabold">{dict.familyProfileTitle}</strong>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    dispatch({ type: 'SET_TAB', tab: 'resources' });
+                    window.dispatchEvent(new CustomEvent('ek:resources-subtab', { detail: 'water' }));
+                    window.setTimeout(() => {
+                      document.getElementById('fridge-card-section')?.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start',
+                      });
+                    }, 80);
+                  }}
+                  className="btn-primary text-xs sm:text-sm"
+                >
+                  {dict.fridgeCardPrintBtn}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const url = `${window.location.origin}/${dict.locale}/${encodeSnapshotHash(state)}`;
+                    void navigator.clipboard
+                      ?.writeText(url)
+                      .then(() => setSnapCopied(true))
+                      .catch(() => setSnapCopied(false));
+                  }}
+                  className="btn-secondary text-xs sm:text-sm"
+                >
+                  {snapCopied ? dict.familyProfileCopied : dict.copySnapshotSafariBtn}
+                </button>
               </div>
-              {autonomy.ac.conservativeHours !== null && autonomy.ac.realisticHours !== null && (
-                <div className="text-xs text-muted tabular-nums">
-                  {!isSimple && (
-                    <>
-                      {autonomy.ac.conservativeHours.toFixed(2)}–
-                      {autonomy.ac.realisticHours.toFixed(2)} {dict.bottleneckUnitHours} ·{' '}
-                    </>
-                  )}
-                  {dict.forLoadPrefix} {e.acLoadW} {dict.wattsUnit}
-                </div>
-              )}
-            </div>
-            <progress
-              className="ek-progress"
-              value={acBarPct}
-              max={100}
-              aria-label={dict.acRuntimeLabel}
-            />
-          </div>
+            </section>
+          )}
 
-          <div className="metric-hero-accent flex flex-col justify-between gap-2.5">
-            <div className="space-y-1">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-[var(--accent-primary)]">
-                  {dict.dcRuntimeLabel}
-                </span>
-                {autonomy.dcGainOverAcPct !== null && (
-                  <span className="status-pill-ok shrink-0 tabular-nums">
-                    {autonomy.dcGainOverAcPct >= 0 ? '+' : ''}
-                    {autonomy.dcGainOverAcPct.toFixed(1)}%
+          {/* Executive Hero Summary Dashboard — Instant Plain-Language Answer */}
+          <section className="hero-dashboard space-y-4" aria-labelledby="hero-summary-heading">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 id="hero-summary-heading" className="text-sm font-bold uppercase tracking-wider text-muted">
+                {dict.summaryHeroTitle}
+              </h2>
+              <span className="text-xs text-muted">{dict.rangeHint}</span>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="metric-hero flex flex-col justify-between gap-2.5">
+                <div className="space-y-1">
+                  <div className="text-xs font-semibold text-muted">{dict.acRuntimeLabel}</div>
+                  <div className="text-xl font-extrabold leading-tight tabular-nums sm:text-2xl">
+                    {formatHumanRange(
+                      autonomy.ac.conservativeHours,
+                      autonomy.ac.realisticHours,
+                      dict.bottleneckUnitHours,
+                      dict.minutesUnit,
+                    )}
+                  </div>
+                  {autonomy.ac.conservativeHours !== null && autonomy.ac.realisticHours !== null && (
+                    <div className="text-xs text-muted tabular-nums">
+                      {!isSimple && (
+                        <>
+                          {autonomy.ac.conservativeHours.toFixed(2)}–
+                          {autonomy.ac.realisticHours.toFixed(2)} {dict.bottleneckUnitHours} ·{' '}
+                        </>
+                      )}
+                      {dict.forLoadPrefix} {e.acLoadW} {dict.wattsUnit}
+                    </div>
+                  )}
+                </div>
+                <progress
+                  className="ek-progress"
+                  value={acBarPct}
+                  max={100}
+                  aria-label={dict.acRuntimeLabel}
+                />
+              </div>
+
+              <div className="metric-hero-accent flex flex-col justify-between gap-2.5">
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
+                    <span className="text-xs font-bold text-[var(--accent-primary)]">
+                      {dict.dcRuntimeLabel}
+                    </span>
+                    {autonomy.dcGainOverAcPct !== null && (
+                      <span className="status-pill-ok shrink-0 tabular-nums">
+                        {autonomy.dcGainOverAcPct >= 0 ? '+' : ''}
+                        {autonomy.dcGainOverAcPct.toFixed(1)}%
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-xl font-extrabold leading-tight text-[var(--accent-primary)] tabular-nums sm:text-2xl">
+                    {formatHumanRange(
+                      autonomy.dc.conservativeHours,
+                      autonomy.dc.realisticHours,
+                      dict.bottleneckUnitHours,
+                      dict.minutesUnit,
+                    )}
+                  </div>
+                  {autonomy.dc.conservativeHours !== null && autonomy.dc.realisticHours !== null && (
+                    <div className="text-xs text-muted tabular-nums">
+                      {!isSimple && (
+                        <>
+                          {autonomy.dc.conservativeHours.toFixed(2)}–
+                          {autonomy.dc.realisticHours.toFixed(2)} {dict.bottleneckUnitHours} ·{' '}
+                        </>
+                      )}
+                      {dict.forLoadPrefix} {e.xponLoadW} {dict.wattsUnit}
+                    </div>
+                  )}
+                </div>
+                <progress
+                  className="ek-progress ek-progress-accent"
+                  value={dcBarPct}
+                  max={100}
+                  aria-label={dict.dcRuntimeLabel}
+                />
+              </div>
+
+              <div className="metric-hero flex flex-col justify-between gap-1.5 sm:col-span-2">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <span className="text-xs font-semibold text-muted">{dict.usableEnergyLabel}</span>
+                  <span className="text-xs text-muted tabular-nums">
+                    {e.chemistry} · {e.capacityWh} {whUnit} · {e.tempC} °C
                   </span>
-                )}
-              </div>
-              <div className="text-xl font-extrabold leading-tight text-[var(--accent-primary)] tabular-nums sm:text-2xl">
-                {formatHumanRange(
-                  autonomy.dc.conservativeHours,
-                  autonomy.dc.realisticHours,
-                  dict.bottleneckUnitHours,
-                  dict.minutesUnit,
-                )}
-              </div>
-              {autonomy.dc.conservativeHours !== null && autonomy.dc.realisticHours !== null && (
-                <div className="text-xs text-muted tabular-nums">
-                  {!isSimple && (
-                    <>
-                      {autonomy.dc.conservativeHours.toFixed(2)}–
-                      {autonomy.dc.realisticHours.toFixed(2)} {dict.bottleneckUnitHours} ·{' '}
-                    </>
-                  )}
-                  {dict.forLoadPrefix} {e.xponLoadW} {dict.wattsUnit}
                 </div>
-              )}
+                <div className="text-xl font-extrabold leading-tight tabular-nums sm:text-2xl">
+                  {autonomy.usableWhConservative.toFixed(0)} – {autonomy.usableWhRealistic.toFixed(0)}{' '}
+                  {whUnit}
+                </div>
+              </div>
             </div>
-            <progress
-              className="ek-progress ek-progress-accent"
-              value={dcBarPct}
-              max={100}
-              aria-label={dict.dcRuntimeLabel}
-            />
-          </div>
 
-          <div className="metric-hero flex flex-col justify-between gap-2.5">
-            <div className="text-xs font-semibold text-muted">{dict.usableEnergyLabel}</div>
-            <div className="space-y-1">
-              <div className="text-xl font-extrabold leading-tight tabular-nums sm:text-2xl">
-                {autonomy.usableWhConservative.toFixed(0)} – {autonomy.usableWhRealistic.toFixed(0)}{' '}
-                {whUnit}
+            {!isSimple && (
+              <div className="grid gap-2 sm:grid-cols-3">
+                <button
+                  type="button"
+                  onClick={() => scrollSmoothTo('acdc-heading', 'en-acload')}
+                  className="btn-secondary whitespace-nowrap px-2 py-2 text-[11px] xl:text-xs"
+                >
+                  {dict.jumpChangeLoad}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpenInvSeq((n) => n + 1);
+                    window.setTimeout(() => scrollSmoothTo('acc-inverter'), 40);
+                  }}
+                  className="btn-secondary whitespace-nowrap px-2 py-2 text-[11px] xl:text-xs"
+                >
+                  {dict.jumpCheckFridge}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpenCableSeq((n) => n + 1);
+                    window.setTimeout(() => scrollSmoothTo('acc-cable'), 40);
+                  }}
+                  className="btn-secondary whitespace-nowrap px-2 py-2 text-[11px] xl:text-xs"
+                >
+                  {dict.jumpCheckCable}
+                </button>
               </div>
-              <div className="text-xs text-muted tabular-nums">
-                {e.chemistry} · {e.capacityWh} {whUnit} · {e.tempC} °C
-              </div>
-            </div>
-          </div>
+            )}
+
+            {usable.chargeBlocked && (
+              <AlertBanner tier="danger" badge={dict.alertBadgeDanger}>
+                <span className="font-semibold">{dict.coldChargeBlockedAlert}</span>
+              </AlertBanner>
+            )}
+
+            {usable.coldChargeCaution && (
+              <AlertBanner tier="warn" badge={dict.alertBadgeWarn} role="status">
+                <span className="font-semibold">{dict.coldChargeCautionAlert}</span>
+              </AlertBanner>
+            )}
+
+            {usable.coldChargeSoftWarning && (
+              <AlertBanner tier="warn" badge={dict.alertBadgeWarn} role="status">
+                {dict.coldChargeSoftWarningAlert}
+              </AlertBanner>
+            )}
+
+            {usable.agmFreezeWarning && (
+              <AlertBanner tier="danger" badge={dict.alertBadgeDanger}>
+                <span className="font-semibold">{dict.agmFreezeAlert}</span>
+              </AlertBanner>
+            )}
+
+            {usable.highTempWarning && (
+              <AlertBanner tier="warn" badge={dict.alertBadgeWarn} role="status">
+                {dict.highTempWarningAlert}
+              </AlertBanner>
+            )}
+          </section>
         </div>
 
-        {!isSimple && (
-          <div className="grid gap-2 sm:grid-cols-3">
-            <button
-              type="button"
-              onClick={() => scrollSmoothTo('acdc-heading', 'en-acload')}
-              className="btn-secondary px-3 py-2 text-xs sm:text-sm"
-            >
-              {dict.jumpChangeLoad}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setOpenInvSeq((n) => n + 1);
-                window.setTimeout(() => scrollSmoothTo('acc-inverter'), 40);
-              }}
-              className="btn-secondary px-3 py-2 text-xs sm:text-sm"
-            >
-              {dict.jumpCheckFridge}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setOpenCableSeq((n) => n + 1);
-                window.setTimeout(() => scrollSmoothTo('acc-cable'), 40);
-              }}
-              className="btn-secondary px-3 py-2 text-xs sm:text-sm"
-            >
-              {dict.jumpCheckCable}
-            </button>
-          </div>
-        )}
-
-        {usable.chargeBlocked && (
-          <AlertBanner tier="danger" badge={dict.alertBadgeDanger}>
-            <span className="font-semibold">{dict.coldChargeBlockedAlert}</span>
-          </AlertBanner>
-        )}
-
-        {usable.coldChargeCaution && (
-          <AlertBanner tier="warn" badge={dict.alertBadgeWarn} role="status">
-            <span className="font-semibold">{dict.coldChargeCautionAlert}</span>
-          </AlertBanner>
-        )}
-
-        {usable.coldChargeSoftWarning && (
-          <AlertBanner tier="warn" badge={dict.alertBadgeWarn} role="status">
-            {dict.coldChargeSoftWarningAlert}
-          </AlertBanner>
-        )}
-
-        {usable.agmFreezeWarning && (
-          <AlertBanner tier="danger" badge={dict.alertBadgeDanger}>
-            <span className="font-semibold">{dict.agmFreezeAlert}</span>
-          </AlertBanner>
-        )}
-
-        {usable.highTempWarning && (
-          <AlertBanner tier="warn" badge={dict.alertBadgeWarn} role="status">
-            {dict.highTempWarningAlert}
-          </AlertBanner>
-        )}
-      </section>
-
-      {/* Step 1 & Step 2: Collapsed under explicit edit toggle when Focused Family Card (60+) is active */}
-      <details
-        className="space-y-6"
-        open={!seniorFocused || seniorEditOpen}
-        onToggle={(ev) => {
-          if (seniorFocused) setSeniorEditOpen(ev.currentTarget.open);
-        }}
-      >
+        {/* Left column on desktop: Step 1 & Step 2 inputs */}
+        <div className="order-2 space-y-5 lg:order-1">
+          {/* Step 1 & Step 2: Collapsed under explicit edit toggle when Focused Family Card (60+) is active */}
+          <details
+            className="space-y-6"
+            open={!seniorFocused || seniorEditOpen}
+            onToggle={(ev) => {
+              if (seniorFocused) setSeniorEditOpen(ev.currentTarget.open);
+            }}
+          >
         <summary
           className={
             seniorFocused
@@ -571,7 +578,30 @@ export function EnergyTab({
           </div>
         )}
 
-        <div className="grid items-start gap-4 sm:grid-cols-3">
+        <div className="grid items-start gap-4 sm:grid-cols-2">
+          <div className="sm:col-span-2">
+            <label htmlFor="en-chem" className="mb-1 block text-sm font-semibold">
+              {dict.chemistryLabel}
+            </label>
+            <select
+              id="en-chem"
+              value={e.chemistry}
+              onChange={(ev) =>
+                dispatch({ type: 'SET_CHEMISTRY', chemistry: ev.target.value as BatteryChemistry })
+              }
+              className="field-input"
+            >
+              <option value="LiFePO4">{dict.chemLfpOption}</option>
+              <option value="NMC">{dict.chemNmcOption}</option>
+              <option value="AGM">{dict.chemAgmOption}</option>
+            </select>
+            {!isSimple && (
+              <p className="field-hint tabular-nums">
+                DoD {(spec.defaultDod * 100).toFixed(0)}% · SoH {(spec.defaultSoh * 100).toFixed(0)}%
+              </p>
+            )}
+          </div>
+
           <div>
             <label htmlFor="en-cap" className="mb-1 block text-sm font-semibold">
               {dict.capacityWhLabel}
@@ -587,29 +617,6 @@ export function EnergyTab({
               className="field-input h-12"
             />
             <p className="field-hint">{dict.capacityHint}</p>
-          </div>
-
-          <div>
-            <label htmlFor="en-chem" className="mb-1 block text-sm font-semibold">
-              {dict.chemistryLabel}
-            </label>
-            <select
-              id="en-chem"
-              value={e.chemistry}
-              onChange={(ev) =>
-                dispatch({ type: 'SET_CHEMISTRY', chemistry: ev.target.value as BatteryChemistry })
-              }
-              className="field-input h-12 py-0"
-            >
-              <option value="LiFePO4">{dict.chemLfpOption}</option>
-              <option value="NMC">{dict.chemNmcOption}</option>
-              <option value="AGM">{dict.chemAgmOption}</option>
-            </select>
-            {!isSimple && (
-              <p className="field-hint tabular-nums">
-                DoD {(spec.defaultDod * 100).toFixed(0)}% · SoH {(spec.defaultSoh * 100).toFixed(0)}%
-              </p>
-            )}
           </div>
 
           <div>
@@ -1010,6 +1017,8 @@ export function EnergyTab({
         </FormulaDetails>
       </section>
       </details>
+        </div>
+      </div>
 
       {isSimple ? (
         <div className="space-y-3 pt-1">

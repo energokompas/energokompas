@@ -13,8 +13,8 @@ test.describe('WCAG 2.1 AA / ДСТУ EN 301 549:2022 Accessibility (OLED Dark &
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto('/uk/', { waitUntil: 'networkidle' });
 
-    // 1. OLED Dark — check all 4 primary tabs
-    for (const tabName of ['Енергія', 'Тарифи', 'Запаси', 'Поради']) {
+    // 1. OLED Dark — check all 3 primary tabs
+    for (const tabName of ['Енергія', 'Тарифи', 'Запаси']) {
       await page.getByRole('tab', { name: tabName }).click();
       const darkScan = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
       expect(darkScan.violations, `Axe violations on OLED Dark tab ${tabName}`).toEqual([]);
@@ -34,7 +34,7 @@ test.describe('WCAG 2.1 AA / ДСТУ EN 301 549:2022 Accessibility (OLED Dark &
     }
 
     // 3. Verify primary tab tap targets are >= 48x48 px
-    for (const tabName of ['Енергія', 'Тарифи', 'Запаси', 'Поради']) {
+    for (const tabName of ['Енергія', 'Тарифи', 'Запаси']) {
       const box = await page.getByRole('tab', { name: tabName }).boundingBox();
       expect(box).not.toBeNull();
       expect(box!.height).toBeGreaterThanOrEqual(48);
@@ -46,6 +46,7 @@ test.describe('WCAG 2.1 AA / ДСТУ EN 301 549:2022 Accessibility (OLED Dark &
     page,
   }) => {
     const staticRoutes = [
+      '/uk/guides/',
       '/uk/privacy/',
       '/uk/about/',
       '/uk/print-pack/',
@@ -143,7 +144,7 @@ test.describe('WCAG 2.1 AA / ДСТУ EN 301 549:2022 Accessibility (OLED Dark &
   test('v4.0: interactive controls use cursor: pointer, privacy spacing is non-zero, and external links include nofollow', async ({
     page,
   }) => {
-    for (const route of ['/uk/', '/ru/privacy/', '/uk/about/']) {
+    for (const route of ['/uk/', '/uk/guides/', '/ru/privacy/', '/uk/about/']) {
       await page.goto(route, { waitUntil: 'networkidle' });
       const badCursors = await page.evaluate(() => {
         const selector =

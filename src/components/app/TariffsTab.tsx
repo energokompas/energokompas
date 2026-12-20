@@ -119,53 +119,58 @@ export function TariffsTab() {
         </AlertBanner>
       )}
 
-      {/* Executive Hero Summary Dashboard — Instant Plain-Language Answer */}
-      <section className="hero-dashboard space-y-4" aria-labelledby="tariffs-hero-heading">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2
-            id="tariffs-hero-heading"
-            className="text-sm font-bold uppercase tracking-wider text-muted"
-          >
-            {dict.summaryHeroTitle}
-          </h2>
-          <span className="status-pill-neutral tabular-nums">
-            {dict.monthlyTotalBadge}: {bills.totalKwh} {dict.kwhUnit}
-          </span>
-        </div>
-
-        <div className="grid gap-3 sm:grid-cols-3">
-          <div className="metric-hero flex flex-col justify-between gap-1.5">
-            <div className="text-xs font-semibold text-muted">{dict.singleZoneLabel}</div>
-            <div className="text-2xl font-extrabold tabular-nums">
-              {bills.singleZoneUah.toFixed(2)} {dict.uahUnit}
-            </div>
-          </div>
-
-          <div className="metric-hero-accent flex flex-col justify-between gap-1.5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold text-[var(--accent-primary)]">
-                {dict.twoZoneLabel}
+      {/* 2-Column Desktop Split: Step 1 left, Sticky Hero Summary right */}
+      <div className="grid gap-6 lg:grid-cols-[1.22fr_0.98fr] lg:items-start">
+        <div className="order-1 lg:sticky lg:top-[136px] lg:order-2">
+          {/* Executive Hero Summary Dashboard — Instant Plain-Language Answer */}
+          <section className="hero-dashboard space-y-4" aria-labelledby="tariffs-hero-heading">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2
+                id="tariffs-hero-heading"
+                className="text-sm font-bold uppercase tracking-wider text-muted"
+              >
+                {dict.summaryHeroTitle}
+              </h2>
+              <span className="status-pill-neutral tabular-nums">
+                {dict.monthlyTotalBadge}: {bills.totalKwh} {dict.kwhUnit}
               </span>
-              {bills.twoZoneSavingVsSingleUah > 0 && (
-                <span className="status-pill-ok shrink-0 tabular-nums">
-                  −{bills.twoZoneSavingVsSingleUah.toFixed(0)} {dict.uahUnit}
-                </span>
-              )}
             </div>
-            <div className="text-2xl font-extrabold text-[var(--accent-primary)] tabular-nums">
-              {bills.twoZoneUah.toFixed(2)} {dict.uahUnit}
-            </div>
-          </div>
 
-          <div className="metric-hero flex flex-col justify-between gap-1.5">
-            <div className="text-xs font-semibold text-muted">{dict.paybackResultLabel}</div>
-            <div className="text-2xl font-extrabold tabular-nums">{paybackSummaryText}</div>
-          </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="metric-hero flex flex-col justify-between gap-1.5">
+                <div className="text-xs font-semibold text-muted">{dict.singleZoneLabel}</div>
+                <div className="text-2xl font-extrabold tabular-nums">
+                  {bills.singleZoneUah.toFixed(2)} {dict.uahUnit}
+                </div>
+              </div>
+
+              <div className="metric-hero-accent flex flex-col justify-between gap-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-[var(--accent-primary)]">
+                    {dict.twoZoneLabel}
+                  </span>
+                  {bills.twoZoneSavingVsSingleUah > 0 && (
+                    <span className="status-pill-ok shrink-0 tabular-nums">
+                      −{bills.twoZoneSavingVsSingleUah.toFixed(0)} {dict.uahUnit}
+                    </span>
+                  )}
+                </div>
+                <div className="text-2xl font-extrabold text-[var(--accent-primary)] tabular-nums">
+                  {bills.twoZoneUah.toFixed(2)} {dict.uahUnit}
+                </div>
+              </div>
+
+              <div className="metric-hero flex flex-col justify-between gap-1.5 sm:col-span-2">
+                <div className="text-xs font-semibold text-muted">{dict.paybackResultLabel}</div>
+                <div className="text-2xl font-extrabold tabular-nums">{paybackSummaryText}</div>
+              </div>
+            </div>
+          </section>
         </div>
-      </section>
 
-      {/* 1. 1/2/3-zone Comparison & Electric Heating */}
-      <section className="surface-card space-y-5 p-5 sm:p-6" aria-labelledby="tariff-calc-heading">
+        <div className="order-2 lg:order-1">
+          {/* 1. 1/2/3-zone Comparison & Electric Heating */}
+          <section className="surface-card space-y-5 p-5 sm:p-6" aria-labelledby="tariff-calc-heading">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-3">
             <span className="step-badge" aria-hidden="true">
@@ -193,7 +198,7 @@ export function TariffsTab() {
 
         {t.billInputMode === 'simple' ? (
           <div className="space-y-4">
-            <div className="grid gap-3 sm:grid-cols-[240px_1fr] sm:items-end">
+            <div className="grid gap-3 sm:grid-cols-[190px_1fr] sm:items-end">
               <div>
                 <label htmlFor="tf-total" className="mb-1 block text-sm font-semibold">
                   {dict.totalBillKwhLabel}
@@ -217,8 +222,8 @@ export function TariffsTab() {
                     onClick={() => applyTotalWithShare(presetTotal, t.nightSharePct)}
                     className={
                       bills.totalKwh === presetTotal
-                        ? 'btn-chip btn-chip-active px-2.5 text-xs sm:text-sm'
-                        : 'btn-chip px-2.5 text-xs sm:text-sm'
+                        ? 'btn-chip btn-chip-active whitespace-nowrap px-2 text-xs'
+                        : 'btn-chip whitespace-nowrap px-2 text-xs'
                     }
                   >
                     {presetTotal} {dict.kwhUnit}
@@ -683,9 +688,12 @@ export function TariffsTab() {
           </p>
         </FormulaDetails>
       </section>
+        </div>
+      </div>
 
-      {/* 2. 2-Zone Meter Payback */}
-      <section className="surface-card space-y-5 p-5 sm:p-6" aria-labelledby="payback-heading">
+      <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+        {/* 2. 2-Zone Meter Payback */}
+        <section className="surface-card space-y-5 p-5 sm:p-6" aria-labelledby="payback-heading">
         <div className="flex items-center gap-3">
           <span className="step-badge" aria-hidden="true">
             2
@@ -979,6 +987,7 @@ export function TariffsTab() {
           </p>
         </FormulaDetails>
       </section>
+      </div>
     </div>
   );
 }

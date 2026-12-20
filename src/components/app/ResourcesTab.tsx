@@ -43,28 +43,57 @@ function formatHumanIsoDate(iso: string, locale: string): string {
   return locale === 'en' ? iso : `${parts[3]}.${parts[2]}.${parts[1]}`;
 }
 
+export type ResourceSubtab = 'water' | 'gen' | 'osbb';
+
 export function ResourcesTab() {
   const { state, dispatch, dict, todayIso, lastPresetId, osbbFocusSeq } = useApp();
   const r = state.resources;
   const chem = state.energy.chemistry;
   const [printSlot, setPrintSlot] = useState<HTMLElement | null>(null);
   const [printBlockedReason, setPrintBlockedReason] = useState<PrintBlockedReason | null>(null);
+  const [resSubtab, setResSubtab] = useState<ResourceSubtab>(() =>
+    lastPresetId === 'osbb-share' || lastPresetId === 'osbb-gen' || osbbFocusSeq > 0
+      ? 'osbb'
+      : lastPresetId === 'room-cooling' ||
+          lastPresetId === 'hydroaccumulator' ||
+          lastPresetId === 'e10-storage'
+        ? 'gen'
+        : 'water',
+  );
   const [osbbOpen, setOsbbOpen] = useState(
     lastPresetId === 'osbb-share' || lastPresetId === 'osbb-gen' || osbbFocusSeq > 0,
   );
   useEffect(() => {
     setPrintSlot(document.getElementById('ek-print-root'));
+    const onSubtabEvent = (ev: Event) => {
+      const target = (ev as CustomEvent<ResourceSubtab>).detail;
+      if (target === 'water' || target === 'gen' || target === 'osbb') {
+        setResSubtab(target);
+        if (target === 'osbb') setOsbbOpen(true);
+      }
+    };
+    window.addEventListener('ek:resources-subtab', onSubtabEvent);
+    return () => window.removeEventListener('ek:resources-subtab', onSubtabEvent);
   }, []);
   useEffect(() => {
     if (lastPresetId === 'osbb-share' || lastPresetId === 'osbb-gen') {
       setOsbbOpen(true);
+      setResSubtab('osbb');
+    } else if (
+      lastPresetId === 'room-cooling' ||
+      lastPresetId === 'hydroaccumulator' ||
+      lastPresetId === 'e10-storage'
+    ) {
+      setResSubtab('gen');
     } else if (lastPresetId === 'family-60plus-care') {
       setOsbbOpen(false);
+      setResSubtab('water');
     }
   }, [lastPresetId]);
   useEffect(() => {
     if (osbbFocusSeq > 0) {
       setOsbbOpen(true);
+      setResSubtab('osbb');
       window.setTimeout(() => {
         document.getElementById('osbb-hub-section')?.scrollIntoView({
           behavior: 'smooth',
@@ -78,12 +107,6 @@ export function ResourcesTab() {
   const [genIcsStatus, setGenIcsStatus] = useState<string | null>(null);
   const [e10Stabilized, setE10Stabilized] = useState(false);
   const [nowMs, setNowMs] = useState<number | null>(null);
-  const [moreToolsOpen, setMoreToolsOpen] = useState(
-    () =>
-      lastPresetId === 'room-cooling' ||
-      lastPresetId === 'hydroaccumulator' ||
-      lastPresetId === 'e10-storage',
-  );
 
   useEffect(() => {
     setNowMs(Date.now());
@@ -91,17 +114,6 @@ export function ResourcesTab() {
     return () => window.clearInterval(id);
   }, []);
 
-  useEffect(() => {
-    if (
-      lastPresetId === 'room-cooling' ||
-      lastPresetId === 'hydroaccumulator' ||
-      lastPresetId === 'e10-storage'
-    ) {
-      setMoreToolsOpen(true);
-    }
-  }, [lastPresetId]);
-
-  const isSimple = state.uiMode === 'simple';
   const tapWaterTimer = evaluateTapWaterTimer({
     filledAtMs: r.tapWaterFilledAtMs,
     nowMs: nowMs ?? r.tapWaterFilledAtMs ?? 0,
@@ -249,6 +261,55 @@ export function ResourcesTab() {
         </div>
       </section>
 
+      {/* v4.1: 3 Sub-Tabs inside Resources to avoid vertical scrolling ribbon */}
+      <div
+        role="group"
+        aria-label={dict.tabResources}
+        className="segmented-shell grid w-full grid-cols-3 sm:inline-flex sm:w-auto"
+      >
+        <button
+          type="button"
+          aria-pressed={resSubtab === 'water'}
+          onClick={() => setResSubtab('water')}
+          className={
+            resSubtab === 'water'
+              ? 'segmented-item segmented-item-active px-2.5 text-xs sm:px-4 sm:text-sm'
+              : 'segmented-item px-2.5 text-xs sm:px-4 sm:text-sm'
+          }
+        >
+          {dict.resSubtabWater}
+        </button>
+        <button
+          type="button"
+          aria-pressed={resSubtab === 'gen'}
+          onClick={() => setResSubtab('gen')}
+          className={
+            resSubtab === 'gen'
+              ? 'segmented-item segmented-item-active px-2.5 text-xs sm:px-4 sm:text-sm'
+              : 'segmented-item px-2.5 text-xs sm:px-4 sm:text-sm'
+          }
+        >
+          {dict.resSubtabGenHome}
+        </button>
+        <button
+          type="button"
+          aria-pressed={resSubtab === 'osbb'}
+          onClick={() => {
+            setResSubtab('osbb');
+            setOsbbOpen(true);
+          }}
+          className={
+            resSubtab === 'osbb'
+              ? 'segmented-item segmented-item-active px-2.5 text-xs sm:px-4 sm:text-sm'
+              : 'segmented-item px-2.5 text-xs sm:px-4 sm:text-sm'
+          }
+        >
+          {dict.resSubtabOsbb}
+        </button>
+      </div>
+
+      {resSubtab === 'water' && (
+        <div className="space-y-6">
       {/* Group 1: Safety, Warmth & Battery */}
       <h2 className="pt-1 text-xs font-extrabold tracking-wider text-muted uppercase">
         {dict.resGroupSafetyWarmth}
@@ -1028,16 +1089,18 @@ export function ResourcesTab() {
             printSlot,
           )}
       </section>
+        </div>
+      )}
 
-      {/* Group 3: Generator, Fuel & HOA (OSBB) */}
+      {resSubtab === 'gen' && (
+        <div className="space-y-6">
+      {/* Group 3: Generator, Fuel & Home */}
       <h2 className="pt-1 text-xs font-extrabold tracking-wider text-muted uppercase">
         {dict.resGroupGenFuel}
       </h2>
 
-      {/* 6–7b: Generator/E10, FIFO & Room Cooling — grouped into 1 accordion in Simple mode */}
-      {(() => {
-        const extraTools = (
-          <div className="space-y-4">
+      {/* 6–7b: Generator/E10, FIFO & Room Cooling */}
+      <div className="space-y-4">
       {/* 6 (v2.0): E10 Fuel Rotation & Generator Engine Hours */}
       <details className="surface-card overflow-hidden">
         <summary className="accordion-summary">
@@ -1624,28 +1687,12 @@ export function ResourcesTab() {
           </section>
         );
       })()}
-          </div>
-        );
-        if (!isSimple) return extraTools;
-        return (
-          <details
-            className="surface-card overflow-hidden"
-            open={moreToolsOpen}
-            onToggle={(ev) => setMoreToolsOpen(ev.currentTarget.open)}
-          >
-            <summary className="accordion-summary">
-              <div className="min-w-0 flex-1 font-bold leading-snug">
-                {dict.resMoreToolsAccordionTitle}
-              </div>
-              <span className="accordion-chevron" aria-hidden="true">▾</span>
-            </summary>
-            <div className="accordion-body">{extraTools}</div>
-          </details>
-        );
-      })()}
+      </div>
+        </div>
+      )}
 
-      {/* 7c (v2.5): Unified Lazy OSBB Hub (hidden in Simple mode unless opened via Scenario Router / #preset) */}
-      {(!isSimple || osbbOpen) && (
+      {/* 7c (v2.5): Unified Lazy OSBB Hub (inside For HOA sub-tab) */}
+      {resSubtab === 'osbb' && (
         <details
           id="osbb-hub-section"
           className="surface-card overflow-hidden"
@@ -1678,7 +1725,7 @@ export function ResourcesTab() {
         </details>
       )}
 
-      {/* 8. Official Government & Standards Sources */}
+      {resSubtab === 'water' && (
       <section className="surface-card space-y-2.5 p-5" aria-label={dict.officialSourcesTitle}>
         <h2 className="text-base font-bold">{dict.officialSourcesTitle}</h2>
         <ul className="list-disc space-y-1.5 pl-5 text-sm">
@@ -1709,6 +1756,7 @@ export function ResourcesTab() {
           </li>
         </ul>
       </section>
+      )}
     </div>
   );
 }

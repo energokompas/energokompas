@@ -51,8 +51,8 @@ test.describe('v1.1 & v2.0 Features, Print Card, Official Sources & Adaptive The
     await expect(page.getByText(/FDA \/ USDA «4 \/ 24 \/ 48 год»/i)).toBeVisible();
     await expect(page.getByRole('button', { name: /Друкувати картку \(A4\)/i })).toBeVisible();
 
-    // Expand Simple-mode advanced resources accordion before opening E10 & FIFO
-    await page.getByText(/Додаткові інструменти/i).click();
+    // Switch to Generator & Home sub-tab -> E10 Fuel & FIFO
+    await page.getByRole('button', { name: 'Генератор і дім' }).click();
 
     // E10 Fuel Rotation & Generator hours
     await page.getByText(/Ротація палива \(E10\)/i).click();
@@ -207,11 +207,11 @@ test.describe('v1.1 & v2.0 Features, Print Card, Official Sources & Adaptive The
       page.locator('[data-print-surface="fridge"] svg[aria-label="QR: https://energokompas.org/uk/"]'),
     ).toHaveCount(1);
 
-    // Resources tab: 1-tap 24h tap-water timer + DSanPiN storage hint + collapsed extra tools accordion
+    // Resources tab: 1-tap 24h tap-water timer + DSanPiN storage hint + sub-tab switcher
     await page.getByRole('button', { name: /Позначити: щойно налив воду/i }).click();
     await expect(page.getByText(/Безпечне вікно ще/i)).toBeVisible();
     await expect(page.getByText(/Умови за ДСанПіН/i)).toBeVisible();
-    await expect(page.getByText(/Додаткові інструменти/i)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Генератор і дім' })).toBeVisible();
 
     await page.waitForFunction(() => {
       const raw = window.localStorage.getItem('energokompas:state:v1');
@@ -290,15 +290,16 @@ test.describe('v1.1 & v2.0 Features, Print Card, Official Sources & Adaptive The
     await expect(page.getByText(/Модель іншого тарифу після 30\.04\.2027/i)).toBeVisible();
     await expect(page.getByText(/Підказати частку ночі за приладами/i)).toBeVisible();
 
-    // 4. Resources tab: All-electric burner toggle, Dew Point ISO 13788, Hydroaccumulator 35.1%, E10 Spring conservation
+    // 4. Resources tab -> Water sub-tab All-electric burner toggle + Generator & Home sub-tab (Dew Point ISO 13788, Hydroaccumulator 35.1%)
     await page.getByRole('tab', { name: 'Запаси' }).click();
     await page.getByLabel(/Квартира без газу/i).check();
     await expect(page.getByText(/Пам’ятка ДСНС для пальників у квартирі без газу/i)).toBeVisible();
+    await page.getByRole('button', { name: 'Генератор і дім' }).click();
     await expect(page.getByText(/Точка роси й ризик плісняви \(ISO 13788\)/i)).toBeVisible();
     await expect(page.locator('#hydro-section').getByText(/35\.1 L|35\.1 л \(35\.1%\)/i)).toBeVisible();
 
-    // 5. OSBB Hub: post-compensation toggle & Generator Site Validator
-    await page.locator('#osbb-hub-section > summary').click();
+    // 5. OSBB Hub inside For HOA sub-tab: post-compensation toggle & Generator Site Validator
+    await page.getByRole('tabpanel', { name: 'Запаси' }).getByRole('button', { name: 'Для ОСББ' }).click();
     await page.getByRole('button', { name: /Пост-компенсація/i }).click();
     await expect(page.getByText(/Первинний внесок до компенсації/i)).toBeVisible();
     await page.getByRole('tab', { name: /Звіт генератора/i }).click();

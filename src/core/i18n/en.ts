@@ -745,4 +745,21 @@ export const en: TranslationDict = {
     '1. Wait ~5 min for mains voltage (~230 V) to stabilize before reconnecting sensitive loads.\n2. Confirm portable space heaters and irons remain unplugged.\n3. Reconnect the gas boiler or critical controls first, then refrigerator, then high-wattage loads one by one.\n4. Set the charging station to recharge without overloading the branch circuit.',
   printPackFooterNote:
     'Educational reference material (AS IS, Apache-2.0). Zero ads, zero data collection · energokompas.org',
+  navGuidesShort: 'Guides',
+  navPrintPack: 'Print A4',
+  guidesAllCta: 'All 30 guides',
+  guidesOfflineStripTitle: 'Knowledge Base: 30 Offline Guides (0 KB JS)',
+  resSubtabWater: 'Water & Fridge',
+  resSubtabGenHome: 'Generator & Home',
+  resSubtabOsbb: 'For HOA',
+  guidesHubAllClusters: 'Topics:',
+  guidesHubSubtitle:
+    'Browse topics or guides below — zero-JS reference notes with formulas, safety checklists, and calculator presets.',
+  clusterOsbb: 'HOA & Building',
+  clusterBoiler: 'Boiler, UPS & 230V',
+  clusterWater: 'Water, Fridge & Frost',
+  clusterTariff: 'Tariffs, Battery & 12V DC',
+  cluster60plus: 'Family 60+, Comms & Care',
+  clusterGenerator: 'Generator & E10 Fuel',
+  clusterSolar: 'Solar & Net Billing',
 };

@@ -253,11 +253,12 @@ function AppShellInner() {
     };
   }, []);
 
+  const currentTab: ActiveTab = state.activeTab === 'guides' ? 'energy' : state.activeTab;
+
   const tabs: ReadonlyArray<{ readonly id: ActiveTab; readonly label: string; readonly icon: string }> = [
     { id: 'energy', label: dict.tabEnergy, icon: '#ic-bolt' },
     { id: 'tariffs', label: dict.tabTariffs, icon: '#ic-tariff' },
     { id: 'resources', label: dict.tabResources, icon: '#ic-water' },
-    { id: 'guides', label: dict.tabGuides, icon: '#ic-book' },
   ];
 
   const handleTabKeyDown = (ev: KeyboardEvent<HTMLButtonElement>, idx: number) => {
@@ -291,7 +292,7 @@ function AppShellInner() {
           <BottleneckStrip />
         </div>
 
-        <main id="main-content" className="mx-auto w-full max-w-4xl flex-1 space-y-2.5 px-3 py-2.5 sm:space-y-5 sm:px-4 sm:py-5">
+        <main id="main-content" className="mx-auto w-full max-w-6xl flex-1 space-y-3 px-3 py-3 sm:space-y-5 sm:px-4 sm:py-5">
           {showIosItpBanner && (
             <AlertBanner tier="warn" badge={dict.alertBadgeWarn} title={dict.iosItpTitle}>
               <div className="space-y-2.5">
@@ -558,14 +559,14 @@ function AppShellInner() {
             </section>
           ) : (
             <>
-              {/* Primary 4-Tab Navigation: pill-track */}
+              {/* Primary 3-Tab Navigation: pill-track */}
               <nav
                 role="tablist"
                 aria-label={dict.siteName}
                 className="primary-tablist"
               >
                 {tabs.map((tab, idx) => {
-                  const active = state.activeTab === tab.id;
+                  const active = currentTab === tab.id;
                   return (
                     <button
                       key={tab.id}
@@ -616,11 +617,11 @@ function AppShellInner() {
               </details>
 
               <div
-                id={`panel-${state.activeTab}`}
+                id={`panel-${currentTab}`}
                 role="tabpanel"
-                aria-labelledby={`tab-${state.activeTab}`}
+                aria-labelledby={`tab-${currentTab}`}
               >
-                {state.activeTab === 'energy' && (
+                {currentTab === 'energy' && (
                   <EnergyTab isParentsScenario={activeScenario === 'parents'} />
                 )}
                 <TabErrorBoundary title={dict.lazyErrorTitle} retryLabel={dict.lazyErrorRetry}>
@@ -637,12 +638,17 @@ function AppShellInner() {
                       </div>
                     }
                   >
-                    {state.activeTab === 'tariffs' && <TariffsTab />}
-                    {state.activeTab === 'resources' && <ResourcesTab />}
-                    {state.activeTab === 'guides' && <GuidesTab />}
+                    {currentTab === 'tariffs' && <TariffsTab />}
+                    {currentTab === 'resources' && <ResourcesTab />}
                   </Suspense>
                 </TabErrorBoundary>
               </div>
+
+              <TabErrorBoundary title={dict.lazyErrorTitle} retryLabel={dict.lazyErrorRetry}>
+                <Suspense fallback={null}>
+                  <GuidesTab />
+                </Suspense>
+              </TabErrorBoundary>
             </>
           )}
         </main>

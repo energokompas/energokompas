@@ -38,6 +38,9 @@ const {
 
 const canonicalUrl = `${SITE_URL}${canonicalPath}`;
 const ogImageUrl = `${SITE_URL}${ogImagePath}`;
+const isGuidesRoute = routeSuffix.startsWith('/guides');
+const isPrintPackRoute = routeSuffix === '/print-pack/';
+const isHomeRoute = routeSuffix === '/';
 const antiFoucScript = allowScripts
   ? `try{var s=localStorage.getItem('${STORAGE_KEY}');if(s){if(s.indexOf('"high-contrast-light"')!==-1){document.documentElement.setAttribute('data-theme','high-contrast-light');}if(s.indexOf('"fontScale":"lg"')!==-1){document.documentElement.setAttribute('data-font-scale','lg');}}else if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches){document.documentElement.setAttribute('data-theme','high-contrast-light');}}catch(e){}`
   : null;
@@ -85,7 +88,7 @@ const antiFoucScript = allowScripts
 
     {showStaticHeader && (
       <header class="chrome-bar sticky top-0 z-30 px-2 sm:px-4">
-        <div class="mx-auto flex h-16 max-w-4xl items-center justify-between gap-1 sm:gap-2">
+        <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2">
           <a
             href={`/${dict.locale}/`}
             class="tap-target inline-flex min-w-0 items-center gap-1 font-bold tracking-tight text-[var(--text-primary)] no-underline sm:gap-2"
@@ -98,9 +101,45 @@ const antiFoucScript = allowScripts
             <span class="truncate text-[12px] font-bold tracking-tight min-[390px]:text-[13px] sm:text-base sm:font-extrabold">{dict.siteName}</span>
           </a>
 
+          <!-- Desktop Center Navigation (>= 768px) -->
+          <nav aria-label={dict.siteName} class="hidden items-center gap-1.5 md:flex">
+            <a
+              href={`/${dict.locale}/`}
+              aria-current={isHomeRoute ? 'page' : undefined}
+              class={isHomeRoute ? 'header-nav-link header-nav-link-active' : 'header-nav-link'}
+            >
+              {dict.navCalculator}
+            </a>
+            <a
+              href={`/${dict.locale}/guides/`}
+              aria-current={isGuidesRoute ? 'page' : undefined}
+              class={isGuidesRoute ? 'header-nav-guides header-nav-guides-active' : 'header-nav-guides'}
+            >
+              <svg
+                class={
+                  isGuidesRoute
+                    ? 'h-4 w-4 shrink-0 text-[var(--accent-on-primary)]'
+                    : 'h-4 w-4 shrink-0 text-[var(--accent-primary)]'
+                }
+                aria-hidden="true"
+              >
+                <use href="#ic-book" />
+              </svg>
+              <span>{dict.navGuidesShort}</span>
+              <span class="header-nav-badge">30</span>
+            </a>
+            <a
+              href={`/${dict.locale}/print-pack/`}
+              aria-current={isPrintPackRoute ? 'page' : undefined}
+              class={isPrintPackRoute ? 'header-nav-link header-nav-link-active' : 'header-nav-link'}
+            >
+              {dict.navPrintPack}
+            </a>
+          </nav>
+
           <div class="flex shrink-0 items-center gap-1 sm:gap-2">
             <!-- Desktop 0-JS Language Dropdown -->
-            <details class="relative hidden sm:block">
+            <details class="relative hidden md:block">
               <summary
                 aria-label={`${dict.langLabel}: ${dict.locale.toUpperCase()}`}
                 class="header-icon-btn"
@@ -155,14 +194,14 @@ const antiFoucScript = allowScripts
               </label>
             </div>
 
-            <!-- Mobile 0-JS Burger Menu (< 640px) -->
-            <details class="relative sm:hidden">
+            <!-- Mobile 0-JS Burger Menu (< 768px) -->
+            <details class="relative md:hidden">
               <summary aria-label={dict.menuOpenLabel} class="header-icon-btn px-0">
                 <svg class="h-5 w-5" aria-hidden="true">
                   <use href="#ic-menu" />
                 </svg>
               </summary>
-              <div class="header-popover min-w-[230px] space-y-2 p-3">
+              <div class="header-popover min-w-[240px] space-y-2 p-3">
                 <div class="px-1 text-xs font-bold uppercase tracking-wider text-muted">
                   {dict.langLabel}
                 </div>
@@ -185,9 +224,24 @@ const antiFoucScript = allowScripts
                     </a>
                   ))}
                 </nav>
-                <div class="grid gap-1 border-t border-[var(--border-hairline)] pt-2">
+                <div class="grid gap-1.5 border-t border-[var(--border-hairline)] pt-2">
                   <a href={`/${dict.locale}/`} class="header-popover-item">
                     {dict.navCalculator}
+                  </a>
+                  <a
+                    href={`/${dict.locale}/guides/`}
+                    class="header-nav-guides w-full justify-between"
+                  >
+                    <span class="inline-flex items-center gap-2">
+                      <svg class="h-4 w-4 shrink-0 text-[var(--accent-primary)]" aria-hidden="true">
+                        <use href="#ic-book" />
+                      </svg>
+                      <span>{dict.navGuidesShort}</span>
+                    </span>
+                    <span class="header-nav-badge">30</span>
+                  </a>
+                  <a href={`/${dict.locale}/print-pack/`} class="header-popover-item">
+                    {dict.navPrintPack}
                   </a>
                   <a href={`/${dict.locale}/about/`} class="header-popover-item">
                     {dict.navAbout}
@@ -204,7 +258,7 @@ const antiFoucScript = allowScripts
     )}
 
     {showStaticHeader ? (
-      <main id="main-content" class="mx-auto w-full max-w-4xl flex-1 px-4 py-6">
+      <main id="main-content" class="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
         <slot />
       </main>
     ) : (

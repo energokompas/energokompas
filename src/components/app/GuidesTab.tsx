@@ -49,16 +49,19 @@ export function GuidesTab() {
         window.caches.open(CACHE_NAMES.guidesSvg),
         window.caches.open(CACHE_NAMES.staticPages),
       ]);
-      // Ensure locale index + guides-meta.json are cached for cold offline switching
-      const metaUrl = `/${dict.locale}/guides-meta.json`;
-      try {
-        const metaResp = await fetch(metaUrl, { credentials: 'same-origin' });
-        if (metaResp.ok) {
-          await guidesCache.put(metaUrl, metaResp.clone());
-        }
-      } catch {
-        // Ignore if already offline
-      }
+      // Ensure locale index, guides hub & guides-meta.json are cached for cold offline switching
+      await Promise.all(
+        [`/${dict.locale}/guides-meta.json`, `/${dict.locale}/guides/`].map(async (url) => {
+          try {
+            const resp = await fetch(url, { credentials: 'same-origin' });
+            if (resp.ok) {
+              await guidesCache.put(url, resp.clone());
+            }
+          } catch {
+            // Ignore if already offline
+          }
+        }),
+      );
 
       let savedArticles = 0;
       const BATCH_SIZE = 5;
@@ -86,22 +89,25 @@ export function GuidesTab() {
         setCachedCount(savedArticles);
       }
       await Promise.all(
-        [`/${dict.locale}/`, `/${dict.locale}/privacy/`, `/${dict.locale}/about/`].map(
-          async (staticUrl) => {
-            try {
-              const staticResp = await fetch(staticUrl, { credentials: 'same-origin' });
-              if (staticResp.ok) {
-                const targetCache =
-                  staticUrl === `/${dict.locale}/`
-                    ? await window.caches.open(CACHE_NAMES.locales)
-                    : staticCache;
-                await targetCache.put(staticUrl, staticResp.clone());
-              }
-            } catch {
-              // Ignore optional static page errors
+        [
+          `/${dict.locale}/`,
+          `/${dict.locale}/privacy/`,
+          `/${dict.locale}/about/`,
+          `/${dict.locale}/print-pack/`,
+        ].map(async (staticUrl) => {
+          try {
+            const staticResp = await fetch(staticUrl, { credentials: 'same-origin' });
+            if (staticResp.ok) {
+              const targetCache =
+                staticUrl === `/${dict.locale}/`
+                  ? await window.caches.open(CACHE_NAMES.locales)
+                  : staticCache;
+              await targetCache.put(staticUrl, staticResp.clone());
             }
-          },
-        ),
+          } catch {
+            // Ignore optional static page errors
+          }
+        }),
       );
       setCachedCount(savedArticles);
       setCacheState('done');
@@ -110,59 +116,70 @@ export function GuidesTab() {
     }
   };
 
+  const featured = guides.slice(0, 3);
+
   return (
-    <div className="space-y-6">
-      <header className="space-y-1.5">
-        <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-          {dict.guidesTitle}
-        </h1>
-        <p className="text-base leading-relaxed text-muted">{dict.guidesSubtitle}</p>
-      </header>
-
-      <div className="flex flex-wrap items-center gap-3">
-        <button
-          type="button"
-          onClick={handleSaveAllOffline}
-          disabled={cacheState === 'saving' || guides.length === 0}
-          className="btn-primary text-sm"
-        >
-          <svg className="h-5 w-5" aria-hidden="true">
-            <use href="#ic-book" />
-          </svg>
-          <span>
-            {cacheState === 'saving'
-              ? `${dict.guidesSavingOffline} (${cachedCount}/${guides.length})`
-              : dict.guidesSaveOfflineBtn}
+    <section
+      className="surface-card flex flex-col gap-3 p-4 sm:p-5"
+      aria-labelledby="guides-offline-strip-heading"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="step-badge" aria-hidden="true">
+            <svg className="h-4 w-4" aria-hidden="true">
+              <use href="#ic-book" />
+            </svg>
           </span>
-        </button>
+          <div className="min-w-0">
+            <h2 id="guides-offline-strip-heading" className="text-sm font-extrabold sm:text-base">
+              {dict.guidesOfflineStripTitle}
+            </h2>
+          </div>
+        </div>
 
-        {cacheState === 'done' && (
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleSaveAllOffline}
+            disabled={cacheState === 'saving' || guides.length === 0}
+            className="btn-primary px-3.5 text-xs sm:text-sm"
+          >
+            <span>
+              {cacheState === 'saving'
+                ? `${dict.guidesSavingOffline} (${cachedCount}/${guides.length})`
+                : dict.guidesSaveOfflineBtn}
+            </span>
+          </button>
+          <a href={`/${dict.locale}/guides/`} className="btn-secondary px-3.5 text-xs sm:text-sm">
+            <span>{dict.guidesAllCta} →</span>
+          </a>
+        </div>
+      </div>
+
+      {cacheState === 'done' && (
+        <div className="flex items-center">
           <span role="status" aria-live="polite" className="status-pill-ok text-xs sm:text-sm">
             ✓ {dict.guidesSavedOffline} ({cachedCount}/{guides.length})
           </span>
-        )}
-      </div>
+        </div>
+      )}
 
-      <div className="grid gap-4">
-        {guides.map((guide, idx) => (
-          <article key={guide.slugKey} className="surface-card space-y-3 p-5 sm:p-6">
-            <div className="flex items-start gap-3">
-              <span className="step-badge" aria-hidden="true">
-                {idx + 1}
+      {featured.length > 0 && (
+        <div className="grid gap-2 border-t border-[var(--border-hairline)] pt-3 md:grid-cols-3">
+          {featured.map((guide) => (
+            <a
+              key={guide.slugKey}
+              href={guide.href}
+              className="surface-elevated tap-target flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs font-semibold text-[var(--text-primary)] no-underline hover:border-[var(--accent-primary)] sm:text-sm"
+            >
+              <span className="line-clamp-2">{guide.title}</span>
+              <span aria-hidden="true" className="shrink-0 text-[var(--accent-primary)]">
+                →
               </span>
-              <div className="space-y-1.5">
-                <h2 className="text-lg font-bold leading-snug sm:text-xl">{guide.title}</h2>
-                <p className="text-sm leading-relaxed text-muted">{guide.description}</p>
-              </div>
-            </div>
-            <div className="pl-11">
-              <a href={guide.href} className="btn-secondary text-sm">
-                <span>{dict.guidesOpenCta} →</span>
-              </a>
-            </div>
-          </article>
-        ))}
-      </div>
-    </div>
+            </a>
+          ))}
+        </div>
+      )}
+    </section>
   );
 }

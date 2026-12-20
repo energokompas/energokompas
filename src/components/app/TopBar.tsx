@@ -123,7 +123,7 @@ export function TopBar({ swNeedRefresh, onUpdateApp, onCheckSwUpdate }: TopBarPr
   return (
     <>
       <header className="chrome-bar px-2 sm:px-4">
-        <div className="mx-auto flex h-16 max-w-4xl items-center justify-between gap-1 sm:gap-2">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2">
           {/* Left: Compact Brand Lockup + Unified Smart Status Slot */}
           <div className="flex min-w-0 items-center gap-1 sm:gap-2">
             <a
@@ -184,10 +184,27 @@ export function TopBar({ swNeedRefresh, onUpdateApp, onCheckSwUpdate }: TopBarPr
             )}
           </div>
 
+          {/* Center: Unified Top-Level Navigation (>= 768px) with highlighted Guides (30) */}
+          <nav aria-label={dict.siteName} className="hidden items-center gap-1.5 md:flex">
+            <a href={`/${dict.locale}/`} aria-current="page" className="header-nav-link header-nav-link-active">
+              {dict.navCalculator}
+            </a>
+            <a href={`/${dict.locale}/guides/`} className="header-nav-guides">
+              <svg className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" aria-hidden="true">
+                <use href="#ic-book" />
+              </svg>
+              <span>{dict.navGuidesShort}</span>
+              <span className="header-nav-badge">30</span>
+            </a>
+            <a href={`/${dict.locale}/print-pack/`} className="header-nav-link">
+              {dict.navPrintPack}
+            </a>
+          </nav>
+
           {/* Right: Clean Controls (Desktop: Lang Dropdown + 1-Button Theme; Mobile: Theme + Burger) */}
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-            {/* Desktop Language Dropdown (>= 640px) */}
-            <div ref={langWrapRef} className="relative hidden sm:block">
+            {/* Desktop Language Dropdown (>= 768px) */}
+            <div ref={langWrapRef} className="relative hidden md:block">
               <button
                 type="button"
                 onClick={() => setLangOpen((o) => !o)}
@@ -264,14 +281,14 @@ export function TopBar({ swNeedRefresh, onUpdateApp, onCheckSwUpdate }: TopBarPr
               <span className="hidden text-xs font-semibold sm:inline">{nextThemeLabel}</span>
             </button>
 
-            {/* Mobile Burger Menu Button (< 640px, 48x48px) */}
+            {/* Mobile Burger Menu Button (< 768px, 48x48px) */}
             <button
               type="button"
               onClick={() => setMobileMenuOpen((o) => !o)}
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-nav-drawer"
               aria-label={mobileMenuOpen ? dict.menuCloseLabel : dict.menuOpenLabel}
-              className="header-icon-btn px-0 sm:hidden"
+              className="header-icon-btn px-0 md:hidden"
             >
               <svg className="h-5 w-5" aria-hidden="true">
                 <use href={mobileMenuOpen ? '#ic-close' : '#ic-menu'} />
@@ -281,12 +298,12 @@ export function TopBar({ swNeedRefresh, onUpdateApp, onCheckSwUpdate }: TopBarPr
         </div>
       </header>
 
-      {/* Mobile Burger Menu Drawer (< 640px) — Languages + Page Links */}
+      {/* Mobile Burger Menu Drawer (< 768px) — Navigation + Languages + Page Links */}
       {mobileMenuOpen && (
         <section
           id="mobile-nav-drawer"
           aria-label={dict.menuOpenLabel}
-          className="border-b-2 border-[var(--accent-primary)] bg-[var(--bg-surface)] px-4 py-4 sm:hidden"
+          className="border-b-2 border-[var(--accent-primary)] bg-[var(--bg-surface)] px-4 py-4 md:hidden"
         >
           <div className="space-y-3">
             <div className="space-y-1.5">
@@ -331,6 +348,18 @@ export function TopBar({ swNeedRefresh, onUpdateApp, onCheckSwUpdate }: TopBarPr
             </div>
 
             <div className="flex flex-wrap gap-2 border-t border-[var(--border-hairline)] pt-3 text-sm">
+              <a href={`/${dict.locale}/guides/`} className="header-nav-guides w-full justify-between">
+                <span className="inline-flex items-center gap-2">
+                  <svg className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" aria-hidden="true">
+                    <use href="#ic-book" />
+                  </svg>
+                  <span>{dict.navGuidesShort}</span>
+                </span>
+                <span className="header-nav-badge">30</span>
+              </a>
+              <a href={`/${dict.locale}/print-pack/`} className="btn-secondary w-full text-xs">
+                {dict.navPrintPack}
+              </a>
               <a href={`/${dict.locale}/about/`} className="btn-secondary flex-1 text-xs">
                 {dict.navAbout}
               </a>

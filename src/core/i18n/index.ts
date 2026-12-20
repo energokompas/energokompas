@@ -16,7 +16,6 @@ const STATIC_ONLY_KEY_SET: ReadonlySet<string> = new Set<StaticOnlyKeys>([
   'ogLocale',
   'siteTagline',
   'skipToContent',
-  'navCalculator',
   'themeLabel',
   'guidesCalcPresetCta',
   'guidesBackToApp',
@@ -77,6 +76,15 @@ const STATIC_ONLY_KEY_SET: ReadonlySet<string> = new Set<StaticOnlyKeys>([
   'printPackReturnHeading',
   'printPackReturnItems',
   'printPackFooterNote',
+  'guidesHubAllClusters',
+  'guidesHubSubtitle',
+  'clusterOsbb',
+  'clusterBoiler',
+  'clusterWater',
+  'clusterTariff',
+  'cluster60plus',
+  'clusterGenerator',
+  'clusterSolar',
 ]);
 
 export function isLocale(value: string | undefined): value is Locale {

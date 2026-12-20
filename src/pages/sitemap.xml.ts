@@ -15,7 +15,7 @@ export const GET: APIRoute = async () => {
   }
   const slugKeys = [...slugLastMod.keys()].sort();
 
-  const staticRoutes = ['/', '/privacy/', '/about/', '/print-pack/'];
+  const staticRoutes = ['/', '/guides/', '/privacy/', '/about/', '/print-pack/'];
   const allRoutes: Array<{ suffix: string; lastmod: string }> = [
     ...staticRoutes.map((suffix) => ({ suffix, lastmod: STATIC_LASTMOD })),
     ...slugKeys.map((slug) => ({

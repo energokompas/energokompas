@@ -677,6 +677,24 @@ export interface TranslationDict {
   readonly printPackReturnHeading: string;
   readonly printPackReturnItems: string;
   readonly printPackFooterNote: string;
+
+  // v4.1 Header Navigation, Guides Hub & Resources Sub-tabs
+  readonly navGuidesShort: string;
+  readonly navPrintPack: string;
+  readonly guidesAllCta: string;
+  readonly guidesOfflineStripTitle: string;
+  readonly resSubtabWater: string;
+  readonly resSubtabGenHome: string;
+  readonly resSubtabOsbb: string;
+  readonly guidesHubAllClusters: string;
+  readonly guidesHubSubtitle: string;
+  readonly clusterOsbb: string;
+  readonly clusterBoiler: string;
+  readonly clusterWater: string;
+  readonly clusterTariff: string;
+  readonly cluster60plus: string;
+  readonly clusterGenerator: string;
+  readonly clusterSolar: string;
 }
 
 export type StaticOnlyKeys =
@@ -684,7 +702,6 @@ export type StaticOnlyKeys =
   | 'ogLocale'
   | 'siteTagline'
   | 'skipToContent'
-  | 'navCalculator'
   | 'themeLabel'
   | 'guidesCalcPresetCta'
   | 'guidesBackToApp'
@@ -744,7 +761,16 @@ export type StaticOnlyKeys =
   | 'printPackBurnerItems'
   | 'printPackReturnHeading'
   | 'printPackReturnItems'
-  | 'printPackFooterNote';
+  | 'printPackFooterNote'
+  | 'guidesHubAllClusters'
+  | 'guidesHubSubtitle'
+  | 'clusterOsbb'
+  | 'clusterBoiler'
+  | 'clusterWater'
+  | 'clusterTariff'
+  | 'cluster60plus'
+  | 'clusterGenerator'
+  | 'clusterSolar';
 
 export type AppDict = Omit<TranslationDict, StaticOnlyKeys>;
 

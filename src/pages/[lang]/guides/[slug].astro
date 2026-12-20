@@ -68,8 +68,8 @@ const jsonLd = {
         {
           '@type': 'ListItem',
           position: 2,
-          name: dict.guidesTitle,
-          item: `${SITE_URL}/${lang}/`,
+          name: dict.navGuidesShort,
+          item: `${SITE_URL}/${lang}/guides/`,
         },
         {
           '@type': 'ListItem',
@@ -162,9 +162,14 @@ const jsonLd = {
       <a href={calcPresetHref} class="btn-primary text-sm">
         {dict.guidesCalcPresetCta}
       </a>
-      <a href={`/${lang}/`} class="btn-secondary text-sm">
-        {dict.guidesBackToApp}
-      </a>
+      <div class="flex flex-wrap gap-2">
+        <a href={`/${lang}/guides/`} class="btn-secondary text-sm">
+          ← {dict.guidesAllCta}
+        </a>
+        <a href={`/${lang}/`} class="btn-secondary text-sm">
+          {dict.guidesBackToApp}
+        </a>
+      </div>
     </div>
 
     <section class="surface-card flex flex-col gap-3 p-5" aria-labelledby="sources-heading">

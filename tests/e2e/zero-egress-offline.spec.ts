@@ -36,6 +36,7 @@ test.describe('Zero Network Egress, Hardened _headers, #preset= Scrub & Offline 
       '/uk/',
       '/ru/',
       '/en/',
+      '/uk/guides/',
       '/uk/privacy/',
       '/uk/about/',
       '/uk/print-pack/',
@@ -160,8 +161,7 @@ test.describe('Zero Network Egress, Hardened _headers, #preset= Scrub & Offline 
     });
     await page.reload({ waitUntil: 'networkidle' });
 
-    // Open Guides tab and save all guides offline
-    await page.getByRole('tab', { name: 'Поради' }).click();
+    // Save all 30 guides & hub offline via bottom knowledge base strip
     const saveBtn = page.getByRole('button', { name: /Зберегти всі гайди офлайн/i });
     await expect(saveBtn).toBeVisible();
     await saveBtn.click();
@@ -186,7 +186,9 @@ test.describe('Zero Network Egress, Hardened _headers, #preset= Scrub & Offline 
     await expect(page.getByText(/недоступна офлайн/i).first()).toBeVisible();
     await page.keyboard.press('Escape');
 
-    // Open a cached 0-JS guide article while completely offline
+    // Open cached 0-JS guides hub and guide article while completely offline
+    await page.goto('/uk/guides/', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(/Практичні/i);
     await page.goto('/uk/guides/12v-dc-vs-230v-ac-xpon/', { waitUntil: 'domcontentloaded' });
     await expect(page.getByRole('heading', { level: 1 })).toContainText('12V DC');
 

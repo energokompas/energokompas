@@ -61,6 +61,9 @@ export function BottleneckStrip() {
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     dispatch({ type: 'SET_TAB', tab });
+    if (tab === 'resources' && typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('ek:resources-subtab', { detail: 'water' }));
+    }
     window.requestAnimationFrame(() => {
       window.requestAnimationFrame(() => {
         document.getElementById(headingId)?.scrollIntoView({
@@ -109,7 +112,7 @@ export function BottleneckStrip() {
 
   return (
     <section aria-label={dict.bottleneckTitle} className="chrome-bar px-3 py-0.5 sm:px-4">
-      <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 text-xs sm:text-sm">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 text-xs sm:text-sm">
         <span className="hidden shrink-0 font-bold text-muted sm:inline">
           {dict.bottleneckTitle}:
         </span>

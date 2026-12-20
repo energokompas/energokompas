@@ -35,6 +35,10 @@ test.describe('Section 1 — Header: single-row layout, language dropdown, 1-but
     await footerPanel.getByRole('button', { name: 'Закрити налаштування' }).click();
     await expect(footerPanel).toBeHidden();
 
+    // Desktop top nav highlights Guides (30) & Print A4
+    await expect(header.getByRole('link', { name: /Гайди.*30/ })).toBeVisible();
+    await expect(header.getByRole('link', { name: 'Друк A4' })).toBeVisible();
+
     // Language dropdown exposes real <a href hreflang> links (crawlable, no JS select)
     await page.getByRole('button', { name: /Мова/ }).click();
     const langNav = page.getByRole('navigation', { name: 'Мова' });
@@ -73,11 +77,13 @@ test.describe('Section 1 — Header: single-row layout, language dropdown, 1-but
     );
     await expect(page.locator('#water-heading')).toBeVisible();
 
-    // WAI-ARIA tablist roving focus: ArrowRight moves DOM focus to the newly selected tab
+    // WAI-ARIA tablist roving focus across 3 tabs: ArrowRight from Resources wraps to Energy
     const resourcesTab = page.locator('#tab-resources');
     await resourcesTab.focus();
     await page.keyboard.press('ArrowRight');
-    expect(await page.evaluate(() => document.activeElement?.id)).toBe('tab-guides');
+    expect(await page.evaluate(() => document.activeElement?.id)).toBe('tab-energy');
+    await page.keyboard.press('ArrowRight');
+    expect(await page.evaluate(() => document.activeElement?.id)).toBe('tab-tariffs');
     await page.keyboard.press('Home');
     expect(await page.evaluate(() => document.activeElement?.id)).toBe('tab-energy');
 
@@ -216,6 +222,8 @@ test.describe('Section 1 — Header: single-row layout, language dropdown, 1-but
     );
     const drawer = page.locator('#mobile-nav-drawer');
     await expect(drawer.getByRole('link', { name: 'Русский' })).toBeVisible();
+    await expect(drawer.getByRole('link', { name: /Гайди.*30/ })).toBeVisible();
+    await expect(drawer.getByRole('link', { name: 'Друк A4' })).toBeVisible();
     await expect(drawer.getByRole('link', { name: 'Про проєкт' })).toBeVisible();
     await expect(drawer.getByRole('link', { name: 'Приватність (GDPR)' })).toBeVisible();
 
