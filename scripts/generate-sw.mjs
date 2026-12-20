@@ -30,6 +30,10 @@ const { count, size, warnings } = await generateSW({
     'guides-svg/**',
     '**/og/**',
     'og/**',
+    '**/.well-known/**',
+    '.well-known/**',
+    'icons/icon-512.png',
+    'icons/icon-maskable-512.png',
     '**/privacy/**',
     'privacy/**',
     '**/about/**',
@@ -63,6 +67,18 @@ const { count, size, warnings } = await generateSW({
     },
   ],
   runtimeCaching: [
+    {
+      urlPattern: ({ url, sameOrigin }) =>
+        sameOrigin && /^\/icons\/icon-(?:maskable-)?512\.png$/.test(url.pathname),
+      handler: 'CacheFirst',
+      options: {
+        cacheName: 'energokompas-static-v1',
+        expiration: {
+          maxEntries: 8,
+          maxAgeSeconds: 60 * 60 * 24 * 90,
+        },
+      },
+    },
     {
       urlPattern: ({ url, sameOrigin }) =>
         sameOrigin &&

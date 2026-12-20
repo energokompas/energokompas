@@ -1,0 +1,4 @@
+Contact: mailto:privacy@energokompas.org
+Expires: 2027-11-18T00:00:00Z
+Preferred-Languages: uk, en, ru
+Canonical: https://energokompas.org/.well-known/security.txt

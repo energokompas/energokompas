@@ -13,11 +13,13 @@ import { CACHE_NAMES } from '../../core/config/caches.js';
 import { calculateAutonomy } from '../../core/energy/index.js';
 import type { AppDict } from '../../core/i18n/types.js';
 import type { ActiveTab } from '../../core/state/index.js';
+import { encodeSnapshotHash } from '../../core/state/index.js';
 import { evaluateFridgeOutage } from '../../core/v2/index.js';
 import { AlertBanner } from './AlertBanner.js';
 import { BottleneckStrip } from './BottleneckStrip.js';
 import { EnergyTab } from './EnergyTab.js';
 import { FooterSettings } from './FooterSettings.js';
+import { detectInAppWebView } from './inAppWebView.js';
 import { AppProvider, useApp, type GuideCardMeta } from './stateContext.js';
 import { TopBar } from './TopBar.js';
 
@@ -75,6 +77,7 @@ function AppShellInner() {
   const [checkSwUpdateFn, setCheckSwUpdateFn] = useState<(() => void) | null>(null);
   const [showIosItpBanner, setShowIosItpBanner] = useState(false);
   const [showInAppBanner, setShowInAppBanner] = useState(false);
+  const [bannerSnapCopied, setBannerSnapCopied] = useState(false);
   const [emergencyCardOpen, setEmergencyCardOpen] = useState(false);
   const [activeScenario, setActiveScenario] = useState<'apt' | 'parents' | 'osbb'>('apt');
 
@@ -147,7 +150,7 @@ function AppShellInner() {
       // Ignore storage/navigator errors
     }
 
-    if ('TelegramWebviewProxy' in window || 'TelegramWebview' in window) {
+    if (detectInAppWebView()) {
       setShowInAppBanner(true);
     }
 
@@ -268,37 +271,75 @@ function AppShellInner() {
         <main id="main-content" className="mx-auto w-full max-w-4xl flex-1 space-y-2.5 px-3 py-2.5 sm:space-y-5 sm:px-4 sm:py-5">
           {showIosItpBanner && (
             <AlertBanner tier="warn" badge={dict.alertBadgeWarn} title={dict.iosItpTitle}>
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <p className="m-0 min-w-0 flex-1 leading-relaxed">{dict.iosItpBody}</p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowIosItpBanner(false);
-                    try {
-                      window.localStorage.setItem(IOS_ITP_DISMISSED_KEY, '1');
-                    } catch {
-                      // Ignore storage errors
-                    }
-                  }}
-                  className="btn-secondary shrink-0 px-3 text-xs"
-                >
-                  {dict.iosItpDismiss}
-                </button>
+              <div className="space-y-2.5">
+                <p className="m-0 leading-relaxed">{dict.iosItpBody}</p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const url = `${window.location.origin}/${dict.locale}/${encodeSnapshotHash(state)}`;
+                      void navigator.clipboard
+                        ?.writeText(url)
+                        .then(() => {
+                          setBannerSnapCopied(true);
+                          window.setTimeout(() => setBannerSnapCopied(false), 3000);
+                        })
+                        .catch(() => {});
+                    }}
+                    className="btn-secondary shrink-0 px-3 text-xs"
+                    aria-live="polite"
+                  >
+                    {bannerSnapCopied ? dict.familyProfileCopied : dict.copySnapshotSafariBtn}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowIosItpBanner(false);
+                      try {
+                        window.localStorage.setItem(IOS_ITP_DISMISSED_KEY, '1');
+                      } catch {
+                        // Ignore storage errors
+                      }
+                    }}
+                    className="btn-secondary shrink-0 px-3 text-xs"
+                  >
+                    {dict.iosItpDismiss}
+                  </button>
+                </div>
               </div>
             </AlertBanner>
           )}
 
           {showInAppBanner && (
             <AlertBanner tier="info" badge={dict.alertBadgeInfo} title={dict.inAppBrowserTitle}>
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <p className="m-0 min-w-0 flex-1 leading-relaxed">{dict.inAppBrowserBody}</p>
-                <button
-                  type="button"
-                  onClick={() => setShowInAppBanner(false)}
-                  className="btn-secondary shrink-0 px-3 text-xs"
-                >
-                  {dict.inAppBrowserDismiss}
-                </button>
+              <div className="space-y-2.5">
+                <p className="m-0 leading-relaxed">{dict.inAppBrowserBody}</p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const url = `${window.location.origin}/${dict.locale}/${encodeSnapshotHash(state)}`;
+                      void navigator.clipboard
+                        ?.writeText(url)
+                        .then(() => {
+                          setBannerSnapCopied(true);
+                          window.setTimeout(() => setBannerSnapCopied(false), 3000);
+                        })
+                        .catch(() => {});
+                    }}
+                    className="btn-secondary shrink-0 px-3 text-xs"
+                    aria-live="polite"
+                  >
+                    {bannerSnapCopied ? dict.familyProfileCopied : dict.copySnapshotSafariBtn}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowInAppBanner(false)}
+                    className="btn-secondary shrink-0 px-3 text-xs"
+                  >
+                    {dict.inAppBrowserDismiss}
+                  </button>
+                </div>
               </div>
             </AlertBanner>
           )}

@@ -264,7 +264,7 @@ export const en: TranslationDict = {
   threeVsTwoNotCheaper: 'No: 2-zone is better (3-zone requires >5× peak usage at night)',
   paybackTitle: 'Approximate 2-zone meter payback',
   meterCostLabel: 'Meter / service cost (UAH)',
-  veteranDiscountLabel: 'DTEK veteran discount (UAH, program through 31.12.2026)',
+  veteranDiscountLabel: 'Discount / compensation (UAH)',
   paybackResultLabel: 'Meter payback period',
   paybackMonthsUnit: 'mo',
   paybackImmediate: '0 mo (free)',
@@ -496,7 +496,7 @@ export const en: TranslationDict = {
   externalNewTab: 'opens in new tab',
   iosItpTitle: 'iOS Safari may clear offline cache after 7 days',
   iosItpBody:
-    'To keep your offline guides and calculations beyond 7 days, first tap Share -> "Add to Home Screen" (or copy a #s= link): iOS does not transfer Safari localStorage into an installed Home Screen PWA.',
+    'To keep your offline guides and calculations beyond 7 days (including under iOS 26), tap Share -> "Add to Home Screen" or copy a #s= link below: iOS isolates Safari localStorage from an installed Home Screen PWA.',
   iosItpDismiss: 'Got it',
   lazyErrorTitle: 'Could not open this tab (a new app update may be available)',
   lazyErrorRetry: 'Reload page',
@@ -560,7 +560,7 @@ export const en: TranslationDict = {
   heatingModeMarginalBtn: 'Excess > 2000 kWh (CMU No. 37)',
   heatingModeCliffBtn: 'Entire volume > 2000 (archive: pre-02.2025)',
   heatingDocsNote:
-    'The 2.64 UAH/kWh rate requires official documentation (electric heating noted in DSO distribution passport or municipal certificate for non-gasified buildings).',
+    'The 2.64 UAH/kWh rate under CMU Resolution No. 37 (17.01.2025) requires official documentation (electric heating noted in DSO distribution passport or municipal certificate for non-gasified buildings).',
   threeZonePeakHint:
     'Math fact: if peak share >= 16.67%, a 3-zone tariff can never beat a 2-zone tariff regardless of night usage.',
   veteranExpiredNote: 'DTEK veteran discount term (until 31.12.2026) has expired — verify renewal with DSO.',
@@ -629,9 +629,9 @@ export const en: TranslationDict = {
     'Local storage is unavailable or full (for example, Private Browsing) — settings stay in memory only until this tab closes.',
   storageEstimatedLabel: 'Offline storage used',
   loadingSectionLabel: 'Loading section…',
-  aboutA11yHeading: 'Voluntary Accessibility Target (EN 301 549 V4.1.1 / DSTU EN 301 549:2022)',
+  aboutA11yHeading: 'Voluntary Accessibility Target (EN 301 549 V3.2.1 / V4.1.1)',
   aboutA11yBody:
-    'Built as a voluntary good-faith target aligning with WCAG 2.1 / 2.2 AA, DSTU EN 301 549:2022, and EN 301 549 V4.1.1 (2026) — without claiming formal statutory certification: dual high-contrast themes (anti-halation Soft Dark #121212 and High-Contrast Light >= 4.5:1), touch targets >= 48×48 px, large text mode (A+), and full keyboard navigation. Every release runs automated Axe (wcag22aa) checks across both themes. If you encounter an accessibility barrier, please write via the email on the Privacy page.',
+    'Built as a voluntary good-faith target aligning with WCAG 2.1 / 2.2 AA, DSTU EN 301 549:2022, and EN 301 549 V3.2.1 / V4.1.1 (2026-09) — without claiming formal statutory certification: dual high-contrast themes (anti-halation Soft Dark #121212 and High-Contrast Light >= 4.5:1), touch targets >= 48×48 px, large text mode (A+), and full keyboard navigation. Every release runs automated Axe (wcag22aa) checks across both themes plus targeted manual checks (full screen-reader certification is outside free FOSS scope). If you encounter an accessibility barrier, please write via the email on the Privacy page.',
   tapWaterTimerTitle: 'Poured Tap Water Timer (24 h, DSanPiN)',
   tapWaterTimerStartBtn: 'Mark: just poured water',
   tapWaterTimerResetBtn: 'Reset timer',
@@ -654,7 +654,10 @@ export const en: TranslationDict = {
     'Tip: if opened inside a messenger app, tap ⋮ (or compass icon) -> Open in browser to keep offline access.',
   inAppBrowserTitle: 'Opened inside a messenger in-app browser',
   inAppBrowserBody:
-    'Telegram/Viber in-app WebViews may clear local settings and offline cache once closed. Tap ⋮ or the browser icon and choose "Open in browser" (Chrome / Safari).',
+    'Viber/Telegram/Facebook in-app WebViews may clear local settings and offline cache once closed and block A4 printing. Tap ⋮ or the browser icon -> "Open in browser" (Chrome / Safari) or copy the #s= link below.',
   inAppBrowserDismiss: 'Got it',
+  webViewPrintBlockedHint:
+    'Messenger in-app browsers usually block the A4 print dialog — tap ⋮ -> "Open in browser" (Chrome / Safari) or copy the #s= link below.',
+  fridgeQrCaption: 'Recalculate offline: energokompas.org',
   resMoreToolsAccordionTitle: 'More tools (generator, fuel, FIFO pantry, room cooling)',
 };

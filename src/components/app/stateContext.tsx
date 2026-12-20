@@ -27,6 +27,7 @@ import {
 } from '../../core/state/index.js';
 import { TARIFF_PRESETS } from '../../core/tariffs/index.js';
 import type { TariffRateSet } from '../../core/tariffs/types.js';
+import { detectInAppWebView } from './inAppWebView.js';
 
 export interface GuideCardMeta {
   readonly slugKey: string;
@@ -266,18 +267,23 @@ export function AppProvider({ dict, guides, children }: AppProviderProps) {
       // Ignore SecurityError / storage access errors -> pure in-memory fallback
     }
 
+    const inWebView = detectInAppWebView();
     const initialPreset = parseHashPreset(window.location.hash);
     if (initialPreset) {
       base = applyPresetToState(base, initialPreset);
       setPresetApplied(true);
       setLastPresetId(initialPreset);
-      window.history.replaceState(null, '', window.location.pathname);
+      if (!inWebView) {
+        window.history.replaceState(null, '', window.location.pathname);
+      }
     } else {
       const snapState = decodeSnapshotHash(window.location.hash, base);
       if (snapState) {
         base = snapState;
         setPresetApplied(true);
-        window.history.replaceState(null, '', window.location.pathname);
+        if (!inWebView) {
+          window.history.replaceState(null, '', window.location.pathname);
+        }
       }
     }
 
@@ -290,7 +296,9 @@ export function AppProvider({ dict, guides, children }: AppProviderProps) {
         dispatch({ type: 'APPLY_PRESET', presetId: nextPreset });
         setPresetApplied(true);
         setLastPresetId(nextPreset);
-        window.history.replaceState(null, '', window.location.pathname);
+        if (!inWebView) {
+          window.history.replaceState(null, '', window.location.pathname);
+        }
         return;
       }
       const nextHash = window.location.hash;
@@ -298,7 +306,9 @@ export function AppProvider({ dict, guides, children }: AppProviderProps) {
       if (testSnap) {
         dispatch({ type: 'APPLY_SNAPSHOT_HASH', hash: nextHash });
         setPresetApplied(true);
-        window.history.replaceState(null, '', window.location.pathname);
+        if (!inWebView) {
+          window.history.replaceState(null, '', window.location.pathname);
+        }
       }
     };
 

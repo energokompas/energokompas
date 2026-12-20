@@ -284,6 +284,64 @@ for (const htmlFile of htmlFiles) {
   }
 }
 
+// 6. SEO <head>, OG Image Size (<= 300 KB) & RFC 9116 security.txt Verification
+for (const loc of ['uk', 'ru', 'en']) {
+  const indexFile = path.join(DIST, loc, 'index.html');
+  if (!fs.existsSync(indexFile)) {
+    fail(`[SEO-HEAD] Missing dist/${loc}/index.html`);
+    continue;
+  }
+  const indexHtml = fs.readFileSync(indexFile, 'utf8');
+  if (!/<link[^>]+rel=["']canonical["']/i.test(indexHtml)) {
+    fail(`[SEO-HEAD] Missing canonical link in dist/${loc}/index.html`);
+  }
+  if (!/<link[^>]+hreflang=["']uk["']/i.test(indexHtml) || !/<link[^>]+hreflang=["']x-default["']/i.test(indexHtml)) {
+    fail(`[SEO-HEAD] Missing hreflang/x-default links in dist/${loc}/index.html`);
+  }
+  if (!/<meta[^>]+property=["']og:image["']/i.test(indexHtml)) {
+    fail(`[SEO-HEAD] Missing og:image meta tag in dist/${loc}/index.html`);
+  }
+}
+
+const ogDir = path.join(DIST, 'og');
+if (!fs.existsSync(ogDir)) {
+  fail('[OG] Missing dist/og directory');
+} else {
+  const ogPngs = fs.readdirSync(ogDir).filter((f) => f.endsWith('.png'));
+  if (ogPngs.length < 3) {
+    fail(`[OG] Expected >= 3 OG PNG cards in dist/og, found ${ogPngs.length}`);
+  }
+  for (const png of ogPngs) {
+    const size = fs.statSync(path.join(ogDir, png)).size;
+    if (size > 300 * 1024) {
+      fail(`[OG] dist/og/${png} exceeds 300 KB limit (${(size / 1024).toFixed(1)} KB)`);
+    }
+  }
+}
+
+const secTxtPath = path.join(DIST, '.well-known', 'security.txt');
+if (!fs.existsSync(secTxtPath)) {
+  fail('[SECURITY-TXT] Missing dist/.well-known/security.txt');
+} else {
+  const secTxt = fs.readFileSync(secTxtPath, 'utf8');
+  const expMatch = /^Expires:\s*(\S+)/m.exec(secTxt);
+  if (!expMatch) {
+    fail('[SECURITY-TXT] Missing Expires field in security.txt');
+  } else {
+    const expMs = Date.parse(expMatch[1]);
+    if (!Number.isFinite(expMs)) {
+      fail(`[SECURITY-TXT] Invalid Expires date: ${expMatch[1]}`);
+    } else {
+      const daysLeft = Math.floor((expMs - Date.now()) / 86_400_000);
+      if (daysLeft <= 0) {
+        fail(`[SECURITY-TXT] security.txt Expires (${expMatch[1]}) has expired!`);
+      } else if (daysLeft < 30) {
+        console.warn(`⚠ [SECURITY-TXT] security.txt expires in ${daysLeft} day(s) — renew soon.`);
+      }
+    }
+  }
+}
+
 if (errors.length > 0) {
   console.error('\nPOSTBUILD QUALITY GATE FAILED:');
   for (const e of errors) console.error('  ✗', e);

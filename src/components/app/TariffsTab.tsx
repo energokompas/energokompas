@@ -38,12 +38,7 @@ export function TariffsTab() {
   });
 
   const matchedPreset = METER_COST_PRESETS.find((p) => p.costUah === t.meterCostUah);
-  const vetMaxUah =
-    t.meterCostUah <= 0
-      ? 0
-      : matchedPreset
-        ? matchedPreset.maxVeteranDiscountUah
-        : t.meterCostUah;
+  const vetMaxUah = t.meterCostUah <= 0 ? 0 : t.meterCostUah;
   const effectiveVetUah = Math.min(t.veteranDiscountUah, vetMaxUah);
 
   const payback = calculateMeterPayback({
@@ -613,10 +608,11 @@ export function TariffsTab() {
                 ? ` (≤ ${vetMaxUah} ${dict.uahUnit})`
                 : ''}
             </label>
-            {vetMaxUah === 0 || veteranExpired ? (
+            {vetMaxUah === 0 ? (
               <input
                 id="pb-vet"
                 type="number"
+                inputMode="decimal"
                 disabled
                 value={0}
                 className="field-input cursor-not-allowed opacity-55"
@@ -636,8 +632,8 @@ export function TariffsTab() {
               />
             )}
             {veteranExpired ? (
-              <p className="mt-1 mb-0 text-[11px] font-semibold text-[var(--warn-title)]">
-                {dict.veteranExpiredNote} {dict.programExpiredBanner}
+              <p className="mt-1 mb-0 text-[11px] text-muted">
+                {dict.veteranExpiredNote}
               </p>
             ) : (
               veteranStatus === 'expiring_soon' && (

@@ -601,6 +601,8 @@ export interface TranslationDict {
   readonly inAppBrowserTitle: string;
   readonly inAppBrowserBody: string;
   readonly inAppBrowserDismiss: string;
+  readonly webViewPrintBlockedHint: string;
+  readonly fridgeQrCaption: string;
   readonly resMoreToolsAccordionTitle: string;
 }
 

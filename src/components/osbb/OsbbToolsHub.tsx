@@ -16,8 +16,9 @@ import {
   type OsbbShareMode,
 } from '../../core/v2/index.js';
 import { AlertBanner } from '../app/AlertBanner.js';
+import { shareOrCopyText } from '../app/inAppWebView.js';
 import { NumericInput } from '../app/NumericInput.js';
-import { triggerScopedPrint } from '../app/printTarget.js';
+import { triggerScopedPrint, type PrintBlockedReason } from '../app/printTarget.js';
 import { useApp } from '../app/stateContext.js';
 
 export type OsbbHubSubTab = 'planner' | 'share' | 'gen';
@@ -50,7 +51,7 @@ export default function OsbbToolsHub({
   const [copiedId, setCopiedId] = useState<'share' | 'gen' | null>(null);
   const [fallbackPreview, setFallbackPreview] = useState<string | null>(null);
   const [transferredNote, setTransferredNote] = useState(false);
-  const [iosPrintBlocked, setIosPrintBlocked] = useState(false);
+  const [printBlockedReason, setPrintBlockedReason] = useState<PrintBlockedReason | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -145,16 +146,15 @@ export default function OsbbToolsHub({
 
   const copyChat = async (kind: 'share' | 'gen', text: string) => {
     setFallbackPreview(null);
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(text);
-        setCopiedId(kind);
-        return;
-      }
-      setFallbackPreview(text);
-    } catch {
-      setFallbackPreview(text);
+    const res = await shareOrCopyText({
+      title: osbbDict.hubTitle,
+      text,
+    });
+    if (res === 'copied' || res === 'shared') {
+      setCopiedId(kind);
+      return;
     }
+    setFallbackPreview(text);
   };
 
   return (
@@ -496,7 +496,7 @@ export default function OsbbToolsHub({
                 <button
                   type="button"
                   onClick={() =>
-                    triggerScopedPrint('osbb-share', () => setIosPrintBlocked(true))
+                    triggerScopedPrint('osbb-share', (reason) => setPrintBlockedReason(reason))
                   }
                   className="btn-secondary text-xs sm:text-sm"
                 >
@@ -506,10 +506,14 @@ export default function OsbbToolsHub({
             </div>
           )}
 
-          {iosPrintBlocked && (
+          {printBlockedReason && (
             <AlertBanner tier="warn" badge={appDict.alertBadgeWarn}>
               <div className="space-y-2">
-                <p className="m-0">{appDict.iosPrintBlockedHint}</p>
+                <p className="m-0">
+                  {printBlockedReason === 'webview'
+                    ? appDict.webViewPrintBlockedHint
+                    : appDict.iosPrintBlockedHint}
+                </p>
                 <button
                   type="button"
                   onClick={() => {
@@ -811,7 +815,9 @@ export default function OsbbToolsHub({
                 </button>
                 <button
                   type="button"
-                  onClick={() => triggerScopedPrint('osbb-gen', () => setIosPrintBlocked(true))}
+                  onClick={() =>
+                    triggerScopedPrint('osbb-gen', (reason) => setPrintBlockedReason(reason))
+                  }
                   className="btn-secondary text-xs sm:text-sm"
                 >
                   {osbbDict.printA4Btn}
@@ -820,10 +826,14 @@ export default function OsbbToolsHub({
             </div>
           )}
 
-          {iosPrintBlocked && (
+          {printBlockedReason && (
             <AlertBanner tier="warn" badge={appDict.alertBadgeWarn}>
               <div className="space-y-2">
-                <p className="m-0">{appDict.iosPrintBlockedHint}</p>
+                <p className="m-0">
+                  {printBlockedReason === 'webview'
+                    ? appDict.webViewPrintBlockedHint
+                    : appDict.iosPrintBlockedHint}
+                </p>
                 <button
                   type="button"
                   onClick={() => {

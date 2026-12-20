@@ -90,6 +90,18 @@ test.describe('Zero Network Egress, Hardened _headers, #preset= Scrub & Offline 
     const swResp = await request.get('/sw.js');
     expect(swResp.status()).toBe(200);
     expect((swResp.headers()['cache-control'] ?? '').toLowerCase()).toContain('no-cache');
+
+    const ogResp = await request.get('/og/home-uk.png');
+    expect(ogResp.status()).toBe(200);
+    expect(ogResp.headers()['cross-origin-resource-policy']).toBe('cross-origin');
+
+    const icon512Resp = await request.get('/icons/icon-512.png');
+    expect(icon512Resp.status()).toBe(200);
+    expect(icon512Resp.headers()['cross-origin-resource-policy']).toBe('cross-origin');
+
+    const secTxtResp = await request.get('/.well-known/security.txt');
+    expect(secTxtResp.status()).toBe(200);
+    expect(await secTxtResp.text()).toContain('mailto:privacy@energokompas.org');
   });
 
   test('applies #preset= hash deep links and immediately scrubs URL hash via history.replaceState', async ({

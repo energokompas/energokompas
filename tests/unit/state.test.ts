@@ -216,9 +216,9 @@ describe('v2.3 Numeric-Only Stateless #s= Snapshot Hash', () => {
 
   it('v2.6: computes active, expiring_soon, and expired program statuses in programs.ts', () => {
     expect(getProgramExpiryStatus('svitlodim_2026_deadline', '2026-12-01')).toBe('active');
-    expect(getProgramExpiryStatus('svitlodim_2026_deadline', '2026-12-11')).toBe('expiring_soon');
-    expect(getProgramExpiryStatus('svitlodim_2026_deadline', '2026-12-20')).toBe('expiring_soon');
-    expect(getProgramExpiryStatus('svitlodim_2026_deadline', '2026-12-21')).toBe('expired');
+    expect(getProgramExpiryStatus('svitlodim_2026_deadline', '2026-12-18')).toBe('expiring_soon');
+    expect(getProgramExpiryStatus('svitlodim_2026_deadline', '2026-12-31')).toBe('expiring_soon');
+    expect(getProgramExpiryStatus('svitlodim_2026_deadline', '2027-01-01')).toBe('expired');
 
     expect(getProgramExpiryStatus('dtek_veteran_discount', '2026-12-11')).toBe('active');
     expect(getProgramExpiryStatus('dtek_veteran_discount', '2026-12-20')).toBe('expiring_soon');

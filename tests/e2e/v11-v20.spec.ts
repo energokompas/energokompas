@@ -180,6 +180,11 @@ test.describe('v1.1 & v2.0 Features, Print Card, Official Sources & Adaptive The
   }) => {
     await page.goto('/uk/', { waitUntil: 'networkidle' });
 
+    // Simple mode hides the 3 duplicate jump anchor buttons until switched to Engineer mode
+    await expect(page.getByRole('button', { name: /Обрати прилади/i })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /Холодильник \/ котел/i })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /Кабель роутера/i })).toHaveCount(0);
+
     // Simple-mode brand-neutral 1-tap preset updates capacity
     await page.getByRole('button', { name: /Котел \+ холодильник/i }).click();
     await expect(page.locator('#en-cap')).toHaveValue('1000');
@@ -198,6 +203,9 @@ test.describe('v1.1 & v2.0 Features, Print Card, Official Sources & Adaptive The
     await page.getByRole('button', { name: 'Батькам 60+' }).click();
     await page.getByRole('tab', { name: 'Запаси' }).click();
     await expect(page.locator('#osbb-hub-section')).toHaveCount(0);
+    await expect(
+      page.locator('[data-print-surface="fridge"] svg[aria-label="QR: https://energokompas.org/uk/"]'),
+    ).toHaveCount(1);
 
     // Resources tab: 1-tap 24h tap-water timer + DSanPiN storage hint + collapsed extra tools accordion
     await page.getByRole('button', { name: /Позначити: щойно налив воду/i }).click();
@@ -231,5 +239,32 @@ test.describe('v1.1 & v2.0 Features, Print Card, Official Sources & Adaptive The
     expect(ldText).toContain('"FAQPage"');
     expect(ldText).toContain('/og/home-uk.png');
     expect(ldText).toContain('#article');
+  });
+
+  test('v3.1.2: universal In-App WebView shield keeps #s= hash and blocks silent window.print()', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      userAgent:
+        'Mozilla/5.0 (Linux; Android 14; Pixel 8 Build/AP1A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/126.0.0.0 Mobile Safari/537.36 Viber/23.0.0.0',
+    });
+    const page = await context.newPage();
+    try {
+      const snapHash = '#s=v1/1500/0/0.9/0.95/0.85/120/2/4/2/0/-10/0/0/1';
+      await page.goto(`/uk/${snapHash}`, { waitUntil: 'networkidle' });
+
+      await expect(page.getByText(/Відкрито у вбудованому браузері месенджера/i)).toBeVisible();
+      await expect(page.locator('#en-cap')).toHaveValue('1500');
+      const currentHash = await page.evaluate(() => window.location.hash);
+      expect(currentHash).toBe(snapHash);
+
+      await page.getByRole('tab', { name: 'Запаси' }).click();
+      await page.getByRole('button', { name: /Друкувати картку \(A4\)/i }).click();
+      await expect(
+        page.getByText(/Вбудований перегляд месенджера зазвичай блокує діалог друку A4/i),
+      ).toBeVisible();
+    } finally {
+      await context.close();
+    }
   });
 });

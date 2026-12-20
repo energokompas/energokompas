@@ -448,7 +448,8 @@ Inputs: `{ events: IcsEventInput[], dtstampUtc: string }` where each event has `
 4. **HOA (OSBB) Rough Daily Backup Estimator (`estimateOsbbBackupNeeds` in `src/core/v2/`):**
    - Educational rough daily energy estimator (`kWh/day`, suggested battery `kWh` at `DoD 0.85`, `eff 0.88`) for heating pumps, water booster pumps (duty cycle), stairwell LED lighting, and hallway comms. Zero 230 V wiring diagrams, zero cable sizing, zero elevator automation.
 5. **Unified `validUntil` Program Registry (`src/core/config/programs.ts`):**
-   - Central registry for timed programs (`kmu_483_tariff`: `2027-04-30`, `dtek_veteran_discount`: `2026-12-31`, `svitlodim_2026_deadline`: `2026-12-20`) with deterministic `isProgramExpired(id, todayIso)`.
+   - Central registry for timed programs (`kmu_483_tariff`: `2027-04-30`, `dtek_veteran_discount`: `2026-12-31`, `svitlodim_2026_deadline`: `2026-12-31`) with deterministic `isProgramExpired(id, todayIso)`.
+   - KMU Resolution No. 37 of `17.01.2025` sets marginal electric heating calculation (`2.64` on first `2000 kWh`, `4.32` on excess). The 2-zone meter discount input (`0..meterCostUah`) remains editable as a universal discount/compensation field even after `2026-12-31`.
 
 ### 5.9 Green Zone `v2.5` OSBB Hub Modules (`src/core/v2/`)
 

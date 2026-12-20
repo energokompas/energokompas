@@ -24,6 +24,7 @@ import { AlertBanner } from './AlertBanner.js';
 import { EnergyCableBoilerSection } from './EnergyCableBoilerSection.js';
 import { EnergyV2Accordions } from './EnergyV2Accordions.js';
 import { FormulaDetails } from './FormulaDetails.js';
+import { shareOrCopyText } from './inAppWebView.js';
 import { ModeTabs } from './ModeTabs.js';
 import { NumericInput } from './NumericInput.js';
 import { SmartAccordion } from './SmartAccordion.js';
@@ -359,37 +360,37 @@ export function EnergyTab({
           </div>
         </div>
 
-        <div className="grid gap-2 sm:grid-cols-3">
-          <button
-            type="button"
-            onClick={() => scrollSmoothTo('acdc-heading', 'en-acload')}
-            className="btn-secondary px-3 py-2 text-xs sm:text-sm"
-          >
-            {dict.jumpChangeLoad}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              if (isSimple) dispatch({ type: 'SET_UI_MODE', uiMode: 'expert' });
-              setOpenInvSeq((n) => n + 1);
-              window.setTimeout(() => scrollSmoothTo('acc-inverter'), 40);
-            }}
-            className="btn-secondary px-3 py-2 text-xs sm:text-sm"
-          >
-            {dict.jumpCheckFridge}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              if (isSimple) dispatch({ type: 'SET_UI_MODE', uiMode: 'expert' });
-              setOpenCableSeq((n) => n + 1);
-              window.setTimeout(() => scrollSmoothTo('acc-cable'), 40);
-            }}
-            className="btn-secondary px-3 py-2 text-xs sm:text-sm"
-          >
-            {dict.jumpCheckCable}
-          </button>
-        </div>
+        {!isSimple && (
+          <div className="grid gap-2 sm:grid-cols-3">
+            <button
+              type="button"
+              onClick={() => scrollSmoothTo('acdc-heading', 'en-acload')}
+              className="btn-secondary px-3 py-2 text-xs sm:text-sm"
+            >
+              {dict.jumpChangeLoad}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setOpenInvSeq((n) => n + 1);
+                window.setTimeout(() => scrollSmoothTo('acc-inverter'), 40);
+              }}
+              className="btn-secondary px-3 py-2 text-xs sm:text-sm"
+            >
+              {dict.jumpCheckFridge}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setOpenCableSeq((n) => n + 1);
+                window.setTimeout(() => scrollSmoothTo('acc-cable'), 40);
+              }}
+              className="btn-secondary px-3 py-2 text-xs sm:text-sm"
+            >
+              {dict.jumpCheckCable}
+            </button>
+          </div>
+        )}
 
         {usable.chargeBlocked && (
           <AlertBanner tier="danger" badge={dict.alertBadgeDanger}>
@@ -980,13 +981,15 @@ export function EnergyTab({
                 introText: dict.sendParentsViberIntro,
                 openInBrowserHint: dict.sendParentsOpenBrowserHint,
               });
-              void navigator.clipboard
-                ?.writeText(msg)
-                .then(() => {
+              void shareOrCopyText({
+                title: dict.siteName,
+                text: msg,
+              }).then((res) => {
+                if (res === 'copied' || res === 'shared') {
                   setViberCopied(true);
                   window.setTimeout(() => setViberCopied(false), 3000);
-                })
-                .catch(() => {});
+                }
+              });
             }}
             className="btn-primary w-full justify-center py-3 text-sm font-bold"
             aria-live="polite"
