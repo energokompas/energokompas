@@ -81,7 +81,7 @@ describe('State Hardening, JSON Import Security & #preset= Validation', () => {
     const res = importAppStateJson(weird, '2026-11-25');
     expect(res.ok).toBe(true);
     if (res.ok) {
-      expect(res.state.theme).toBe('oled-dark');
+      expect(res.state.theme).toBe('high-contrast-light');
       expect(res.state.energy.chemistry).toBe('LiFePO4');
       expect(res.state.energy.capacityWh).toBe(50_000);
       expect(res.state.energy.dod).toBe(0.1);

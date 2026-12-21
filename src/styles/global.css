@@ -2,66 +2,7 @@
 
 :root {
   --sticky-strip-h: 54px;
-  /* v5.0 Soft Dark (#121212 / #F1F5F9) — Apple/Wise 60/30/10 + Anti-Halation for 60+ */
-  --bg-page: #121212;
-  --bg-chrome: #161920;
-  --bg-surface: #191c23;
-  --bg-elevated: #222631;
-  --bg-chip: #2b303d;
-  --bg-input: #13161d;
-
-  --text-primary: #f1f5f9;
-  --text-muted: #9ca7b8;
-
-  /* Monochrome active controls (high-contrast chalk on dark) */
-  --control-active-bg: #f1f5f9;
-  --control-active-fg: #0f172a;
-  --control-active-hover: #ffffff;
-  --control-tint: rgba(241, 245, 249, 0.08);
-
-  /* 10% Brand Accent — reserved for Hero 12V highlight, primary CTA & Guides badge */
-  --accent-primary: #38bdf8;
-  --accent-primary-hover: #7dd3fc;
-  --accent-on-primary: #061826;
-  --accent-link: #7dd3fc;
-  --accent-tint: rgba(56, 189, 248, 0.11);
-
-  --border-hairline: rgba(255, 255, 255, 0.08);
-  --border-subtle: #526075;
-  --border-control: #526075;
-  --border-strong: #94a3b8;
-
-  --card-highlight: rgba(255, 255, 255, 0.06);
-  --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.34);
-  --shadow-elevated: 0 1px 4px rgba(0, 0, 0, 0.24);
-  --shadow-tab: 0 2px 8px rgba(0, 0, 0, 0.38);
-  --focus-ring: #facc15;
-
-  --danger-bg: #291316;
-  --danger-border: #f87171;
-  --danger-text: #fecaca;
-  --danger-title: #fca5a5;
-
-  --warn-bg: #251e10;
-  --warn-border: #fbbf24;
-  --warn-text: #f1f5f9;
-  --warn-title: #fde68a;
-
-  --info-bg: #132232;
-  --info-border: #38bdf8;
-  --info-text: #e2e8f0;
-  --info-title: #bae6fd;
-
-  --ok-bg: #0b2619;
-  --ok-border: #4ade80;
-  --ok-text: #bbf7d0;
-
-  color-scheme: dark;
-}
-
-/* v5.0 High-Contrast Light (#F4F5F7 / #FFFFFF / Ink #0F172A) */
-:root[data-theme="high-contrast-light"],
-:root:has(#css-theme-light:checked) {
+  /* v5.0 Default Theme: High-Contrast Light (#F4F5F7 / #FFFFFF / Ink #0F172A) */
   --bg-page: #f4f5f7;
   --bg-chrome: #ffffff;
   --bg-surface: #ffffff;
@@ -78,7 +19,7 @@
   --control-active-hover: #1e293b;
   --control-tint: rgba(15, 23, 42, 0.06);
 
-  /* 10% Brand Accent */
+  /* 10% Brand Accent — reserved for Hero 12V highlight, primary CTA & Guides link */
   --accent-primary: #0369a1;
   --accent-primary-hover: #075985;
   --accent-on-primary: #ffffff;
@@ -116,6 +57,65 @@
   --ok-text: #14532d;
 
   color-scheme: light;
+}
+
+/* v5.0 Optional Soft Dark (#121212 / #F1F5F9) — Apple/Wise 60/30/10 + Anti-Halation for 60+ */
+:root[data-theme="oled-dark"],
+:root:has(#css-theme-dark:checked) {
+  --bg-page: #121212;
+  --bg-chrome: #161920;
+  --bg-surface: #191c23;
+  --bg-elevated: #222631;
+  --bg-chip: #2b303d;
+  --bg-input: #13161d;
+
+  --text-primary: #f1f5f9;
+  --text-muted: #9ca7b8;
+
+  /* Monochrome active controls (high-contrast chalk on dark) */
+  --control-active-bg: #f1f5f9;
+  --control-active-fg: #0f172a;
+  --control-active-hover: #ffffff;
+  --control-tint: rgba(241, 245, 249, 0.08);
+
+  /* 10% Brand Accent */
+  --accent-primary: #38bdf8;
+  --accent-primary-hover: #7dd3fc;
+  --accent-on-primary: #061826;
+  --accent-link: #7dd3fc;
+  --accent-tint: rgba(56, 189, 248, 0.11);
+
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-subtle: #526075;
+  --border-control: #526075;
+  --border-strong: #94a3b8;
+
+  --card-highlight: rgba(255, 255, 255, 0.06);
+  --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.34);
+  --shadow-elevated: 0 1px 4px rgba(0, 0, 0, 0.24);
+  --shadow-tab: 0 2px 8px rgba(0, 0, 0, 0.38);
+  --focus-ring: #facc15;
+
+  --danger-bg: #291316;
+  --danger-border: #f87171;
+  --danger-text: #fecaca;
+  --danger-title: #fca5a5;
+
+  --warn-bg: #251e10;
+  --warn-border: #fbbf24;
+  --warn-text: #f1f5f9;
+  --warn-title: #fde68a;
+
+  --info-bg: #132232;
+  --info-border: #38bdf8;
+  --info-text: #e2e8f0;
+  --info-title: #bae6fd;
+
+  --ok-bg: #0b2619;
+  --ok-border: #4ade80;
+  --ok-text: #bbf7d0;
+
+  color-scheme: dark;
 }
 
 @layer base {
@@ -306,7 +306,7 @@
     flex-shrink: 0;
   }
 
-  /* Header top-level navigation links & highlighted Guides (30) pill */
+  /* Header top-level navigation links & highlighted Guides pill */
   .header-nav-link {
     display: inline-flex;
     align-items: center;
@@ -366,26 +366,6 @@
 
   .header-nav-guides-active:hover {
     background-color: var(--control-active-hover);
-  }
-
-  .header-nav-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 1.375rem;
-    height: 1.25rem;
-    padding: 0 0.375rem;
-    border-radius: 9999px;
-    background-color: var(--accent-primary);
-    color: var(--accent-on-primary);
-    font-size: 0.75rem;
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .header-nav-guides-active .header-nav-badge {
-    background-color: var(--accent-primary);
-    color: var(--accent-on-primary);
   }
 
   /* Header buttons & popovers — tonal borderless pills without wireframe chrome */
@@ -1292,18 +1272,18 @@
     filter: brightness(1.08);
   }
 
-  /* Pure-CSS 0-JS Theme Toggle Icons */
-  .theme-icon-moon {
+  /* Pure-CSS 0-JS Theme Toggle Icons (Light default shows moon; Dark shows sun) */
+  .theme-icon-sun {
     display: none;
   }
 
-  :root[data-theme="high-contrast-light"] .theme-icon-sun,
-  :root:has(#css-theme-light:checked) .theme-icon-sun {
+  :root[data-theme="oled-dark"] .theme-icon-moon,
+  :root:has(#css-theme-dark:checked) .theme-icon-moon {
     display: none;
   }
 
-  :root[data-theme="high-contrast-light"] .theme-icon-moon,
-  :root:has(#css-theme-light:checked) .theme-icon-moon {
+  :root[data-theme="oled-dark"] .theme-icon-sun,
+  :root:has(#css-theme-dark:checked) .theme-icon-sun {
     display: block;
   }
 
@@ -1312,15 +1292,15 @@
     outline-offset: 2px;
   }
 
-  .theme-label-dark {
+  .theme-label-light {
     display: none;
   }
 
-  :root:has(#css-theme-light:checked) .theme-label-light {
+  :root:has(#css-theme-dark:checked) .theme-label-dark {
     display: none;
   }
 
-  :root:has(#css-theme-light:checked) .theme-label-dark {
+  :root:has(#css-theme-dark:checked) .theme-label-light {
     display: inline;
   }
 

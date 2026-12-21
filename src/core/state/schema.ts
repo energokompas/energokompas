@@ -207,7 +207,7 @@ const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 export function createDefaultAppState(
   todayIso = '2026-11-25',
-  initialTheme: ThemeMode = 'oled-dark',
+  initialTheme: ThemeMode = 'high-contrast-light',
 ): AppStateV1 {
   const safeDate = ISO_DATE_RE.test(todayIso) ? todayIso : '2026-11-25';
   return {

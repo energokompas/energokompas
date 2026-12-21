@@ -35,8 +35,10 @@ test.describe('Section 1 — Header: single-row layout, language dropdown, 1-but
     await footerPanel.getByRole('button', { name: 'Закрити налаштування' }).click();
     await expect(footerPanel).toBeHidden();
 
-    // Desktop top nav highlights Guides (30) & Print A4
-    await expect(header.getByRole('link', { name: /Гайди.*30/ })).toBeVisible();
+    // Desktop top nav highlights Guides (without numeric counter badge) & Print A4
+    const guidesLink = header.getByRole('link', { name: 'Гайди', exact: true });
+    await expect(guidesLink).toBeVisible();
+    await expect(header.locator('.header-nav-badge')).toHaveCount(0);
     await expect(header.getByRole('link', { name: 'Друк A4' })).toBeVisible();
 
     // Language dropdown exposes real <a href hreflang> links (crawlable, no JS select)
@@ -48,17 +50,23 @@ test.describe('Section 1 — Header: single-row layout, language dropdown, 1-but
     await page.keyboard.press('Escape');
     await expect(langNav).toBeHidden();
 
-    // Exactly one theme control, >= 48x48, toggles data-theme
-    const themeBtn = page.getByRole('button', { name: /Світла контрастна/ });
+    // Exactly one theme control, >= 48x48, starts in Light even under OS dark, toggles data-theme
+    const themeBtn = page.getByRole('button', { name: /OLED Темна/ });
     await expect(themeBtn).toHaveCount(1);
     const tbox = await themeBtn.boundingBox();
     expect(tbox!.width).toBeGreaterThanOrEqual(48);
     expect(tbox!.height).toBeGreaterThanOrEqual(48);
+    expect(
+      await page.evaluate(() => document.documentElement.getAttribute('data-theme')),
+    ).toBeNull();
     await themeBtn.click();
     expect(
       await page.evaluate(() => document.documentElement.getAttribute('data-theme')),
-    ).toBe('high-contrast-light');
-    await page.getByRole('button', { name: /OLED Темна/ }).click();
+    ).toBe('oled-dark');
+    await page.getByRole('button', { name: /Світла контрастна/ }).click();
+    expect(
+      await page.evaluate(() => document.documentElement.getAttribute('data-theme')),
+    ).toBeNull();
 
     // Sticky header + bottleneck strip never overlap while scrolling
     await page.mouse.wheel(0, 600);
@@ -222,7 +230,7 @@ test.describe('Section 1 — Header: single-row layout, language dropdown, 1-but
     );
     const drawer = page.locator('#mobile-nav-drawer');
     await expect(drawer.getByRole('link', { name: 'Русский' })).toBeVisible();
-    await expect(drawer.getByRole('link', { name: /Гайди.*30/ })).toBeVisible();
+    await expect(drawer.getByRole('link', { name: 'Гайди', exact: true })).toBeVisible();
     await expect(drawer.getByRole('link', { name: 'Друк A4' })).toBeVisible();
     await expect(drawer.getByRole('link', { name: 'Про проєкт' })).toBeVisible();
     await expect(drawer.getByRole('link', { name: 'Приватність (GDPR)' })).toBeVisible();
@@ -270,13 +278,13 @@ test.describe('Section 1 — Header: single-row layout, language dropdown, 1-but
     expect(sbox!.width).toBeGreaterThanOrEqual(48);
     expect(sbox!.height).toBeGreaterThanOrEqual(48);
 
-    // WCAG 2.1 AA contrast & semantics check with coral-red pill visible in Dark & Light modes
-    const darkScan = await new AxeBuilder({ page }).include('header').withTags(WCAG_TAGS).analyze();
-    expect(darkScan.violations).toEqual([]);
-
-    await page.getByRole('button', { name: /Світла контрастна/ }).click();
+    // WCAG 2.1 AA contrast & semantics check with coral-red pill visible in Light & Dark modes
     const lightScan = await new AxeBuilder({ page }).include('header').withTags(WCAG_TAGS).analyze();
     expect(lightScan.violations).toEqual([]);
+
+    await page.getByRole('button', { name: /OLED Темна/ }).click();
+    const darkScan = await new AxeBuilder({ page }).include('header').withTags(WCAG_TAGS).analyze();
+    expect(darkScan.violations).toEqual([]);
 
     // Clicking stale indicator opens Tariffs tab where full explanation & custom rates live
     await staleBtn.click();

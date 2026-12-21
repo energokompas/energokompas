@@ -29,9 +29,9 @@ export const GET: APIRoute = async () => {
 - [English A4 Print Pack](${SITE_URL}/en/print-pack/)
 
 ## Evergreen Educational Guides Hub (0 KB JS)
-- [Ukrainian Guides Index (30)](${SITE_URL}/uk/guides/)
-- [Russian Guides Index (30)](${SITE_URL}/ru/guides/)
-- [English Guides Index (30)](${SITE_URL}/en/guides/)
+- [Ukrainian Guides Index](${SITE_URL}/uk/guides/)
+- [Russian Guides Index](${SITE_URL}/ru/guides/)
+- [English Guides Index](${SITE_URL}/en/guides/)
 
 ${guideLines}
 

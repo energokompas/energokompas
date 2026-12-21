@@ -1,13 +1,19 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('v1.1 & v2.0 Features, Print Card, Official Sources & Adaptive Theme', () => {
-  test('auto-selects high-contrast-light when OS prefers-color-scheme is light on first visit', async ({
+  test('defaults to high-contrast-light even when OS prefers-color-scheme is dark on first visit', async ({
     page,
   }) => {
-    await page.emulateMedia({ colorScheme: 'light' });
+    await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto('/uk/', { waitUntil: 'networkidle' });
-    const attr = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
-    expect(attr).toBe('high-contrast-light');
+    const info = await page.evaluate(() => ({
+      attr: document.documentElement.getAttribute('data-theme'),
+      colorScheme: getComputedStyle(document.documentElement).colorScheme,
+      bg: getComputedStyle(document.documentElement).backgroundColor,
+    }));
+    expect(info.attr).toBeNull();
+    expect(info.colorScheme).toBe('light');
+    expect(info.bg).toBe('rgb(244, 245, 247)');
   });
 
   test('verifies v1.1 physics alerts, dcIdleW toggle, and 24h abstract planner in Energy tab', async ({
@@ -143,9 +149,9 @@ test.describe('v1.1 & v2.0 Features, Print Card, Official Sources & Adaptive The
     }
     await page.getByRole('button', { name: 'Повернутися до калькулятора' }).click();
 
-    // 2. Toggle to high-contrast-light & change tariff preset, then apply #s= via hashchange and confirm theme & tariffs persist
+    // 2. Toggle to oled-dark & change tariff preset, then apply #s= via hashchange and confirm theme & tariffs persist
     await page.locator('header button[aria-pressed]').click();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'high-contrast-light');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'oled-dark');
     await page.getByRole('tab', { name: 'Тарифи' }).click();
     await page.getByRole('button', { name: '600 кВт·год' }).click();
 
@@ -153,17 +159,17 @@ test.describe('v1.1 & v2.0 Features, Print Card, Official Sources & Adaptive The
       window.location.hash = '#s=v1,1200,0,0.9,0.95,0.85,200,2,4,2,1,22,1,1,1';
     });
     await expect(page.locator('html')).toHaveAttribute('data-font-scale', 'lg');
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'high-contrast-light');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'oled-dark');
     await page.getByRole('tab', { name: 'Тарифи' }).click();
     await expect(page.locator('#tf-total')).toHaveValue('600');
 
-    // 3. Reload after debounced localStorage save and verify antiFoucScript keeps light theme + A+
+    // 3. Reload after debounced localStorage save and verify antiFoucScript keeps dark theme + A+
     await page.waitForFunction(() => {
       const raw = window.localStorage.getItem('energokompas:state:v1');
       return (
         raw !== null &&
         raw.includes('"fontScale":"lg"') &&
-        raw.includes('"theme":"high-contrast-light"')
+        raw.includes('"theme":"oled-dark"')
       );
     });
     await page.reload({ waitUntil: 'domcontentloaded' });
@@ -171,7 +177,7 @@ test.describe('v1.1 & v2.0 Features, Print Card, Official Sources & Adaptive The
       'lg',
     );
     expect(await page.evaluate(() => document.documentElement.getAttribute('data-theme'))).toBe(
-      'high-contrast-light',
+      'oled-dark',
     );
   });
 

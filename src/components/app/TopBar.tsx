@@ -184,7 +184,7 @@ export function TopBar({ swNeedRefresh, onUpdateApp, onCheckSwUpdate }: TopBarPr
             )}
           </div>
 
-          {/* Center: Unified Top-Level Navigation (>= 768px) with highlighted Guides (30) */}
+          {/* Center: Unified Top-Level Navigation (>= 768px) with highlighted Guides */}
           <nav aria-label={dict.siteName} className="hidden items-center gap-1.5 md:flex">
             <a href={`/${dict.locale}/`} aria-current="page" className="header-nav-link header-nav-link-active">
               {dict.navCalculator}
@@ -194,7 +194,6 @@ export function TopBar({ swNeedRefresh, onUpdateApp, onCheckSwUpdate }: TopBarPr
                 <use href="#ic-book" />
               </svg>
               <span>{dict.navGuidesShort}</span>
-              <span className="header-nav-badge">30</span>
             </a>
             <a href={`/${dict.locale}/print-pack/`} className="header-nav-link">
               {dict.navPrintPack}
@@ -264,7 +263,7 @@ export function TopBar({ swNeedRefresh, onUpdateApp, onCheckSwUpdate }: TopBarPr
             <button
               type="button"
               onClick={toggleTheme}
-              aria-pressed={state.theme === 'high-contrast-light'}
+              aria-pressed={state.theme === 'oled-dark'}
               aria-label={nextThemeLabel}
               title={nextThemeLabel}
               className="header-icon-btn px-0 sm:px-3"
@@ -348,14 +347,11 @@ export function TopBar({ swNeedRefresh, onUpdateApp, onCheckSwUpdate }: TopBarPr
             </div>
 
             <div className="flex flex-wrap gap-2 border-t border-[var(--border-hairline)] pt-3 text-sm">
-              <a href={`/${dict.locale}/guides/`} className="header-nav-guides w-full justify-between">
-                <span className="inline-flex items-center gap-2">
-                  <svg className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" aria-hidden="true">
-                    <use href="#ic-book" />
-                  </svg>
-                  <span>{dict.navGuidesShort}</span>
-                </span>
-                <span className="header-nav-badge">30</span>
+              <a href={`/${dict.locale}/guides/`} className="header-nav-guides w-full justify-start">
+                <svg className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" aria-hidden="true">
+                  <use href="#ic-book" />
+                </svg>
+                <span>{dict.navGuidesShort}</span>
               </a>
               <a href={`/${dict.locale}/print-pack/`} className="btn-secondary w-full text-xs">
                 {dict.navPrintPack}

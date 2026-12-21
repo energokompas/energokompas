@@ -246,14 +246,7 @@ export function AppProvider({ dict, children }: AppProviderProps) {
   useEffect(() => {
     const localIso = getTodayIsoLocal();
     setTodayIso(localIso);
-    const prefersLight =
-      typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-color-scheme: light)').matches;
-    let base = createDefaultAppState(
-      localIso,
-      prefersLight ? 'high-contrast-light' : 'oled-dark',
-    );
+    let base = createDefaultAppState(localIso, 'high-contrast-light');
     try {
       const storage = getSafeLocalStorage();
       const saved = storage ? storage.getItem(STORAGE_KEY) : null;
@@ -331,8 +324,8 @@ export function AppProvider({ dict, children }: AppProviderProps) {
   useEffect(() => {
     if (!hydrated) return;
 
-    if (state.theme === 'high-contrast-light') {
-      document.documentElement.setAttribute('data-theme', 'high-contrast-light');
+    if (state.theme === 'oled-dark') {
+      document.documentElement.setAttribute('data-theme', 'oled-dark');
     } else {
       document.documentElement.removeAttribute('data-theme');
     }
