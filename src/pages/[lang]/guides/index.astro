@@ -113,23 +113,26 @@ const jsonLd = {
 
         <div class="grid gap-4 md:grid-cols-2">
           {group.items.map((guide) => (
-            <article class="surface-card flex flex-col justify-between gap-3 p-5">
-              <div class="flex flex-col gap-1.5">
-                <div class="flex items-start gap-2.5">
-                  <span class="step-badge" aria-hidden="true">
-                    {guide.data.order}
+            <article class="surface-card flex flex-col justify-between gap-4 p-5 sm:p-6">
+              <div class="flex flex-col gap-2">
+                <div class="flex items-center justify-between gap-2 text-xs font-semibold text-muted">
+                  <span class="rounded-full bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[var(--text-primary)]">
+                    {group.title}
                   </span>
-                  <h3 class="text-base font-bold leading-snug sm:text-lg">{guide.data.title}</h3>
+                  <span class="tabular-nums">#{String(guide.data.order).padStart(2, '0')}</span>
                 </div>
+                <h3 class="text-base font-bold leading-snug tracking-tight sm:text-lg">
+                  {guide.data.title}
+                </h3>
                 <p class="text-sm leading-relaxed text-muted">{guide.data.description}</p>
               </div>
-              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-3">
                 <a href={`/${lang}/guides/${guide.data.slugKey}/`} class="btn-secondary text-sm">
                   <span>{dict.guidesOpenCta} →</span>
                 </a>
                 <a
                   href={`/${lang}/${guide.data.calculatorHashPreset}`}
-                  class="text-xs font-semibold underline-offset-4 hover:underline"
+                  class="tap-target inline-flex items-center px-2 text-xs font-semibold underline-offset-4 hover:underline"
                 >
                   {dict.navCalculator} →
                 </a>

@@ -121,7 +121,7 @@ export function TariffsTab() {
 
       {/* 2-Column Desktop Split: Step 1 left, Sticky Hero Summary right */}
       <div className="grid gap-6 lg:grid-cols-[1.22fr_0.98fr] lg:items-start">
-        <div className="order-1 lg:sticky lg:top-[136px] lg:order-2">
+        <div className="order-1 lg:sticky lg:top-[128px] lg:order-2">
           {/* Executive Hero Summary Dashboard — Instant Plain-Language Answer */}
           <section className="hero-dashboard space-y-4" aria-labelledby="tariffs-hero-heading">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -229,6 +229,23 @@ export function TariffsTab() {
                     {presetTotal} {dict.kwhUnit}
                   </button>
                 ))}
+              </div>
+            </div>
+
+            <div>
+              <input
+                type="range"
+                min={50}
+                max={1500}
+                step={10}
+                value={Math.min(1500, Math.max(50, bills.totalKwh))}
+                aria-label={`${dict.totalBillKwhLabel} slider`}
+                onChange={(ev) => applyTotalWithShare(Number(ev.target.value), t.nightSharePct)}
+                className="ek-slider"
+              />
+              <div className="flex justify-between text-[11px] text-muted tabular-nums">
+                <span>50</span>
+                <span>1500 {dict.kwhUnit}</span>
               </div>
             </div>
 

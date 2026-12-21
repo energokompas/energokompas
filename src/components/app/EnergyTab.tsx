@@ -267,7 +267,7 @@ export function EnergyTab({
 
       <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-start">
         {/* Right sticky column on desktop: Instant Hero KPI & Parents 60+ card */}
-        <div className="order-1 space-y-4 lg:sticky lg:top-[136px] lg:order-2">
+        <div className="order-1 space-y-4 lg:sticky lg:top-[128px] lg:order-2">
           {isParentsScenario && (
             <section className="surface-card flex flex-wrap items-center justify-between gap-2 border-2 border-[var(--accent-primary)] p-4">
               <strong className="text-sm font-extrabold">{dict.familyProfileTitle}</strong>
@@ -318,7 +318,7 @@ export function EnergyTab({
               <div className="metric-hero flex flex-col justify-between gap-2.5">
                 <div className="space-y-1">
                   <div className="text-xs font-semibold text-muted">{dict.acRuntimeLabel}</div>
-                  <div className="text-xl font-extrabold leading-tight tabular-nums sm:text-2xl">
+                  <div className="text-2xl font-extrabold leading-tight tracking-tight tabular-nums sm:text-[1.625rem]">
                     {formatHumanRange(
                       autonomy.ac.conservativeHours,
                       autonomy.ac.realisticHours,
@@ -359,7 +359,7 @@ export function EnergyTab({
                       </span>
                     )}
                   </div>
-                  <div className="text-xl font-extrabold leading-tight text-[var(--accent-primary)] tabular-nums sm:text-2xl">
+                  <div className="text-2xl font-extrabold leading-tight tracking-tight text-[var(--accent-primary)] tabular-nums sm:text-[1.625rem]">
                     {formatHumanRange(
                       autonomy.dc.conservativeHours,
                       autonomy.dc.realisticHours,
@@ -503,15 +503,15 @@ export function EnergyTab({
         </div>
 
         {isSimple ? (
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid gap-2.5 sm:grid-cols-2">
             {(
               [
-                ['router-phone', dict.simplePresetRouterPhone, 'LiFePO4', 300, 10, 12],
-                ['fridge-boiler', dict.simplePresetFridgeBoiler, 'LiFePO4', 1000, 160, 12],
-                ['workday', dict.simplePresetWorkday, 'LiFePO4', 1500, 75, 12],
-                ['house', dict.simplePresetHouse, 'LiFePO4', 5000, 400, 15],
+                ['router-phone', '#ic-wifi', dict.simplePresetRouterPhone, 'LiFePO4', 300, 10, 12],
+                ['fridge-boiler', '#ic-fridge', dict.simplePresetFridgeBoiler, 'LiFePO4', 1000, 160, 12],
+                ['workday', '#ic-laptop', dict.simplePresetWorkday, 'LiFePO4', 1500, 75, 12],
+                ['house', '#ic-battery', dict.simplePresetHouse, 'LiFePO4', 5000, 400, 15],
               ] as const
-            ).map(([id, label, chem, wh, acW, dcW]) => {
+            ).map(([id, icon, label, chem, wh, acW, dcW]) => {
               const active = simpleProfileId === id;
               return (
                 <button
@@ -520,61 +520,47 @@ export function EnergyTab({
                   onClick={() => applySimpleProfile(id, chem, wh, acW, dcW)}
                   className={
                     active
-                      ? 'btn-chip btn-chip-active justify-start px-3.5 text-left text-xs sm:text-sm'
-                      : 'btn-chip justify-start px-3.5 text-left text-xs sm:text-sm'
+                      ? 'preset-tile preset-tile-active text-xs sm:text-sm font-bold'
+                      : 'preset-tile text-xs sm:text-sm font-semibold'
                   }
                 >
-                  {label}
+                  <svg className="h-5 w-5 shrink-0 opacity-85" aria-hidden="true">
+                    <use href={icon} />
+                  </svg>
+                  <span className="min-w-0 leading-snug">{label}</span>
                 </button>
               );
             })}
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-            <button
-              type="button"
-              onClick={() => applyQuickStation('LiFePO4', 300)}
-              className={
-                e.chemistry === 'LiFePO4' && e.capacityWh === 300
-                  ? 'btn-chip btn-chip-active px-3 text-xs sm:px-4 sm:text-sm'
-                  : 'btn-chip px-3 text-xs sm:px-4 sm:text-sm'
-              }
-            >
-              {dict.presetStationSmall}
-            </button>
-            <button
-              type="button"
-              onClick={() => applyQuickStation('LiFePO4', 512)}
-              className={
-                e.chemistry === 'LiFePO4' && e.capacityWh === 512
-                  ? 'btn-chip btn-chip-active px-3 text-xs sm:px-4 sm:text-sm'
-                  : 'btn-chip px-3 text-xs sm:px-4 sm:text-sm'
-              }
-            >
-              {dict.presetStationMedium}
-            </button>
-            <button
-              type="button"
-              onClick={() => applyQuickStation('LiFePO4', 1024)}
-              className={
-                e.chemistry === 'LiFePO4' && e.capacityWh === 1024
-                  ? 'btn-chip btn-chip-active px-3 text-xs sm:px-4 sm:text-sm'
-                  : 'btn-chip px-3 text-xs sm:px-4 sm:text-sm'
-              }
-            >
-              {dict.presetStationLarge}
-            </button>
-            <button
-              type="button"
-              onClick={() => applyQuickStation('AGM', 1200)}
-              className={
-                e.chemistry === 'AGM' && e.capacityWh === 1200
-                  ? 'btn-chip btn-chip-active px-3 text-xs sm:px-4 sm:text-sm'
-                  : 'btn-chip px-3 text-xs sm:px-4 sm:text-sm'
-              }
-            >
-              {dict.presetBatteryAgm}
-            </button>
+          <div className="grid grid-cols-2 gap-2.5">
+            {(
+              [
+                ['LiFePO4', 300, dict.presetStationSmall],
+                ['LiFePO4', 512, dict.presetStationMedium],
+                ['LiFePO4', 1024, dict.presetStationLarge],
+                ['AGM', 1200, dict.presetBatteryAgm],
+              ] as const
+            ).map(([chem, wh, label]) => {
+              const active = e.chemistry === chem && e.capacityWh === wh;
+              return (
+                <button
+                  key={`${chem}-${wh}`}
+                  type="button"
+                  onClick={() => applyQuickStation(chem, wh)}
+                  className={
+                    active
+                      ? 'preset-tile preset-tile-active text-xs sm:text-sm font-bold'
+                      : 'preset-tile text-xs sm:text-sm font-semibold'
+                  }
+                >
+                  <svg className="h-4 w-4 shrink-0 opacity-80" aria-hidden="true">
+                    <use href="#ic-battery" />
+                  </svg>
+                  <span className="min-w-0 leading-snug">{label}</span>
+                </button>
+              );
+            })}
           </div>
         )}
 
@@ -616,6 +602,24 @@ export function EnergyTab({
               onChange={(capacityWh) => dispatch({ type: 'PATCH_ENERGY', patch: { capacityWh } })}
               className="field-input h-12"
             />
+            <div className="mt-1">
+              <input
+                type="range"
+                min={100}
+                max={3000}
+                step={10}
+                value={Math.min(3000, Math.max(100, e.capacityWh))}
+                aria-label={`${dict.capacityWhLabel} slider`}
+                onChange={(ev) =>
+                  dispatch({ type: 'PATCH_ENERGY', patch: { capacityWh: Number(ev.target.value) } })
+                }
+                className="ek-slider"
+              />
+              <div className="flex justify-between text-[11px] text-muted tabular-nums">
+                <span>100</span>
+                <span>3000 {whUnit}</span>
+              </div>
+            </div>
             <p className="field-hint">{dict.capacityHint}</p>
           </div>
 
@@ -833,61 +837,43 @@ export function EnergyTab({
               {dict.acLoadLabel}
             </label>
             <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => dispatch({ type: 'PATCH_ENERGY', patch: { acLoadW: 15 } })}
-                className={
-                  e.acLoadW === 15
-                    ? 'btn-chip btn-chip-active px-2.5 text-xs'
-                    : 'btn-chip px-2.5 text-xs'
-                }
-              >
-                {dict.presetLoadLightPhone}
-              </button>
-              <button
-                type="button"
-                onClick={() => dispatch({ type: 'PATCH_ENERGY', patch: { acLoadW: 45 } })}
-                className={
-                  e.acLoadW === 45
-                    ? 'btn-chip btn-chip-active px-2.5 text-xs'
-                    : 'btn-chip px-2.5 text-xs'
-                }
-              >
-                {dict.presetLoadLaptop}
-              </button>
-              <button
-                type="button"
-                onClick={() => dispatch({ type: 'PATCH_ENERGY', patch: { acLoadW: 70 } })}
-                className={
-                  e.acLoadW === 70
-                    ? 'btn-chip btn-chip-active px-2.5 text-xs'
-                    : 'btn-chip px-2.5 text-xs'
-                }
-              >
-                {dict.presetLoadTvLight}
-              </button>
-              <button
-                type="button"
-                onClick={() => dispatch({ type: 'PATCH_ENERGY', patch: { acLoadW: 100 } })}
-                className={
-                  e.acLoadW === 100
-                    ? 'btn-chip btn-chip-active px-2.5 text-xs'
-                    : 'btn-chip px-2.5 text-xs'
-                }
-              >
-                {dict.presetLoadFridgeBoiler}
-              </button>
+              {(
+                [
+                  [15, '#ic-lamp', dict.presetLoadLightPhone],
+                  [45, '#ic-laptop', dict.presetLoadLaptop],
+                  [70, '#ic-bolt', dict.presetLoadTvLight],
+                  [100, '#ic-fridge', dict.presetLoadFridgeBoiler],
+                ] as const
+              ).map(([w, icon, label]) => (
+                <button
+                  key={w}
+                  type="button"
+                  onClick={() => dispatch({ type: 'PATCH_ENERGY', patch: { acLoadW: w } })}
+                  className={
+                    e.acLoadW === w
+                      ? 'preset-tile preset-tile-active text-xs font-bold'
+                      : 'preset-tile text-xs font-semibold'
+                  }
+                >
+                  <svg className="h-4 w-4 shrink-0 opacity-80" aria-hidden="true">
+                    <use href={icon} />
+                  </svg>
+                  <span className="min-w-0 leading-snug">{label}</span>
+                </button>
+              ))}
+            </div>
+            <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => dispatch({ type: 'PATCH_ENERGY', patch: { acLoadW: e.acLoadW + 10 } })}
-                className="btn-chip px-2.5 text-xs"
+                className="btn-chip px-2.5 text-xs whitespace-nowrap"
               >
                 {dict.loadBuilderLedChip}
               </button>
               <button
                 type="button"
                 onClick={() => dispatch({ type: 'PATCH_ENERGY', patch: { acLoadW: e.acLoadW + 45 } })}
-                className="btn-chip px-2.5 text-xs"
+                className="btn-chip px-2.5 text-xs whitespace-nowrap"
               >
                 {dict.loadBuilderLaptopChip}
               </button>
@@ -896,14 +882,14 @@ export function EnergyTab({
                 onClick={() =>
                   dispatch({ type: 'PATCH_ENERGY', patch: { acLoadW: e.acLoadW + 120 } })
                 }
-                className="btn-chip px-2.5 text-xs"
+                className="btn-chip px-2.5 text-xs whitespace-nowrap"
               >
                 {dict.loadBuilderBoilerChip}
               </button>
               <button
                 type="button"
                 onClick={() => dispatch({ type: 'PATCH_ENERGY', patch: { acLoadW: 0 } })}
-                className="btn-chip px-2.5 text-xs"
+                className="btn-chip px-2.5 text-xs whitespace-nowrap"
               >
                 {dict.loadBuilderClearChip}
               </button>
@@ -918,6 +904,24 @@ export function EnergyTab({
               onChange={(acLoadW) => dispatch({ type: 'PATCH_ENERGY', patch: { acLoadW } })}
               className="field-input h-12"
             />
+            <div>
+              <input
+                type="range"
+                min={0}
+                max={500}
+                step={5}
+                value={Math.min(500, Math.max(0, e.acLoadW))}
+                aria-label={`${dict.acLoadLabel} slider`}
+                onChange={(ev) =>
+                  dispatch({ type: 'PATCH_ENERGY', patch: { acLoadW: Number(ev.target.value) } })
+                }
+                className="ek-slider"
+              />
+              <div className="flex justify-between text-[11px] text-muted tabular-nums">
+                <span>0</span>
+                <span>500 {dict.wattsUnit}</span>
+              </div>
+            </div>
           </div>
 
           <div className="space-y-2">

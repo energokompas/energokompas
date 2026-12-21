@@ -2,32 +2,39 @@
 
 :root {
   --sticky-strip-h: 54px;
-  /* Soft Dark (#121212 / #EEF2F6) — Anti-Halation for 60+ & WCAG 2.2 AA / ДСТУ EN 301 549:2022 */
+  /* v5.0 Soft Dark (#121212 / #F1F5F9) — Apple/Wise 60/30/10 + Anti-Halation for 60+ */
   --bg-page: #121212;
-  --bg-chrome: rgba(20, 24, 32, 0.98);
-  --bg-surface: #181c24;
-  --bg-elevated: #202633;
-  --bg-chip: #283040;
-  --bg-input: #10141c;
+  --bg-chrome: #161920;
+  --bg-surface: #191c23;
+  --bg-elevated: #222631;
+  --bg-chip: #2b303d;
+  --bg-input: #13161d;
 
-  --text-primary: #eef2f6;
-  --text-muted: #a0aec0;
+  --text-primary: #f1f5f9;
+  --text-muted: #9ca7b8;
 
+  /* Monochrome active controls (high-contrast chalk on dark) */
+  --control-active-bg: #f1f5f9;
+  --control-active-fg: #0f172a;
+  --control-active-hover: #ffffff;
+  --control-tint: rgba(241, 245, 249, 0.08);
+
+  /* 10% Brand Accent — reserved for Hero 12V highlight, primary CTA & Guides badge */
   --accent-primary: #38bdf8;
   --accent-primary-hover: #7dd3fc;
   --accent-on-primary: #061826;
   --accent-link: #7dd3fc;
-  --accent-tint: rgba(56, 189, 248, 0.1);
+  --accent-tint: rgba(56, 189, 248, 0.11);
 
-  --border-hairline: rgba(148, 163, 184, 0.2);
-  --border-subtle: #64748b;
-  --border-control: #64748b;
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-subtle: #526075;
+  --border-control: #526075;
   --border-strong: #94a3b8;
 
-  --card-highlight: rgba(255, 255, 255, 0.05);
-  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.28);
-  --shadow-elevated: 0 1px 4px rgba(0, 0, 0, 0.22);
-  --shadow-tab: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --card-highlight: rgba(255, 255, 255, 0.06);
+  --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.34);
+  --shadow-elevated: 0 1px 4px rgba(0, 0, 0, 0.24);
+  --shadow-tab: 0 2px 8px rgba(0, 0, 0, 0.38);
   --focus-ring: #facc15;
 
   --danger-bg: #291316;
@@ -52,32 +59,39 @@
   color-scheme: dark;
 }
 
-/* High-Contrast Light — via React data-theme OR pure-CSS 0-JS checkbox */
+/* v5.0 High-Contrast Light (#F4F5F7 / #FFFFFF / Ink #0F172A) */
 :root[data-theme="high-contrast-light"],
 :root:has(#css-theme-light:checked) {
-  --bg-page: #f1f5f9;
-  --bg-chrome: rgba(255, 255, 255, 0.98);
+  --bg-page: #f4f5f7;
+  --bg-chrome: #ffffff;
   --bg-surface: #ffffff;
-  --bg-elevated: #f8fafc;
-  --bg-chip: #e2e8f0;
+  --bg-elevated: #eceff4;
+  --bg-chip: #e2e6ef;
   --bg-input: #ffffff;
 
   --text-primary: #0f172a;
   --text-muted: #475569;
 
+  /* Monochrome ink active controls */
+  --control-active-bg: #0f172a;
+  --control-active-fg: #ffffff;
+  --control-active-hover: #1e293b;
+  --control-tint: rgba(15, 23, 42, 0.06);
+
+  /* 10% Brand Accent */
   --accent-primary: #0369a1;
   --accent-primary-hover: #075985;
   --accent-on-primary: #ffffff;
   --accent-link: #0369a1;
-  --accent-tint: rgba(3, 105, 161, 0.08);
+  --accent-tint: rgba(3, 105, 161, 0.09);
 
-  --border-hairline: #dbe3ee;
+  --border-hairline: rgba(15, 23, 42, 0.09);
   --border-subtle: #64748b;
   --border-control: #64748b;
   --border-strong: #334155;
 
-  --card-highlight: rgba(15, 23, 42, 0.02);
-  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.06), 0 6px 20px rgba(15, 23, 42, 0.04);
+  --card-highlight: rgba(255, 255, 255, 0.7);
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px rgba(15, 23, 42, 0.045);
   --shadow-elevated: 0 1px 2px rgba(15, 23, 42, 0.04);
   --shadow-tab: 0 1px 3px rgba(15, 23, 42, 0.14);
   --focus-ring: #1d4ed8;
@@ -271,8 +285,8 @@
   .metric-hero-accent {
     background-color: var(--bg-elevated);
     background-image: linear-gradient(180deg, var(--accent-tint) 0%, transparent 100%);
-    border: 2px solid var(--accent-primary);
-    border-radius: 1rem;
+    border: 1.5px solid var(--accent-primary);
+    border-radius: 1.0625rem;
     padding: 1rem 1.125rem;
   }
 
@@ -284,8 +298,9 @@
     height: 2rem;
     padding: 0 0.5rem;
     border-radius: 9999px;
-    background-color: var(--accent-primary);
-    color: var(--accent-on-primary);
+    background-color: var(--accent-tint);
+    border: 1px solid var(--border-hairline);
+    color: var(--accent-primary);
     font-size: 0.875rem;
     font-weight: 800;
     flex-shrink: 0;
@@ -315,7 +330,7 @@
 
   .header-nav-link-active {
     background-color: var(--bg-elevated);
-    border-color: var(--border-control);
+    border-color: var(--border-hairline);
     font-weight: 800;
   }
 
@@ -325,8 +340,8 @@
     gap: 0.4375rem;
     min-height: 44px;
     padding: 0 0.875rem;
-    border-radius: 0.75rem;
-    border: 1.5px solid var(--accent-primary);
+    border-radius: 9999px;
+    border: 1px solid var(--border-hairline);
     background-color: var(--accent-tint);
     color: var(--text-primary);
     font-size: 0.875rem;
@@ -339,16 +354,18 @@
 
   .header-nav-guides:hover {
     background-color: var(--bg-chip);
+    border-color: var(--accent-primary);
   }
 
   .header-nav-guides-active {
-    background-color: var(--accent-primary);
-    color: var(--accent-on-primary);
+    background-color: var(--control-active-bg);
+    color: var(--control-active-fg);
+    border-color: var(--control-active-bg);
     font-weight: 800;
   }
 
   .header-nav-guides-active:hover {
-    background-color: var(--accent-primary-hover);
+    background-color: var(--control-active-hover);
   }
 
   .header-nav-badge {
@@ -367,11 +384,11 @@
   }
 
   .header-nav-guides-active .header-nav-badge {
-    background-color: var(--accent-on-primary);
-    color: var(--accent-primary);
+    background-color: var(--accent-primary);
+    color: var(--accent-on-primary);
   }
 
-  /* Header buttons & popovers */
+  /* Header buttons & popovers — tonal borderless pills without wireframe chrome */
   .header-icon-btn {
     display: inline-flex;
     align-items: center;
@@ -379,9 +396,9 @@
     gap: 0.375rem;
     height: 48px;
     min-width: 48px;
-    padding: 0 0.75rem;
-    border-radius: 0.875rem;
-    border: 1px solid var(--border-control);
+    padding: 0 0.875rem;
+    border-radius: 9999px;
+    border: 1px solid var(--border-hairline);
     background-color: var(--bg-elevated);
     color: var(--text-primary);
     font-size: 0.8125rem;
@@ -434,13 +451,13 @@
   }
 
   .header-popover-item-active {
-    background-color: var(--accent-primary);
-    color: var(--accent-on-primary);
+    background-color: var(--control-active-bg);
+    color: var(--control-active-fg);
     font-weight: 800;
   }
 
   .header-popover-item-active:hover {
-    background-color: var(--accent-primary-hover);
+    background-color: var(--control-active-hover);
   }
 
   .header-status-btn {
@@ -609,14 +626,14 @@
   }
 
   .primary-tab-item-active {
-    background-color: var(--accent-primary);
-    color: var(--accent-on-primary);
+    background-color: var(--control-active-bg);
+    color: var(--control-active-fg);
     font-weight: 800;
     box-shadow: var(--shadow-tab);
   }
 
   .primary-tab-item-active:hover {
-    background-color: var(--accent-primary-hover);
+    background-color: var(--control-active-hover);
   }
 
   @media (min-width: 640px) {
@@ -745,14 +762,14 @@
   }
 
   .segmented-item-active {
-    background-color: var(--accent-primary);
-    color: var(--accent-on-primary);
+    background-color: var(--control-active-bg);
+    color: var(--control-active-fg);
     font-weight: 800;
     box-shadow: var(--shadow-tab);
   }
 
   .segmented-item-active:hover {
-    background-color: var(--accent-primary-hover);
+    background-color: var(--control-active-hover);
   }
 
   /* Unified Stepper Capsule [- | value | +] */
@@ -1072,24 +1089,26 @@
     min-width: 48px;
     padding: 0.625rem 1rem;
     border-radius: 0.875rem;
-    border: 1px solid var(--border-control);
+    border: 1px solid var(--border-hairline);
     background-color: var(--bg-elevated);
     color: var(--text-primary);
     font-weight: 600;
     text-decoration: none;
     cursor: pointer;
+    box-shadow: var(--shadow-elevated);
     transition: border-color 140ms ease, transform 80ms ease;
   }
 
   .btn-secondary:hover {
     background-color: var(--bg-chip);
-    border-color: var(--accent-primary);
+    border-color: var(--border-strong);
   }
 
   .btn-secondary:active {
     transform: translateY(1px);
   }
 
+  /* Tonal chips without wireframe cages */
   .btn-chip {
     display: inline-flex;
     align-items: center;
@@ -1099,32 +1118,157 @@
     min-width: 48px;
     padding: 0.5rem 1rem;
     border-radius: 9999px;
-    border: 1px solid var(--border-control);
+    border: 1px solid transparent;
     background-color: var(--bg-elevated);
     color: var(--text-primary);
     font-size: 0.875rem;
     font-weight: 600;
     cursor: pointer;
-    transition: border-color 140ms ease;
+    transition: border-color 140ms ease, transform 80ms ease;
   }
 
   .btn-chip:hover {
     background-color: var(--bg-chip);
-    border-color: var(--accent-primary);
   }
 
   .btn-chip-active {
-    border: 2px solid var(--accent-primary);
-    background-color: var(--accent-primary);
-    color: var(--accent-on-primary);
+    border: 1px solid var(--control-active-bg);
+    background-color: var(--control-active-bg);
+    color: var(--control-active-fg);
     font-weight: 800;
     box-shadow: var(--shadow-tab);
   }
 
   .btn-chip-active:hover {
-    background-color: var(--accent-primary-hover);
-    border-color: var(--accent-primary-hover);
-    color: var(--accent-on-primary);
+    background-color: var(--control-active-hover);
+    border-color: var(--control-active-hover);
+    color: var(--control-active-fg);
+  }
+
+  /* Interactive 2-line Preset Tiles (stations & appliances) */
+  .preset-tile {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 52px;
+    min-width: 48px;
+    padding: 0.625rem 0.875rem;
+    border-radius: 0.9375rem;
+    border: 1px solid var(--border-hairline);
+    background-color: var(--bg-elevated);
+    color: var(--text-primary);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 140ms ease, transform 80ms ease;
+  }
+
+  .preset-tile:hover {
+    background-color: var(--bg-chip);
+    border-color: var(--border-strong);
+  }
+
+  .preset-tile:active {
+    transform: translateY(1px);
+  }
+
+  .preset-tile-active {
+    border-color: var(--control-active-bg);
+    background-color: var(--control-active-bg);
+    color: var(--control-active-fg);
+    box-shadow: var(--shadow-tab);
+  }
+
+  .preset-tile-active:hover {
+    background-color: var(--control-active-hover);
+    border-color: var(--control-active-hover);
+    color: var(--control-active-fg);
+  }
+
+  .preset-tile-sub {
+    color: var(--text-muted);
+  }
+
+  .preset-tile-active .preset-tile-sub {
+    color: var(--control-active-fg);
+    opacity: 0.86;
+  }
+
+  /* Tactile Apple-style Range Slider */
+  .ek-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 48px;
+    min-height: 48px;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .ek-slider::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 9999px;
+    background-color: var(--bg-chip);
+  }
+
+  .ek-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    margin-top: -8px;
+    border-radius: 9999px;
+    background-color: var(--control-active-bg);
+    border: 2px solid var(--bg-surface);
+    box-shadow: var(--shadow-tab);
+    cursor: pointer;
+  }
+
+  .ek-slider::-moz-range-track {
+    height: 6px;
+    border-radius: 9999px;
+    background-color: var(--bg-chip);
+  }
+
+  .ek-slider::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 9999px;
+    background-color: var(--control-active-bg);
+    border: 2px solid var(--bg-surface);
+    box-shadow: var(--shadow-tab);
+    cursor: pointer;
+  }
+
+  /* Quiet utility strip button inside header/telemetry */
+  .utility-pill-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-height: 48px;
+    min-width: 48px;
+    padding: 0 0.75rem;
+    border-radius: 9999px;
+    border: 1px solid var(--border-hairline);
+    background-color: var(--bg-elevated);
+    color: var(--text-primary);
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: border-color 140ms ease;
+  }
+
+  .utility-pill-btn:hover {
+    background-color: var(--bg-chip);
+  }
+
+  .utility-pill-btn-active {
+    background-color: var(--control-active-bg);
+    color: var(--control-active-fg);
+    border-color: var(--control-active-bg);
   }
 
   .btn-danger {

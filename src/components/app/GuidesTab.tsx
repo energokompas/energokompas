@@ -125,7 +125,10 @@ export function GuidesTab() {
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="step-badge" aria-hidden="true">
+          <span
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-tint)] text-[var(--accent-primary)]"
+            aria-hidden="true"
+          >
             <svg className="h-4 w-4" aria-hidden="true">
               <use href="#ic-book" />
             </svg>

@@ -289,7 +289,43 @@ function AppShellInner() {
           />
         </div>
         <div className="sticky top-0 z-30 sm:top-16">
-          <BottleneckStrip />
+          <BottleneckStrip
+            rightControls={
+              <>
+                <button
+                  type="button"
+                  aria-pressed={state.fontScale === 'lg'}
+                  aria-label={dict.fontScaleBtnLabel}
+                  title={dict.fontScaleBtnLabel}
+                  onClick={() =>
+                    dispatch({
+                      type: 'SET_FONT_SCALE',
+                      fontScale: state.fontScale === 'lg' ? 'normal' : 'lg',
+                    })
+                  }
+                  className={
+                    state.fontScale === 'lg'
+                      ? 'utility-pill-btn utility-pill-btn-active font-extrabold'
+                      : 'utility-pill-btn font-extrabold'
+                  }
+                >
+                  A+
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={emergencyCardOpen}
+                  onClick={() => setEmergencyCardOpen((v) => !v)}
+                  className={
+                    emergencyCardOpen
+                      ? 'utility-pill-btn utility-pill-btn-active'
+                      : 'utility-pill-btn'
+                  }
+                >
+                  {dict.emergencyCardOpenBtn}
+                </button>
+              </>
+            }
+          />
         </div>
 
         <main id="main-content" className="mx-auto w-full max-w-6xl flex-1 space-y-3 px-3 py-3 sm:space-y-5 sm:px-4 sm:py-5">
@@ -380,127 +416,6 @@ function AppShellInner() {
             </div>
           )}
 
-          {/* v4.0: Unified Control Deck — Scenario Router + UI Mode + A+ + Emergency Card */}
-          <div className="control-deck">
-            <div className="grid grid-cols-3 gap-1.5" role="group" aria-label={dict.siteName}>
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveScenario('apt');
-                  setEmergencyCardOpen(false);
-                  dispatch({ type: 'SET_UI_MODE', uiMode: 'simple' });
-                  dispatch({ type: 'SET_TAB', tab: 'energy' });
-                  dispatch({ type: 'SET_CHEMISTRY', chemistry: 'LiFePO4' });
-                  dispatch({ type: 'PATCH_ENERGY', patch: { capacityWh: 1024 } });
-                }}
-                className={
-                  activeScenario === 'apt' && state.activeTab === 'energy'
-                    ? 'btn-chip btn-chip-active px-2 text-xs font-bold sm:text-sm'
-                    : 'btn-chip px-2 text-xs font-semibold sm:text-sm'
-                }
-              >
-                {dict.scenarioApartmentBtn}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveScenario('parents');
-                  setEmergencyCardOpen(false);
-                  dispatch({ type: 'APPLY_PRESET', presetId: 'family-60plus-care' });
-                }}
-                className={
-                  activeScenario === 'parents'
-                    ? 'btn-chip btn-chip-active px-2 text-xs font-bold sm:text-sm'
-                    : 'btn-chip px-2 text-xs font-semibold sm:text-sm'
-                }
-              >
-                {dict.scenarioParents60Btn}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveScenario('osbb');
-                  setEmergencyCardOpen(false);
-                  requestOpenOsbb();
-                }}
-                className={
-                  activeScenario === 'osbb' && state.activeTab === 'resources'
-                    ? 'btn-chip btn-chip-active px-2 text-xs font-bold sm:text-sm'
-                    : 'btn-chip px-2 text-xs font-semibold sm:text-sm'
-                }
-              >
-                {dict.scenarioOsbbBtn}
-              </button>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-2.5">
-              <div
-                className="segmented-shell inline-grid grid-cols-2"
-                role="group"
-                aria-label={dict.uiModeGroupLabel}
-              >
-                <button
-                  type="button"
-                  aria-pressed={state.uiMode === 'simple'}
-                  onClick={() => dispatch({ type: 'SET_UI_MODE', uiMode: 'simple' })}
-                  className={
-                    state.uiMode === 'simple'
-                      ? 'segmented-item segmented-item-active px-3 text-xs sm:text-sm'
-                      : 'segmented-item px-3 text-xs sm:text-sm'
-                  }
-                >
-                  {dict.uiModeSimpleBtn}
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={state.uiMode === 'expert'}
-                  onClick={() => dispatch({ type: 'SET_UI_MODE', uiMode: 'expert' })}
-                  className={
-                    state.uiMode === 'expert'
-                      ? 'segmented-item segmented-item-active px-3 text-xs sm:text-sm'
-                      : 'segmented-item px-3 text-xs sm:text-sm'
-                  }
-                >
-                  {dict.uiModeExpertBtn}
-                </button>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  aria-pressed={state.fontScale === 'lg'}
-                  aria-label={dict.fontScaleBtnLabel}
-                  title={dict.fontScaleBtnLabel}
-                  onClick={() =>
-                    dispatch({
-                      type: 'SET_FONT_SCALE',
-                      fontScale: state.fontScale === 'lg' ? 'normal' : 'lg',
-                    })
-                  }
-                  className={
-                    state.fontScale === 'lg'
-                      ? 'btn-chip btn-chip-active px-3 text-sm font-extrabold'
-                      : 'btn-chip px-3 text-sm font-extrabold'
-                  }
-                >
-                  A+
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={emergencyCardOpen}
-                  onClick={() => setEmergencyCardOpen((v) => !v)}
-                  className={
-                    emergencyCardOpen
-                      ? 'btn-chip btn-chip-active px-3 text-xs font-bold sm:px-3.5'
-                      : 'btn-secondary px-3 text-xs font-bold sm:px-3.5'
-                  }
-                >
-                  {dict.emergencyCardOpenBtn}
-                </button>
-              </div>
-            </div>
-          </div>
-
           {emergencyCardOpen && emergencySummary ? (
             <section
               className="surface-card space-y-4 border-2 border-[var(--accent-primary)] p-5"
@@ -559,62 +474,185 @@ function AppShellInner() {
             </section>
           ) : (
             <>
-              {/* Primary 3-Tab Navigation: pill-track */}
-              <nav
-                role="tablist"
-                aria-label={dict.siteName}
-                className="primary-tablist"
-              >
-                {tabs.map((tab, idx) => {
-                  const active = currentTab === tab.id;
-                  return (
+              {/* v5.0 Level 1 Workspace Row: 3 Primary Tabs + Simple/Engineer + Mobile Utility */}
+              <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+                <nav
+                  role="tablist"
+                  aria-label={dict.siteName}
+                  className="primary-tablist flex-1"
+                >
+                  {tabs.map((tab, idx) => {
+                    const active = currentTab === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        id={`tab-${tab.id}`}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        aria-controls={`panel-${tab.id}`}
+                        tabIndex={active ? 0 : -1}
+                        onClick={() => dispatch({ type: 'SET_TAB', tab: tab.id })}
+                        onKeyDown={(ev) => handleTabKeyDown(ev, idx)}
+                        className={
+                          active
+                            ? 'primary-tab-item primary-tab-item-active'
+                            : 'primary-tab-item'
+                        }
+                      >
+                        <svg className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" aria-hidden="true">
+                          <use href={tab.icon} />
+                        </svg>
+                        <span className="truncate">{tab.label}</span>
+                      </button>
+                    );
+                  })}
+                </nav>
+
+                <div className="flex flex-wrap items-center justify-between gap-1.5 lg:shrink-0">
+                  <div
+                    className="segmented-shell inline-grid grid-cols-2"
+                    role="group"
+                    aria-label={dict.uiModeGroupLabel}
+                  >
                     <button
-                      key={tab.id}
-                      id={`tab-${tab.id}`}
                       type="button"
-                      role="tab"
-                      aria-selected={active}
-                      aria-controls={`panel-${tab.id}`}
-                      tabIndex={active ? 0 : -1}
-                      onClick={() => dispatch({ type: 'SET_TAB', tab: tab.id })}
-                      onKeyDown={(ev) => handleTabKeyDown(ev, idx)}
+                      aria-pressed={state.uiMode === 'simple'}
+                      onClick={() => dispatch({ type: 'SET_UI_MODE', uiMode: 'simple' })}
                       className={
-                        active
-                          ? 'primary-tab-item primary-tab-item-active'
-                          : 'primary-tab-item'
+                        state.uiMode === 'simple'
+                          ? 'segmented-item segmented-item-active px-2.5 text-xs sm:px-3 sm:text-sm'
+                          : 'segmented-item px-2.5 text-xs sm:px-3 sm:text-sm'
                       }
                     >
-                      <svg className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" aria-hidden="true">
-                        <use href={tab.icon} />
-                      </svg>
-                      <span className="truncate">{tab.label}</span>
+                      {dict.uiModeSimpleBtn}
                     </button>
-                  );
-                })}
-              </nav>
-
-              {/* Compact Collapsible Reference & Medical Exclusion Disclosure */}
-              <details className="asis-disclosure">
-                <summary className="asis-summary">
-                  <span className="inline-flex min-w-0 items-center gap-2">
-                    <svg
-                      className="h-4 w-4 shrink-0 text-[var(--accent-primary)]"
-                      aria-hidden="true"
+                    <button
+                      type="button"
+                      aria-pressed={state.uiMode === 'expert'}
+                      onClick={() => dispatch({ type: 'SET_UI_MODE', uiMode: 'expert' })}
+                      className={
+                        state.uiMode === 'expert'
+                          ? 'segmented-item segmented-item-active px-2.5 text-xs sm:px-3 sm:text-sm'
+                          : 'segmented-item px-2.5 text-xs sm:px-3 sm:text-sm'
+                      }
                     >
-                      <use href="#ic-shield" />
-                    </svg>
-                    <span className="font-bold leading-snug text-[var(--accent-primary)]">
-                      {state.uiMode === 'simple' ? dict.asIsSimpleBadge : dict.asIsBadge}
+                      {dict.uiModeExpertBtn}
+                    </button>
+                  </div>
+
+                  {/* Mobile A+ and Emergency Card (hidden on >= sm where they live in top strip) */}
+                  <div className="flex items-center gap-1.5 sm:hidden">
+                    <button
+                      type="button"
+                      aria-pressed={state.fontScale === 'lg'}
+                      aria-label={dict.fontScaleBtnLabel}
+                      title={dict.fontScaleBtnLabel}
+                      onClick={() =>
+                        dispatch({
+                          type: 'SET_FONT_SCALE',
+                          fontScale: state.fontScale === 'lg' ? 'normal' : 'lg',
+                        })
+                      }
+                      className={
+                        state.fontScale === 'lg'
+                          ? 'utility-pill-btn utility-pill-btn-active px-2.5 font-extrabold'
+                          : 'utility-pill-btn px-2.5 font-extrabold'
+                      }
+                    >
+                      A+
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={emergencyCardOpen}
+                      onClick={() => setEmergencyCardOpen((v) => !v)}
+                      className={
+                        emergencyCardOpen
+                          ? 'utility-pill-btn utility-pill-btn-active px-2.5'
+                          : 'utility-pill-btn px-2.5'
+                      }
+                    >
+                      {dict.emergencyCardOpenBtn}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* v5.0 Level 2 Quiet Row: Quick Scenarios + Collapsible AS IS Notice */}
+              <div className="flex flex-col gap-1.5 lg:flex-row lg:items-center lg:justify-between">
+                <div className="grid grid-cols-3 gap-1.5 lg:flex lg:items-center lg:gap-1.5" role="group" aria-label={dict.siteName}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveScenario('apt');
+                      setEmergencyCardOpen(false);
+                      dispatch({ type: 'SET_UI_MODE', uiMode: 'simple' });
+                      dispatch({ type: 'SET_TAB', tab: 'energy' });
+                      dispatch({ type: 'SET_CHEMISTRY', chemistry: 'LiFePO4' });
+                      dispatch({ type: 'PATCH_ENERGY', patch: { capacityWh: 1024 } });
+                    }}
+                    className={
+                      activeScenario === 'apt' && state.activeTab === 'energy'
+                        ? 'btn-chip btn-chip-active px-2.5 text-xs sm:px-3.5'
+                        : 'btn-chip bg-[var(--bg-surface)] px-2.5 text-xs shadow-xs sm:px-3.5'
+                    }
+                  >
+                    {dict.scenarioApartmentBtn}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveScenario('parents');
+                      setEmergencyCardOpen(false);
+                      dispatch({ type: 'APPLY_PRESET', presetId: 'family-60plus-care' });
+                    }}
+                    className={
+                      activeScenario === 'parents'
+                        ? 'btn-chip btn-chip-active px-2.5 text-xs sm:px-3.5'
+                        : 'btn-chip bg-[var(--bg-surface)] px-2.5 text-xs shadow-xs sm:px-3.5'
+                    }
+                  >
+                    {dict.scenarioParents60Btn}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveScenario('osbb');
+                      setEmergencyCardOpen(false);
+                      requestOpenOsbb();
+                    }}
+                    className={
+                      activeScenario === 'osbb' && state.activeTab === 'resources'
+                        ? 'btn-chip btn-chip-active px-2.5 text-xs sm:px-3.5'
+                        : 'btn-chip bg-[var(--bg-surface)] px-2.5 text-xs shadow-xs sm:px-3.5'
+                    }
+                  >
+                    {dict.scenarioOsbbBtn}
+                  </button>
+                </div>
+
+                <details className="asis-disclosure lg:shrink-0">
+                  <summary className="asis-summary">
+                    <span className="inline-flex min-w-0 items-center gap-1.5">
+                      <svg
+                        className="h-4 w-4 shrink-0 text-[var(--accent-primary)]"
+                        aria-hidden="true"
+                      >
+                        <use href="#ic-shield" />
+                      </svg>
+                      <span className="font-semibold leading-snug text-muted">
+                        {state.uiMode === 'simple' ? dict.asIsSimpleBadge : dict.asIsBadge}
+                      </span>
                     </span>
-                  </span>
-                  <span className="asis-chevron" aria-hidden="true">
-                    ▾
-                  </span>
-                </summary>
-                <p className="border-t border-[var(--border-hairline)] px-3.5 py-2.5 text-xs leading-relaxed text-muted">
-                  {dict.asIsDisclaimer}
-                </p>
-              </details>
+                    <span className="asis-chevron" aria-hidden="true">
+                      ▾
+                    </span>
+                  </summary>
+                  <p className="border-t border-[var(--border-hairline)] px-3.5 py-2.5 text-xs leading-relaxed text-muted lg:max-w-xl">
+                    {dict.asIsDisclaimer}
+                  </p>
+                </details>
+              </div>
 
               <div
                 id={`panel-${currentTab}`}

@@ -1,10 +1,14 @@
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { calculateAutonomy } from '../../core/energy/index.js';
 import { calculateBottleneck, calculateWaterReserve } from '../../core/resources/index.js';
 import type { ActiveTab } from '../../core/state/index.js';
 import { useApp } from './stateContext.js';
 
-export function BottleneckStrip() {
+interface BottleneckStripProps {
+  readonly rightControls?: ReactNode;
+}
+
+export function BottleneckStrip({ rightControls }: BottleneckStripProps) {
   const { state, dispatch, dict } = useApp();
   const { energy, resources } = state;
 
@@ -117,7 +121,8 @@ export function BottleneckStrip() {
           {dict.bottleneckTitle}:
         </span>
 
-        <div className="grid flex-1 grid-cols-3 gap-1.5 sm:flex sm:flex-none sm:items-center sm:justify-end sm:gap-2">
+        <div className="flex flex-1 items-center justify-end gap-2 sm:flex-none">
+          <div className="grid flex-1 grid-cols-3 gap-1.5 sm:flex sm:flex-none sm:items-center sm:justify-end sm:gap-2">
           {items.map((item) => {
             const isLimiting = bottleneck === item.id;
             return (
@@ -153,6 +158,8 @@ export function BottleneckStrip() {
               </button>
             );
           })}
+          </div>
+          {rightControls && <div className="hidden items-center gap-1.5 sm:flex">{rightControls}</div>}
         </div>
       </div>
     </section>
