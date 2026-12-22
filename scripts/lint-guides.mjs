@@ -285,6 +285,14 @@ function checkGuides() {
   }
 
   console.log(`lint:guides checked ${files.length} guide file(s), cross-locale parity (${allSlugs.size} slugs), wrangler.jsonc, and src/ compliance rules.`);
+
+  const searchJsPath = path.join(ROOT, 'public/guides-search.js');
+  if (fs.existsSync(searchJsPath)) {
+    const searchRaw = fs.readFileSync(searchJsPath, 'utf8');
+    if (/innerHTML|outerHTML|insertAdjacentHTML|\?q=|\?preset=|https?:\/\//i.test(searchRaw)) {
+      addError(searchJsPath, 'BLOG-SEARCH-HYGIENE', 'guides-search.js must not use innerHTML, URL queries (?q=/?preset=), or external URLs');
+    }
+  }
 }
 
 checkWrangler();

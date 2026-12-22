@@ -1,0 +1,425 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import {
+  BLOG_CATEGORIES,
+  categorySlugForCluster,
+  type BlogCategorySlug,
+} from '../../core/blog/categories.js';
+import type { TranslationDict } from '../../core/i18n/types.js';
+import { ogClusterForGuide, type OgCluster } from '../../core/seo/ogCluster.js';
+import type { Locale } from '../../core/state/schema.js';
+
+interface Props {
+  dict: TranslationDict;
+  lang: Locale;
+  headingTitle: string;
+  headingSubtitle: string;
+  activeCategory: 'all' | BlogCategorySlug;
+  featuredGuide?: CollectionEntry<'guides'>;
+  guides: readonly CollectionEntry<'guides'>[];
+  currentPage: number;
+  totalPages: number;
+  showSearch?: boolean;
+}
+
+const {
+  dict,
+  lang,
+  headingTitle,
+  headingSubtitle,
+  activeCategory,
+  featuredGuide,
+  guides,
+  currentPage,
+  totalPages,
+  showSearch = false,
+} = Astro.props;
+
+function clusterLabel(cluster: OgCluster): string {
+  switch (cluster) {
+    case 'osbb':
+      return dict.clusterOsbb;
+    case 'boiler':
+      return dict.clusterBoiler;
+    case 'water':
+      return dict.clusterWater;
+    case 'tariff':
+      return dict.clusterTariff;
+    case '60plus':
+      return dict.cluster60plus;
+    case 'generator':
+      return dict.clusterGenerator;
+    case 'solar':
+      return dict.clusterSolar;
+  }
+}
+
+function pageHref(page: number): string {
+  return page <= 1 ? `/${lang}/guides/` : `/${lang}/guides/page/${page}/`;
+}
+
+const prevPageHref = currentPage > 1 ? pageHref(currentPage - 1) : null;
+const nextPageHref = currentPage < totalPages ? pageHref(currentPage + 1) : null;
+const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
+
+const quickScenarios = [
+  { label: dict.blogScenario12v, href: `/${lang}/#preset=xpon-12v-dc` },
+  { label: dict.blogScenarioBoiler, href: `/${lang}/#preset=boiler-ups` },
+  { label: dict.blogScenarioWater, href: `/${lang}/guides/water-reserve-kmu-261-and-24h-barrier/` },
+  { label: dict.blogScenarioOsbb, href: `/${lang}/#preset=osbb-share` },
+] as const;
+
+const featuredCluster = featuredGuide ? ogClusterForGuide(featuredGuide.data.slugKey) : null;
+const featuredCategorySlug = featuredCluster ? categorySlugForCluster(featuredCluster) : null;
+const featuredDate = featuredGuide
+  ? (featuredGuide.data.dateModified ?? featuredGuide.data.lastReviewed ?? '')
+  : '';
+---
+
+<div class="flex flex-col gap-6">
+  <!-- Blog Header & Optional Live Local Search -->
+  <header class="surface-card flex flex-col gap-4 p-5 sm:p-6">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="status-pill-neutral">
+          {showSearch ? dict.navGuidesShort : `0 KB JS · ${dict.navGuidesShort}`}
+        </span>
+      </div>
+      <a href={`/${lang}/`} class="btn-secondary text-xs sm:text-sm">
+        {dict.guidesBackToApp}
+      </a>
+    </div>
+
+    <div class="space-y-1.5">
+      <h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">{headingTitle}</h1>
+      <p class="max-w-3xl text-base leading-relaxed text-muted">{headingSubtitle}</p>
+    </div>
+
+    {
+      showSearch && (
+        <form
+          data-blog-search-form
+          role="search"
+          aria-label={dict.blogSearchLabel}
+          class="flex flex-col gap-2 pt-1 sm:flex-row sm:items-center"
+        >
+          <label for="blog-search-input" class="sr-only">
+            {dict.blogSearchLabel}
+          </label>
+          <div class="relative flex-1">
+            <input
+              id="blog-search-input"
+              type="search"
+              autocomplete="off"
+              placeholder={dict.blogSearchPlaceholder}
+              data-meta-url={`/${lang}/guides-meta.json`}
+              data-read-label={dict.guidesOpenCta}
+              data-calc-label={dict.navCalculator}
+              data-empty-label={dict.blogSearchEmpty}
+              class="field-input pr-4 text-sm sm:text-base"
+            />
+          </div>
+          <button
+            id="blog-search-clear"
+            type="button"
+            hidden
+            class="btn-secondary shrink-0 px-4 text-sm"
+          >
+            {dict.blogSearchClear}
+          </button>
+        </form>
+      )
+    }
+
+    <!-- Mobile & Tablet Collapsible Categories Drawer (< 1024px) -->
+    <details class="surface-elevated overflow-hidden lg:hidden">
+      <summary class="accordion-summary min-h-[48px] px-4 py-2.5 text-sm font-bold">
+        <span>{dict.blogMobileSidebarSummary}</span>
+        <span class="accordion-chevron" aria-hidden="true">▾</span>
+      </summary>
+      <div class="space-y-4 border-t border-[var(--border-hairline)] p-3">
+        <nav aria-label={dict.blogCategoriesTitle} class="grid gap-1 sm:grid-cols-2">
+          <a
+            href={`/${lang}/guides/`}
+            aria-current={activeCategory === 'all' ? 'page' : undefined}
+            class={
+              activeCategory === 'all'
+                ? 'blog-sidebar-link blog-sidebar-link-active'
+                : 'blog-sidebar-link'
+            }
+          >
+            {dict.blogAllPosts}
+          </a>
+          {
+            BLOG_CATEGORIES.map((cat) => {
+              const isActive = activeCategory === cat.slug;
+              return (
+                <a
+                  href={`/${lang}/guides/category/${cat.slug}/`}
+                  aria-current={isActive ? 'page' : undefined}
+                  class={isActive ? 'blog-sidebar-link blog-sidebar-link-active' : 'blog-sidebar-link'}
+                >
+                  {clusterLabel(cat.cluster)}
+                </a>
+              );
+            })
+          }
+        </nav>
+      </div>
+    </details>
+  </header>
+
+  <!-- Two-Column Magazine Grid + Sticky Right Sidebar -->
+  <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_288px] lg:items-start">
+    <div class="min-w-0 space-y-6">
+      {
+        showSearch && (
+          <section
+            id="blog-search-results"
+            aria-live="polite"
+            aria-label={dict.blogSearchLabel}
+            hidden
+            class="grid gap-4 sm:grid-cols-2"
+          />
+        )
+      }
+
+      <div id="blog-default-feed" class="space-y-6">
+        {
+          featuredGuide && featuredCluster && featuredCategorySlug && (
+            <article class="hero-dashboard flex flex-col gap-4 border-l-4 border-l-[var(--accent-primary)] p-5 sm:p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="rounded-full bg-[var(--accent-primary)] px-2.5 py-0.5 text-[var(--accent-on-primary)]">
+                    {dict.blogFeaturedBadge}
+                  </span>
+                  <a
+                    href={`/${lang}/guides/category/${featuredCategorySlug}/`}
+                    class="rounded-full bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[var(--text-primary)] no-underline hover:bg-[var(--bg-chip)]"
+                  >
+                    {clusterLabel(featuredCluster)}
+                  </a>
+                </div>
+                {featuredDate && (
+                  <time datetime={featuredDate} class="text-muted tabular-nums">
+                    {featuredDate}
+                  </time>
+                )}
+              </div>
+
+              <div class="space-y-2">
+                <h2 class="text-xl font-extrabold leading-snug tracking-tight sm:text-2xl">
+                  <a
+                    href={`/${lang}/guides/${featuredGuide.data.slugKey}/`}
+                    class="text-[var(--text-primary)] no-underline hover:text-[var(--accent-link)]"
+                  >
+                    {featuredGuide.data.title}
+                  </a>
+                </h2>
+                <p class="text-sm leading-relaxed text-muted sm:text-base">
+                  {featuredGuide.data.description}
+                </p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-3 border-t border-[var(--border-hairline)] pt-3">
+                <a
+                  href={`/${lang}/guides/${featuredGuide.data.slugKey}/`}
+                  class="btn-primary text-sm"
+                >
+                  {dict.guidesOpenCta} →
+                </a>
+                <a
+                  href={`/${lang}/${featuredGuide.data.calculatorHashPreset}`}
+                  class="btn-secondary text-sm"
+                >
+                  {dict.navCalculator} →
+                </a>
+              </div>
+            </article>
+          )
+        }
+
+        <div
+          class={
+            guides.length % 2 === 1
+              ? 'grid gap-4 sm:grid-cols-2 sm:[&>*:last-child]:col-span-2'
+              : 'grid gap-4 sm:grid-cols-2'
+          }
+        >
+          {
+            guides.map((guide) => {
+              const cluster = ogClusterForGuide(guide.data.slugKey);
+              const catSlug = categorySlugForCluster(cluster);
+              const dateMod = guide.data.dateModified ?? guide.data.lastReviewed ?? '';
+              return (
+                <article class="surface-card flex flex-col justify-between gap-4 p-5 sm:p-6">
+                  <div class="flex flex-col gap-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-muted">
+                      <a
+                        href={`/${lang}/guides/category/${catSlug}/`}
+                        class="inline-flex min-h-[28px] items-center rounded-full bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[var(--text-primary)] no-underline hover:bg-[var(--bg-chip)]"
+                      >
+                        {clusterLabel(cluster)}
+                      </a>
+                      {dateMod && (
+                        <time datetime={dateMod} class="tabular-nums">
+                          {dateMod}
+                        </time>
+                      )}
+                    </div>
+                    <h2 class="text-base font-bold leading-snug tracking-tight sm:text-lg">
+                      <a
+                        href={`/${lang}/guides/${guide.data.slugKey}/`}
+                        class="text-[var(--text-primary)] no-underline hover:text-[var(--accent-link)]"
+                      >
+                        {guide.data.title}
+                      </a>
+                    </h2>
+                    <p class="text-sm leading-relaxed text-muted">{guide.data.description}</p>
+                  </div>
+
+                  <div class="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-3">
+                    <a
+                      href={`/${lang}/guides/${guide.data.slugKey}/`}
+                      class="btn-secondary text-sm"
+                    >
+                      {dict.guidesOpenCta} →
+                    </a>
+                    <a
+                      href={`/${lang}/${guide.data.calculatorHashPreset}`}
+                      class="inline-flex min-h-[48px] items-center px-2 text-xs font-semibold text-[var(--accent-link)] no-underline hover:underline"
+                    >
+                      {dict.navCalculator} →
+                    </a>
+                  </div>
+                </article>
+              );
+            })
+          }
+        </div>
+
+        {
+          totalPages > 1 && (
+            <nav
+              aria-label={dict.blogPageLabel}
+              class="surface-card flex flex-wrap items-center justify-between gap-2 p-3 sm:p-4"
+            >
+              <div>
+                {prevPageHref ? (
+                  <a href={prevPageHref} class="btn-secondary px-4 text-sm">
+                    {dict.blogPrevPage}
+                  </a>
+                ) : (
+                  <span
+                    aria-disabled="true"
+                    class="inline-flex min-h-[48px] items-center px-4 text-sm font-semibold text-muted opacity-50"
+                  >
+                    {dict.blogPrevPage}
+                  </span>
+                )}
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1.5">
+                {pageNumbers.map((num) => (
+                  <a
+                    href={pageHref(num)}
+                    aria-label={`${dict.blogPageLabel} ${num}`}
+                    aria-current={num === currentPage ? 'page' : undefined}
+                    class={
+                      num === currentPage
+                        ? 'btn-chip btn-chip-active px-4 tabular-nums'
+                        : 'btn-chip px-4 tabular-nums'
+                    }
+                  >
+                    {num}
+                  </a>
+                ))}
+              </div>
+
+              <div>
+                {nextPageHref ? (
+                  <a href={nextPageHref} class="btn-secondary px-4 text-sm">
+                    {dict.blogNextPage}
+                  </a>
+                ) : (
+                  <span
+                    aria-disabled="true"
+                    class="inline-flex min-h-[48px] items-center px-4 text-sm font-semibold text-muted opacity-50"
+                  >
+                    {dict.blogNextPage}
+                  </span>
+                )}
+              </div>
+            </nav>
+          )
+        }
+      </div>
+    </div>
+
+    <!-- Desktop Sticky Right Sidebar -->
+    <aside class="hidden space-y-4 lg:sticky lg:top-20 lg:block" aria-label={dict.blogCategoriesTitle}>
+      <section class="surface-card space-y-2 p-4">
+        <h2 class="px-2 text-xs font-extrabold uppercase tracking-wider text-muted">
+          {dict.blogCategoriesTitle}
+        </h2>
+        <nav aria-label={dict.blogCategoriesTitle} class="flex flex-col gap-1">
+          <a
+            href={`/${lang}/guides/`}
+            aria-current={activeCategory === 'all' ? 'page' : undefined}
+            class={
+              activeCategory === 'all'
+                ? 'blog-sidebar-link blog-sidebar-link-active'
+                : 'blog-sidebar-link'
+            }
+          >
+            {dict.blogAllPosts}
+          </a>
+          {
+            BLOG_CATEGORIES.map((cat) => {
+              const isActive = activeCategory === cat.slug;
+              return (
+                <a
+                  href={`/${lang}/guides/category/${cat.slug}/`}
+                  aria-current={isActive ? 'page' : undefined}
+                  class={isActive ? 'blog-sidebar-link blog-sidebar-link-active' : 'blog-sidebar-link'}
+                >
+                  {clusterLabel(cat.cluster)}
+                </a>
+              );
+            })
+          }
+        </nav>
+      </section>
+
+      <section class="surface-card space-y-2 p-4">
+        <h2 class="px-2 text-xs font-extrabold uppercase tracking-wider text-muted">
+          {dict.blogQuickScenariosTitle}
+        </h2>
+        <ul class="m-0 flex list-none flex-col gap-1 p-0">
+          {
+            quickScenarios.map((item) => (
+              <li>
+                <a href={item.href} class="blog-sidebar-link text-xs sm:text-sm">
+                  <span>{item.label}</span>
+                  <span aria-hidden="true" class="text-[var(--accent-primary)]">→</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="surface-elevated space-y-3 p-4">
+        <h2 class="text-sm font-extrabold">{dict.blogPrintCtaCardTitle}</h2>
+        <div class="flex flex-col gap-2">
+          <a href={`/${lang}/print-pack/`} class="btn-secondary w-full text-xs sm:text-sm">
+            {dict.navPrintPack} →
+          </a>
+          <a href={`/${lang}/`} class="btn-primary w-full text-xs sm:text-sm">
+            {dict.guidesBackToApp}
+          </a>
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>

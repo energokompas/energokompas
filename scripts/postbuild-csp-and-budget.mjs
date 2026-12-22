@@ -33,9 +33,13 @@ function walkFiles(dir) {
 
 function isZeroJsRoute(relPosix) {
   if (relPosix === 'index.html' || relPosix === '404.html') return true;
-  if (/^(uk|ru|en)\/(privacy|about|print-pack|guides)\/index\.html$/.test(relPosix)) return true;
+  if (/^(uk|ru|en)\/(privacy|about|print-pack)\/index\.html$/.test(relPosix)) return true;
   if (/^(uk|ru|en)\/guides\/.+\/index\.html$/.test(relPosix)) return true;
   return false;
+}
+
+function isBlogSearchIndex(relPosix) {
+  return /^(uk|ru|en)\/guides\/index\.html$/.test(relPosix);
 }
 
 if (!fs.existsSync(DIST)) {
@@ -87,6 +91,34 @@ for (const file of htmlFiles) {
     }
     if (/<link[^>]+rel=["']modulepreload["']/i.test(html)) {
       fail(`[ZERO-JS] ${rel} contains a modulepreload JS link`);
+    }
+  } else if (isBlogSearchIndex(rel)) {
+    let match;
+    let searchScripts = 0;
+    while ((match = scriptRegex.exec(html)) !== null) {
+      const attrs = match[1] ?? '';
+      const body = match[2] ?? '';
+      const isPassiveLdJson = LD_JSON_TYPE_RE.test(attrs) && !/\bsrc\s*=/i.test(attrs);
+      if (isPassiveLdJson) {
+        try {
+          JSON.parse(body);
+        } catch {
+          fail(`[BLOG-SEARCH-JS] ${rel} contains invalid JSON inside application/ld+json`);
+        }
+        continue;
+      }
+      const isAllowedSearchScript = /\bsrc=["']\/guides-search\.js["']/i.test(attrs) && body.trim().length === 0;
+      if (!isAllowedSearchScript) {
+        fail(`[BLOG-SEARCH-JS] ${rel} contains disallowed script (only <script src="/guides-search.js" defer> allowed)`);
+      } else {
+        searchScripts++;
+      }
+    }
+    if (searchScripts > 1) {
+      fail(`[BLOG-SEARCH-JS] ${rel} includes more than 1 /guides-search.js script tag`);
+    }
+    if (/<link[^>]+rel=["']modulepreload["']/i.test(html)) {
+      fail(`[BLOG-SEARCH-JS] ${rel} contains a modulepreload JS link`);
     }
   } else {
     // Collect sha256 hashes for any executable inline <script> blocks (excluding passive ld+json & external src=)
@@ -164,6 +196,15 @@ if (!fs.existsSync(headersPath)) {
   console.log(
     `✓ CSP injected ${inlineScriptHashes.size} inline script and ${inlineStyleHashes.size} inline style sha256 hash(es) into dist/_headers (${ruleCount} rules, max line <= 2000 chars).`,
   );
+}
+
+// 2b. Verify public/guides-search.js byte cap (<= 4 KB) if built
+const searchJsDist = path.join(DIST, 'guides-search.js');
+if (fs.existsSync(searchJsDist)) {
+  const searchJsSize = fs.statSync(searchJsDist).size;
+  if (searchJsSize > 4 * 1024) {
+    fail(`[BLOG-SEARCH-JS] dist/guides-search.js exceeds 4 KB hard limit (${searchJsSize} B)`);
+  }
 }
 
 // 3. Workbox Precache Audit (no /guides/* leaked + <= 200 KB gzip App Shell budget)

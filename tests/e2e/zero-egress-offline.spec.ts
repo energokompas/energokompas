@@ -37,6 +37,8 @@ test.describe('Zero Network Egress, Hardened _headers, #preset= Scrub & Offline 
       '/ru/',
       '/en/',
       '/uk/guides/',
+      '/uk/guides/page/2/',
+      '/uk/guides/category/boiler/',
       '/uk/privacy/',
       '/uk/about/',
       '/uk/print-pack/',
@@ -186,9 +188,20 @@ test.describe('Zero Network Egress, Hardened _headers, #preset= Scrub & Offline 
     await expect(page.getByText(/недоступна офлайн/i).first()).toBeVisible();
     await page.keyboard.press('Escape');
 
-    // Open cached 0-JS guides hub and guide article while completely offline
+    // Open cached blog index, category, pagination & guide article offline + test offline blog search
     await page.goto('/uk/guides/', { waitUntil: 'domcontentloaded' });
     await expect(page.getByRole('heading', { level: 1 })).toContainText(/Практичні/i);
+    await page.fill('#blog-search-input', 'котел');
+    await expect(page.locator('#blog-search-results article')).not.toHaveCount(0);
+    await page.getByRole('button', { name: 'Очистити' }).click();
+    await expect(page.locator('#blog-default-feed')).toBeVisible();
+
+    await page.goto('/uk/guides/category/boiler/', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(/Котел/i);
+
+    await page.goto('/uk/guides/page/2/', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByRole('link', { name: /← Назад/i })).toBeVisible();
+
     await page.goto('/uk/guides/12v-dc-vs-230v-ac-xpon/', { waitUntil: 'domcontentloaded' });
     await expect(page.getByRole('heading', { level: 1 })).toContainText('12V DC');
 

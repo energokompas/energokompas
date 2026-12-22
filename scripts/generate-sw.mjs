@@ -43,6 +43,7 @@ const { count, size, warnings } = await generateSW({
     '**/print-pack/**',
     'print-pack/**',
     '**/*.md',
+    'guides-search.js',
     // Lazy non-default locale shells & dicts (ru/en) are runtime-cached on demand; OsbbToolsHub & uk stay precached for cold offline ОСББ
     '_astro/AppShellRu.*.js',
     '_astro/AppShellEn.*.js',
@@ -105,12 +106,14 @@ const { count, size, warnings } = await generateSW({
     },
     {
       urlPattern: ({ url, sameOrigin }) =>
-        sameOrigin && /^\/(uk|ru|en)\/(guides\/.*|guides-meta\.json)$/.test(url.pathname),
+        sameOrigin &&
+        (/^\/(uk|ru|en)\/(guides\/.*|guides-meta\.json)$/.test(url.pathname) ||
+          url.pathname === '/guides-search.js'),
       handler: 'StaleWhileRevalidate',
       options: {
         cacheName: 'energokompas-guides-v1',
         expiration: {
-          maxEntries: 120,
+          maxEntries: 160,
           maxAgeSeconds: 60 * 60 * 24 * 90,
         },
       },

@@ -132,14 +132,14 @@ test.describe('v1.1 & v2.0 Features, Print Card, Official Sources & Adaptive The
     await expect(page.getByRole('tablist', { name: 'Домашній енергокомпас' })).toBeVisible();
   });
 
-  test('v2.6.1: BottleneckStrip matches DC idle draw, #s= hashchange keeps theme/tariffs, and A+ survives reload without FOUC', async ({
+  test('v2.6.1: BottleneckStrip matches DC idle draw on mobile, #s= hashchange keeps theme/tariffs, and A+ survives reload without FOUC', async ({
     page,
   }) => {
-    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.setViewportSize({ width: 375, height: 812 });
     await page.goto('/uk/', { waitUntil: 'networkidle' });
 
-    // 1. Compare BottleneckStrip connectivity value against Emergency Card DC value (both include dcIdleW)
-    const stripConnBtn = page.getByRole('button', { name: /Інтернет/i });
+    // 1. Compare mobile BottleneckStrip connectivity value against Emergency Card DC value (both include dcIdleW)
+    const stripConnBtn = page.getByRole('region', { name: 'На скільки вистачить' }).getByRole('button', { name: /Інтернет/i });
     const stripText = await stripConnBtn.innerText();
     await page.getByRole('button', { name: 'Екстрена картка' }).click();
     const dcMatch = stripText.match(/(\d+\.\d+)\s*год/);
@@ -150,7 +150,7 @@ test.describe('v1.1 & v2.0 Features, Print Card, Official Sources & Adaptive The
     await page.getByRole('button', { name: 'Повернутися до калькулятора' }).click();
 
     // 2. Toggle to oled-dark & change tariff preset, then apply #s= via hashchange and confirm theme & tariffs persist
-    await page.locator('header button[aria-pressed]').click();
+    await page.getByRole('button', { name: /OLED Темна/i }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'oled-dark');
     await page.getByRole('tab', { name: 'Тарифи' }).click();
     await page.getByRole('button', { name: '600 кВт·год' }).click();

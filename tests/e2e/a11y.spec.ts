@@ -43,11 +43,13 @@ test.describe('WCAG 2.1 AA / ДСТУ EN 301 549:2022 Accessibility (OLED Dark &
     }
   });
 
-  test('0 KB JS static compliance & guide pages pass Axe in both High-Contrast Light and pure-CSS OLED Dark', async ({
+  test('0 KB JS static compliance, blog pagination/categories & guide pages pass Axe in High-Contrast Light and OLED Dark', async ({
     page,
   }) => {
     const staticRoutes = [
       '/uk/guides/',
+      '/uk/guides/page/2/',
+      '/uk/guides/category/boiler/',
       '/uk/privacy/',
       '/uk/about/',
       '/uk/print-pack/',

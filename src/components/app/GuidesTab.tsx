@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { BLOG_CATEGORIES } from '../../core/blog/categories.js';
 import { CACHE_NAMES } from '../../core/config/caches.js';
 import { useApp, type GuideCardMeta } from './stateContext.js';
 
@@ -49,9 +50,16 @@ export function GuidesTab() {
         window.caches.open(CACHE_NAMES.guidesSvg),
         window.caches.open(CACHE_NAMES.staticPages),
       ]);
-      // Ensure locale index, guides hub & guides-meta.json are cached for cold offline switching
+      // Ensure blog index, search script, category pages, pagination & guides-meta.json are cached for offline switching
       await Promise.all(
-        [`/${dict.locale}/guides-meta.json`, `/${dict.locale}/guides/`].map(async (url) => {
+        [
+          `/${dict.locale}/guides-meta.json`,
+          `/${dict.locale}/guides/`,
+          '/guides-search.js',
+          `/${dict.locale}/guides/page/2/`,
+          `/${dict.locale}/guides/page/3/`,
+          ...BLOG_CATEGORIES.map((c) => `/${dict.locale}/guides/category/${c.slug}/`),
+        ].map(async (url) => {
           try {
             const resp = await fetch(url, { credentials: 'same-origin' });
             if (resp.ok) {

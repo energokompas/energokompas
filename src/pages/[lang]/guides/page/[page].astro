@@ -1,0 +1,93 @@
+---
+import { getCollection } from 'astro:content';
+import BlogView from '../../../../components/static/BlogView.astro';
+import { BLOG_PAGE_SIZE, paginateBlogItems } from '../../../../core/blog/categories.js';
+import { SITE_URL } from '../../../../core/config/site.js';
+import { getDictionary, SUPPORTED_LOCALES } from '../../../../core/i18n/index.js';
+import type { Locale } from '../../../../core/state/schema.js';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const lang of SUPPORTED_LOCALES) {
+    const entries = await getCollection('guides', (e) => e.data.locale === lang);
+    const totalPages = Math.max(1, Math.ceil(entries.length / BLOG_PAGE_SIZE));
+    for (let page = 2; page <= totalPages; page++) {
+      paths.push({ params: { lang, page: String(page) } });
+    }
+  }
+  return paths;
+}
+
+const lang = Astro.params.lang as Locale;
+const pageNum = Number(Astro.params.page || '2');
+const dict = getDictionary(lang);
+
+const entries = (await getCollection('guides', (entry) => entry.data.locale === lang)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const { items, page, totalPages } = paginateBlogItems(entries, pageNum, BLOG_PAGE_SIZE);
+
+const routeSuffix = `/guides/page/${page}/`;
+const canonicalPath = `/${lang}${routeSuffix}`;
+const prevHref = page <= 2 ? `/${lang}/guides/` : `/${lang}/guides/page/${page - 1}/`;
+const nextHref = page < totalPages ? `/${lang}/guides/page/${page + 1}/` : undefined;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'CollectionPage',
+      '@id': `${SITE_URL}${canonicalPath}#collection`,
+      name: `${dict.guidesTitle} — ${dict.blogPageLabel} ${page}`,
+      description: dict.guidesHubSubtitle,
+      inLanguage: dict.htmlLang,
+      url: `${SITE_URL}${canonicalPath}`,
+      license: 'https://www.apache.org/licenses/LICENSE-2.0',
+    },
+    {
+      '@type': 'ItemList',
+      itemListElement: items.map((e, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: e.data.title,
+        url: `${SITE_URL}/${lang}/guides/${e.data.slugKey}/`,
+      })),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: dict.siteName, item: `${SITE_URL}/${lang}/` },
+        { '@type': 'ListItem', position: 2, name: dict.navGuidesShort, item: `${SITE_URL}/${lang}/guides/` },
+        { '@type': 'ListItem', position: 3, name: `${dict.blogPageLabel} ${page}`, item: `${SITE_URL}${canonicalPath}` },
+      ],
+    },
+  ],
+};
+---
+
+<BaseLayout
+  dict={dict}
+  title={`${dict.guidesTitle} (${dict.blogPageLabel} ${page}) — ${dict.siteName}`}
+  description={dict.guidesHubSubtitle}
+  canonicalPath={canonicalPath}
+  routeSuffix={routeSuffix}
+  prevHref={prevHref}
+  nextHref={nextHref}
+  ogImagePath={`/og/home-${lang}.png`}
+  jsonLd={jsonLd}
+  allowScripts={false}
+  showStaticHeader={true}
+>
+  <BlogView
+    dict={dict}
+    lang={lang}
+    headingTitle={`${dict.guidesTitle} — ${dict.blogPageLabel} ${page}`}
+    headingSubtitle={dict.guidesHubSubtitle}
+    activeCategory="all"
+    guides={items}
+    currentPage={page}
+    totalPages={totalPages}
+    showSearch={false}
+  />
+</BaseLayout>

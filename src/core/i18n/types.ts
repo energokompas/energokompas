@@ -695,6 +695,26 @@ export interface TranslationDict {
   readonly cluster60plus: string;
   readonly clusterGenerator: string;
   readonly clusterSolar: string;
+
+  // v5.1 Blog layout, pagination, local search & Hero water vital
+  readonly heroWaterToResourcesBtn: string;
+  readonly blogCategoriesTitle: string;
+  readonly blogAllPosts: string;
+  readonly blogQuickScenariosTitle: string;
+  readonly blogFeaturedBadge: string;
+  readonly blogSearchLabel: string;
+  readonly blogSearchPlaceholder: string;
+  readonly blogSearchClear: string;
+  readonly blogSearchEmpty: string;
+  readonly blogPrevPage: string;
+  readonly blogNextPage: string;
+  readonly blogPageLabel: string;
+  readonly blogMobileSidebarSummary: string;
+  readonly blogPrintCtaCardTitle: string;
+  readonly blogScenario12v: string;
+  readonly blogScenarioBoiler: string;
+  readonly blogScenarioWater: string;
+  readonly blogScenarioOsbb: string;
 }
 
 export type StaticOnlyKeys =
@@ -770,7 +790,24 @@ export type StaticOnlyKeys =
   | 'clusterTariff'
   | 'cluster60plus'
   | 'clusterGenerator'
-  | 'clusterSolar';
+  | 'clusterSolar'
+  | 'blogCategoriesTitle'
+  | 'blogAllPosts'
+  | 'blogQuickScenariosTitle'
+  | 'blogFeaturedBadge'
+  | 'blogSearchLabel'
+  | 'blogSearchPlaceholder'
+  | 'blogSearchClear'
+  | 'blogSearchEmpty'
+  | 'blogPrevPage'
+  | 'blogNextPage'
+  | 'blogPageLabel'
+  | 'blogMobileSidebarSummary'
+  | 'blogPrintCtaCardTitle'
+  | 'blogScenario12v'
+  | 'blogScenarioBoiler'
+  | 'blogScenarioWater'
+  | 'blogScenarioOsbb';
 
 export type AppDict = Omit<TranslationDict, StaticOnlyKeys>;
 

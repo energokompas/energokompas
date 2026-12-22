@@ -68,16 +68,14 @@ test.describe('Section 1 — Header: single-row layout, language dropdown, 1-but
       await page.evaluate(() => document.documentElement.getAttribute('data-theme')),
     ).toBeNull();
 
-    // Sticky header + bottleneck strip never overlap while scrolling
-    await page.mouse.wheel(0, 600);
-    const strip = await page.getByRole('region', { name: 'На скільки вистачить' }).boundingBox();
-    const hdr = await header.boundingBox();
-    expect(strip!.y).toBeGreaterThanOrEqual(hdr!.y + hdr!.height - 1);
+    // Desktop (>= 1024px) hides redundant BottleneckStrip and places A+ in TopBar + Water vital in Hero
+    await expect(page.getByRole('region', { name: 'На скільки вистачить' })).toBeHidden();
+    await expect(header.getByRole('button', { name: 'Великий шрифт A+' })).toBeVisible();
 
-    // Clicking "Вода" in BottleneckStrip switches directly to Resources tab & water calculator
+    // Clicking "До запасів" in Hero switches directly to Resources tab & water calculator
     await page
-      .getByRole('region', { name: 'На скільки вистачить' })
-      .getByRole('button', { name: /Вода/ })
+      .locator('section.hero-dashboard')
+      .getByRole('button', { name: /До запасів/ })
       .click();
     await expect(page.getByRole('tab', { name: 'Запаси' })).toHaveAttribute(
       'aria-selected',
@@ -254,11 +252,17 @@ test.describe('Section 1 — Header: single-row layout, language dropdown, 1-but
       .boundingBox();
     expect(mobileStripBox!.height).toBeLessThanOrEqual(60);
 
-    // Mobile 4-tab bar stays on 1 compact row (1x4, <= 72px tall)
+    // Mobile 4-tab bar stays on 1 compact row (1x4, <= 72px tall) & BottleneckStrip jumps to Water
     const mobileTablistBox = await page
       .getByRole('tablist', { name: 'Домашній енергокомпас' })
       .boundingBox();
     expect(mobileTablistBox!.height).toBeLessThanOrEqual(72);
+
+    await page
+      .getByRole('region', { name: 'На скільки вистачить' })
+      .getByRole('button', { name: /Вода/ })
+      .click();
+    await expect(page.getByRole('tab', { name: 'Запаси' })).toHaveAttribute('aria-selected', 'true');
   });
 
   test('smart status indicator: shows stale-data pill after 2027-04-30 and SW update pill when waiting worker exists', async ({

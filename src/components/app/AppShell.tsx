@@ -288,44 +288,8 @@ function AppShellInner() {
             onCheckSwUpdate={checkSwUpdateFn}
           />
         </div>
-        <div className="sticky top-0 z-30 sm:top-16">
-          <BottleneckStrip
-            rightControls={
-              <>
-                <button
-                  type="button"
-                  aria-pressed={state.fontScale === 'lg'}
-                  aria-label={dict.fontScaleBtnLabel}
-                  title={dict.fontScaleBtnLabel}
-                  onClick={() =>
-                    dispatch({
-                      type: 'SET_FONT_SCALE',
-                      fontScale: state.fontScale === 'lg' ? 'normal' : 'lg',
-                    })
-                  }
-                  className={
-                    state.fontScale === 'lg'
-                      ? 'utility-pill-btn utility-pill-btn-active font-extrabold'
-                      : 'utility-pill-btn font-extrabold'
-                  }
-                >
-                  A+
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={emergencyCardOpen}
-                  onClick={() => setEmergencyCardOpen((v) => !v)}
-                  className={
-                    emergencyCardOpen
-                      ? 'utility-pill-btn utility-pill-btn-active'
-                      : 'utility-pill-btn'
-                  }
-                >
-                  {dict.emergencyCardOpenBtn}
-                </button>
-              </>
-            }
-          />
+        <div className="sticky top-0 z-30 md:top-16 lg:hidden">
+          <BottleneckStrip />
         </div>
 
         <main id="main-content" className="mx-auto w-full max-w-6xl flex-1 space-y-3 px-3 py-3 sm:space-y-5 sm:px-4 sm:py-5">
@@ -474,7 +438,7 @@ function AppShellInner() {
             </section>
           ) : (
             <>
-              {/* v5.0 Level 1 Workspace Row: 3 Primary Tabs + Simple/Engineer + Mobile Utility */}
+              {/* v5.1 Compact Underline Tabs + Mode Toggle + Emergency Card */}
               <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
                 <nav
                   role="tablist"
@@ -509,7 +473,7 @@ function AppShellInner() {
                   })}
                 </nav>
 
-                <div className="flex flex-wrap items-center justify-between gap-1.5 lg:shrink-0">
+                <div className="flex flex-wrap items-center justify-between gap-2 lg:shrink-0">
                   <div
                     className="segmented-shell inline-grid grid-cols-2"
                     role="group"
@@ -541,8 +505,8 @@ function AppShellInner() {
                     </button>
                   </div>
 
-                  {/* Mobile A+ and Emergency Card (hidden on >= sm where they live in top strip) */}
-                  <div className="flex items-center gap-1.5 sm:hidden">
+                  <div className="flex items-center gap-1.5">
+                    {/* Mobile A+ (< 640px; on >= 640px A+ lives in TopBar) */}
                     <button
                       type="button"
                       aria-pressed={state.fontScale === 'lg'}
@@ -556,8 +520,8 @@ function AppShellInner() {
                       }
                       className={
                         state.fontScale === 'lg'
-                          ? 'utility-pill-btn utility-pill-btn-active px-2.5 font-extrabold'
-                          : 'utility-pill-btn px-2.5 font-extrabold'
+                          ? 'utility-pill-btn utility-pill-btn-active px-2.5 font-extrabold sm:hidden'
+                          : 'utility-pill-btn px-2.5 font-extrabold sm:hidden'
                       }
                     >
                       A+
@@ -568,8 +532,8 @@ function AppShellInner() {
                       onClick={() => setEmergencyCardOpen((v) => !v)}
                       className={
                         emergencyCardOpen
-                          ? 'utility-pill-btn utility-pill-btn-active px-2.5'
-                          : 'utility-pill-btn px-2.5'
+                          ? 'utility-pill-btn utility-pill-btn-active px-3'
+                          : 'utility-pill-btn px-3'
                       }
                     >
                       {dict.emergencyCardOpenBtn}
@@ -578,7 +542,7 @@ function AppShellInner() {
                 </div>
               </div>
 
-              {/* v5.0 Level 2 Quiet Row: Quick Scenarios + Collapsible AS IS Notice */}
+              {/* v5.1 Quiet Scenario Bar + Collapsible AS IS Notice */}
               <div className="flex flex-col gap-1.5 lg:flex-row lg:items-center lg:justify-between">
                 <div className="grid grid-cols-3 gap-1.5 lg:flex lg:items-center lg:gap-1.5" role="group" aria-label={dict.siteName}>
                   <button
@@ -593,7 +557,7 @@ function AppShellInner() {
                     }}
                     className={
                       activeScenario === 'apt' && state.activeTab === 'energy'
-                        ? 'btn-chip btn-chip-active px-2.5 text-xs sm:px-3.5'
+                        ? 'btn-chip btn-chip-scenario-active px-2.5 text-xs sm:px-3.5'
                         : 'btn-chip bg-[var(--bg-surface)] px-2.5 text-xs shadow-xs sm:px-3.5'
                     }
                   >
@@ -608,7 +572,7 @@ function AppShellInner() {
                     }}
                     className={
                       activeScenario === 'parents'
-                        ? 'btn-chip btn-chip-active px-2.5 text-xs sm:px-3.5'
+                        ? 'btn-chip btn-chip-scenario-active px-2.5 text-xs sm:px-3.5'
                         : 'btn-chip bg-[var(--bg-surface)] px-2.5 text-xs shadow-xs sm:px-3.5'
                     }
                   >
@@ -623,7 +587,7 @@ function AppShellInner() {
                     }}
                     className={
                       activeScenario === 'osbb' && state.activeTab === 'resources'
-                        ? 'btn-chip btn-chip-active px-2.5 text-xs sm:px-3.5'
+                        ? 'btn-chip btn-chip-scenario-active px-2.5 text-xs sm:px-3.5'
                         : 'btn-chip bg-[var(--bg-surface)] px-2.5 text-xs shadow-xs sm:px-3.5'
                     }
                   >

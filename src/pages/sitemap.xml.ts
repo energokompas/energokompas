@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
+import { BLOG_CATEGORIES, BLOG_PAGE_SIZE } from '../core/blog/categories.js';
 import { SITE_URL } from '../core/config/site.js';
 import { SUPPORTED_LOCALES } from '../core/i18n/index.js';
 
@@ -15,7 +16,20 @@ export const GET: APIRoute = async () => {
   }
   const slugKeys = [...slugLastMod.keys()].sort();
 
-  const staticRoutes = ['/', '/guides/', '/privacy/', '/about/', '/print-pack/'];
+  const ukCount = entries.filter((e) => e.data.locale === 'uk').length;
+  const totalPages = Math.max(1, Math.ceil(ukCount / BLOG_PAGE_SIZE));
+  const paginatedRoutes = Array.from({ length: Math.max(0, totalPages - 1) }, (_, i) => `/guides/page/${i + 2}/`);
+  const categoryRoutes = BLOG_CATEGORIES.map((c) => `/guides/category/${c.slug}/`);
+
+  const staticRoutes = [
+    '/',
+    '/guides/',
+    ...paginatedRoutes,
+    ...categoryRoutes,
+    '/privacy/',
+    '/about/',
+    '/print-pack/',
+  ];
   const allRoutes: Array<{ suffix: string; lastmod: string }> = [
     ...staticRoutes.map((suffix) => ({ suffix, lastmod: STATIC_LASTMOD })),
     ...slugKeys.map((slug) => ({

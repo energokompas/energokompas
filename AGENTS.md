@@ -12,12 +12,12 @@ Canonical specs: `docs/SPEC.md`, `docs/COMPLIANCE.md`, `docs/ARCHITECTURE.md`, `
 - **Single Source of Truth for Maintainer/Domain:** `src/core/config/site.ts` (`MAINTAINER_NAME`, `PRIVACY_EMAIL`, `SITE_URL`). Never hardcode email/domain elsewhere.
 - **Framework:** Astro 5 (`output: 'static'`, NO `@astrojs/cloudflare` adapter) + React 19 Islands (`@astrojs/react`, `client:load` ONLY on `/[lang]/index.astro` App Shell; stay on React 19 and leverage modern React capabilities).
 - **TypeScript:** `strict: true`, `noUncheckedIndexedAccess: true`, `verbatimModuleSyntax: true`. Zero `any`.
-- **Styling:** Tailwind CSS v4 (`@tailwindcss/vite`) + CSS custom properties. Strictly **2 Adaptive Themes** (respecting `prefers-color-scheme` on first visit): **Soft Dark (`#121212` / `#E2E8F0`, anti-halation for 60+)** + **High-Contrast Light (`#f1f5f9`)**, `prefers-reduced-motion`, WCAG 2.1 AA / ДСТУ EN 301 549:2022 (contrast `>= 4.5:1`, tap targets `>= 48×48 px`).
+- **Styling:** Tailwind CSS v4 (`@tailwindcss/vite`) + CSS custom properties. Strictly **2 Adaptive Themes** (High-Contrast Light `#f4f5f7` default everywhere + manual Soft Dark `#121212` / `#F1F5F9` anti-halation toggle for 60+), `prefers-reduced-motion`, WCAG 2.2 AA / ДСТУ EN 301 549:2022 (contrast `>= 4.5:1`, tap targets `>= 48×48 px`).
 - **Fonts:** System stack (`system-ui`, `0 KB`) + `font-variant-numeric: tabular-nums`. Zero web fonts.
 - **State / i18n / Icons:** Native React `useReducer` + Context, flat typed TS dictionaries `src/core/i18n/{uk,ru,en}.ts` (pass ONLY active locale to React island), inline SVG sprite (`<= 2 KB`). NO Redux, Zustand, `i18next`, `dayjs`, `date-fns`, or icon libraries.
-- **PWA (`@vite-pwa/astro`, Workbox, `registerType: 'prompt'`):**
-  - `precache`: App Shell ONLY (`<= 200 KB gzip` hard limit, target `<= 150 KB`). Exclude `/guides/*`, `/privacy/*`, and `/about/*`.
-  - `runtimeCaching` (`StaleWhileRevalidate`): `/guides/*`, `/privacy/*`, `/about/*` (pages strictly `0 KB JS`, cached via «Зберегти всі гайди офлайн» button in App Shell).
+- **PWA (`workbox-build`, `registerType: 'prompt'`):**
+  - `precache`: App Shell ONLY (`<= 200 KB gzip` hard limit, target `<= 150 KB`). Exclude `/guides/*`, `/guides-search.js`, `/privacy/*`, `/print-pack/*`, and `/about/*`.
+  - `runtimeCaching` (`StaleWhileRevalidate`): `/guides/*`, `/guides-search.js`, `/privacy/*`, `/print-pack/*`, `/about/*` (articles, categories, pagination, legal & print pages strictly `0 KB JS`, cached via «Зберегти всі гайди офлайн» button in App Shell).
 - **Hosting:** Cloudflare Workers Static Assets (`wrangler.jsonc` ONLY `assets.directory: "./dist"`, NO `main`, NO Worker code, NO `observability`) + `public/_headers`.
 
 ---
@@ -49,7 +49,7 @@ If ANY requested feature, package, edit, or copy enters the **RED ZONE**, **STOP
 1. **Spec First:** Never alter math or state schemas without updating `docs/SPEC.md` / `docs/ARCHITECTURE.md` first.
 2. **Strict TDD for `src/core/`:** Write/update failing Vitest specs (RED) covering Golden Contracts A1–A6, B1–B5, C1–C4 and edge cases before implementing pure functions (GREEN), then refactor cleanly.
 3. **Pure Core Rule:** Zero imports of React, Astro, DOM, `window`, `localStorage`, or `Date.now()` inside `src/core/`.
-4. **Zero-JS Static Rule:** `/[lang]/privacy/`, `/[lang]/about/`, `/[lang]/guides/*`, `/404.html`, and `/` MUST emit literally `0` `<script>` tags and `0 KB` JS.
+4. **Zero-JS Static Rule:** `/[lang]/privacy/`, `/[lang]/about/`, `/[lang]/print-pack/`, `/[lang]/guides/[slug]/`, `/[lang]/guides/category/[cluster]/`, `/[lang]/guides/page/[page]/`, `/404.html`, and `/` MUST emit literally `0` executable `<script>` tags and `0 KB` JS. `/[lang]/guides/` (blog index) permits strictly ONE `<= 4 KB` same-origin passive script (`/guides-search.js`, `defer`) for local offline search without `?q=` URL queries.
 5. **Green Zone v2.0 Boundaries:** Never implement preset medication lists/dosages, 220 g apartment gas canister calculators, city/address/queue/outage maps, or external APIs.
 6. **Mandatory Release Gate (`npm run verify`):**
    - `npm run test:unit` (Vitest Golden Suite)

@@ -16,6 +16,7 @@ import {
   type SolarCloudCover,
   type SolarSeason,
 } from '../../core/v2/index.js';
+import { calculateBottleneck, calculateWaterReserve } from '../../core/resources/index.js';
 import type {
   BatteryChemistry,
   EnergyCoeffMode,
@@ -174,6 +175,24 @@ export function EnergyTab({
 
   const cable = checkCableCompatibility(e.cable);
 
+  const waterSummary = calculateWaterReserve({
+    preset: state.resources.waterPreset,
+    viewMode: state.resources.waterViewMode,
+    adults: state.resources.adults,
+    childrenAndNursing: state.resources.childrenAndNursing,
+    petsWeightKg: state.resources.petsWeightKg ?? 0,
+    ambientTempC: state.resources.ambientTempC,
+    sealedBottledL: state.resources.sealedBottledL,
+    tapDrinkingL: state.resources.tapDrinkingL,
+    tapWaterAgeHours: state.resources.tapWaterAgeHours,
+    technicalWaterL: state.resources.technicalWaterL,
+  });
+  const bottleneckSummary = calculateBottleneck({
+    electricityHours: autonomy.ac.conservativeHours,
+    connectivityHours: autonomy.dc.realisticHours,
+    waterDrinkingDays: waterSummary.drinkingDays,
+  });
+
   const plan24 = calculate24hAbstractPlan({
     offSlots: state.v2.abstractOffSlots,
     usableWh: usable.usableWh,
@@ -267,7 +286,7 @@ export function EnergyTab({
 
       <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-start">
         {/* Right sticky column on desktop: Instant Hero KPI & Parents 60+ card */}
-        <div className="order-1 space-y-4 lg:sticky lg:top-[128px] lg:order-2">
+        <div className="order-1 space-y-4 lg:sticky lg:top-[84px] lg:order-2">
           {isParentsScenario && (
             <section className="surface-card flex flex-wrap items-center justify-between gap-2 border-2 border-[var(--accent-primary)] p-4">
               <strong className="text-sm font-extrabold">{dict.familyProfileTitle}</strong>
@@ -318,16 +337,20 @@ export function EnergyTab({
               <div className="metric-hero flex flex-col justify-between gap-2.5">
                 <div className="space-y-1">
                   <div className="text-xs font-semibold text-muted">{dict.acRuntimeLabel}</div>
-                  <div className="text-2xl font-extrabold leading-tight tracking-tight tabular-nums sm:text-[1.625rem]">
-                    {formatHumanRange(
-                      autonomy.ac.conservativeHours,
-                      autonomy.ac.realisticHours,
-                      dict.bottleneckUnitHours,
-                      dict.minutesUnit,
-                    )}
+                  <div className="whitespace-nowrap text-xl font-extrabold leading-tight tracking-tight tabular-nums sm:text-2xl">
+                    {autonomy.ac.conservativeHours !== null && autonomy.ac.realisticHours !== null
+                      ? `${autonomy.ac.conservativeHours.toFixed(1)} – ${autonomy.ac.realisticHours.toFixed(1)} ${dict.bottleneckUnitHours}`
+                      : '—'}
                   </div>
                   {autonomy.ac.conservativeHours !== null && autonomy.ac.realisticHours !== null && (
                     <div className="text-xs text-muted tabular-nums">
+                      {formatHumanRange(
+                        autonomy.ac.conservativeHours,
+                        autonomy.ac.realisticHours,
+                        dict.bottleneckUnitHours,
+                        dict.minutesUnit,
+                      )}{' '}
+                      ·{' '}
                       {!isSimple && (
                         <>
                           {autonomy.ac.conservativeHours.toFixed(2)}–
@@ -359,16 +382,20 @@ export function EnergyTab({
                       </span>
                     )}
                   </div>
-                  <div className="text-2xl font-extrabold leading-tight tracking-tight text-[var(--accent-primary)] tabular-nums sm:text-[1.625rem]">
-                    {formatHumanRange(
-                      autonomy.dc.conservativeHours,
-                      autonomy.dc.realisticHours,
-                      dict.bottleneckUnitHours,
-                      dict.minutesUnit,
-                    )}
+                  <div className="whitespace-nowrap text-xl font-extrabold leading-tight tracking-tight text-[var(--accent-primary)] tabular-nums sm:text-2xl">
+                    {autonomy.dc.conservativeHours !== null && autonomy.dc.realisticHours !== null
+                      ? `${autonomy.dc.conservativeHours.toFixed(1)} – ${autonomy.dc.realisticHours.toFixed(1)} ${dict.bottleneckUnitHours}`
+                      : '—'}
                   </div>
                   {autonomy.dc.conservativeHours !== null && autonomy.dc.realisticHours !== null && (
                     <div className="text-xs text-muted tabular-nums">
+                      {formatHumanRange(
+                        autonomy.dc.conservativeHours,
+                        autonomy.dc.realisticHours,
+                        dict.bottleneckUnitHours,
+                        dict.minutesUnit,
+                      )}{' '}
+                      ·{' '}
                       {!isSimple && (
                         <>
                           {autonomy.dc.conservativeHours.toFixed(2)}–
@@ -398,6 +425,45 @@ export function EnergyTab({
                   {autonomy.usableWhConservative.toFixed(0)} – {autonomy.usableWhRealistic.toFixed(0)}{' '}
                   {whUnit}
                 </div>
+              </div>
+
+              {/* Integrated Drinking Water Reserve Vital (replaces desktop BottleneckStrip duplication) */}
+              <div
+                className={
+                  bottleneckSummary.bottleneck === 'water'
+                    ? 'alert-warn flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 sm:col-span-2'
+                    : 'surface-elevated flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 sm:col-span-2'
+                }
+              >
+                <div className="flex items-center gap-2 text-xs sm:text-sm">
+                  <svg className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" aria-hidden="true">
+                    <use href="#ic-water" />
+                  </svg>
+                  <span className="font-semibold text-muted">{dict.bottleneckWater}:</span>
+                  <strong className="font-extrabold tabular-nums">
+                    {waterSummary.drinkingDays !== null
+                      ? `${waterSummary.drinkingDays.toFixed(1)} ${dict.bottleneckUnitDays}`
+                      : '—'}
+                  </strong>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    dispatch({ type: 'SET_TAB', tab: 'resources' });
+                    window.dispatchEvent(new CustomEvent('ek:resources-subtab', { detail: 'water' }));
+                    window.requestAnimationFrame(() => {
+                      window.requestAnimationFrame(() => {
+                        document.getElementById('water-heading')?.scrollIntoView({
+                          behavior: 'smooth',
+                          block: 'start',
+                        });
+                      });
+                    });
+                  }}
+                  className="btn-secondary min-h-[48px] px-3 text-xs font-bold"
+                >
+                  {dict.heroWaterToResourcesBtn} →
+                </button>
               </div>
             </div>
 

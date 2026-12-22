@@ -15,6 +15,9 @@ interface Props {
   ogType?: 'website' | 'article';
   ogImagePath?: string;
   mdAlternateHref?: string;
+  prevHref?: string;
+  nextHref?: string;
+  searchScriptSrc?: string;
   jsonLd?: Record<string, unknown>;
   allowScripts?: boolean;
   showStaticHeader?: boolean;
@@ -30,6 +33,9 @@ const {
   ogType = 'website',
   ogImagePath = `/og/home-${dict.locale}.png`,
   mdAlternateHref,
+  prevHref,
+  nextHref,
+  searchScriptSrc,
   jsonLd,
   allowScripts = false,
   showStaticHeader = true,
@@ -57,6 +63,8 @@ const antiFoucScript = allowScripts
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="canonical" href={canonicalUrl} />
+    {prevHref && <link rel="prev" href={`${SITE_URL}${prevHref}`} />}
+    {nextHref && <link rel="next" href={`${SITE_URL}${nextHref}`} />}
     <link rel="describedby" href="/llms.txt" type="text/markdown" />
     {mdAlternateHref && <link rel="alternate" type="text/markdown" href={mdAlternateHref} />}
 
@@ -113,14 +121,10 @@ const antiFoucScript = allowScripts
             <a
               href={`/${dict.locale}/guides/`}
               aria-current={isGuidesRoute ? 'page' : undefined}
-              class={isGuidesRoute ? 'header-nav-guides header-nav-guides-active' : 'header-nav-guides'}
+              class={isGuidesRoute ? 'header-nav-link header-nav-link-active' : 'header-nav-link'}
             >
               <svg
-                class={
-                  isGuidesRoute
-                    ? 'h-4 w-4 shrink-0 text-[var(--accent-on-primary)]'
-                    : 'h-4 w-4 shrink-0 text-[var(--accent-primary)]'
-                }
+                class="h-4 w-4 shrink-0 opacity-80"
                 aria-hidden="true"
               >
                 <use href="#ic-book" />
@@ -229,12 +233,9 @@ const antiFoucScript = allowScripts
                   </a>
                   <a
                     href={`/${dict.locale}/guides/`}
-                    class="header-nav-guides w-full justify-start"
+                    class={isGuidesRoute ? 'header-popover-item header-popover-item-active' : 'header-popover-item'}
                   >
-                    <svg class="h-4 w-4 shrink-0 text-[var(--accent-primary)]" aria-hidden="true">
-                      <use href="#ic-book" />
-                    </svg>
-                    <span>{dict.navGuidesShort}</span>
+                    {dict.navGuidesShort}
                   </a>
                   <a href={`/${dict.locale}/print-pack/`} class="header-popover-item">
                     {dict.navPrintPack}
@@ -262,5 +263,6 @@ const antiFoucScript = allowScripts
     )}
 
     <Footer dict={dict} hideHumanitarianBanner={hideFooterHumanitarian} />
+    {searchScriptSrc && <script src={searchScriptSrc} defer></script>}
   </body>
 </html>

@@ -125,6 +125,10 @@
     box-sizing: border-box;
   }
 
+  [hidden] {
+    display: none !important;
+  }
+
   html {
     background-color: var(--bg-page);
     color: var(--text-primary);
@@ -306,7 +310,7 @@
     flex-shrink: 0;
   }
 
-  /* Header top-level navigation links & highlighted Guides pill */
+  /* Header top-level navigation links (clean active-only marker) */
   .header-nav-link {
     display: inline-flex;
     align-items: center;
@@ -315,57 +319,52 @@
     padding: 0 0.875rem;
     border-radius: 0.75rem;
     border: 1px solid transparent;
-    color: var(--text-primary);
+    color: var(--text-muted);
     font-size: 0.875rem;
     font-weight: 600;
     text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
-    transition: border-color 140ms ease;
   }
 
   .header-nav-link:hover {
     background-color: var(--bg-elevated);
+    color: var(--text-primary);
   }
 
   .header-nav-link-active {
     background-color: var(--bg-elevated);
     border-color: var(--border-hairline);
+    color: var(--text-primary);
     font-weight: 800;
   }
 
-  .header-nav-guides {
-    display: inline-flex;
+  /* Blog Sidebar Links */
+  .blog-sidebar-link {
+    display: flex;
     align-items: center;
-    gap: 0.4375rem;
-    min-height: 44px;
-    padding: 0 0.875rem;
-    border-radius: 9999px;
-    border: 1px solid var(--border-hairline);
-    background-color: var(--accent-tint);
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 48px;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.75rem;
+    border: 1px solid transparent;
     color: var(--text-primary);
     font-size: 0.875rem;
-    font-weight: 700;
+    font-weight: 600;
     text-decoration: none;
-    white-space: nowrap;
     cursor: pointer;
-    transition: border-color 140ms ease, transform 80ms ease;
   }
 
-  .header-nav-guides:hover {
-    background-color: var(--bg-chip);
+  .blog-sidebar-link:hover {
+    background-color: var(--bg-elevated);
+  }
+
+  .blog-sidebar-link-active {
+    background-color: var(--info-bg);
     border-color: var(--accent-primary);
-  }
-
-  .header-nav-guides-active {
-    background-color: var(--control-active-bg);
-    color: var(--control-active-fg);
-    border-color: var(--control-active-bg);
+    color: var(--info-text);
     font-weight: 800;
-  }
-
-  .header-nav-guides-active:hover {
-    background-color: var(--control-active-hover);
   }
 
   /* Header buttons & popovers — tonal borderless pills without wireframe chrome */
@@ -556,16 +555,13 @@
     }
   }
 
-  /* Primary 3-Tab Pill Track */
+  /* Primary 3-Tab Underline Track (Apple/Stripe calm hierarchy) */
   .primary-tablist {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.25rem;
-    padding: 0.3125rem;
-    border-radius: 1rem;
-    border: 1px solid var(--border-hairline);
-    background-color: var(--bg-surface);
-    box-shadow: var(--shadow-elevated);
+    border-bottom: 1px solid var(--border-hairline);
+    background-color: transparent;
   }
 
   @media (max-width: 339px) {
@@ -589,31 +585,32 @@
     min-height: 52px;
     min-width: 48px;
     padding: 0.375rem 0.25rem;
-    border-radius: 0.75rem;
-    border: 1px solid transparent;
+    border: 0;
+    border-bottom: 2.5px solid transparent;
+    border-radius: 0.625rem 0.625rem 0 0;
     background-color: transparent;
-    color: var(--text-primary);
+    color: var(--text-muted);
     font-size: 0.75rem;
-    font-weight: 700;
+    font-weight: 600;
     line-height: 1.15;
     text-decoration: none;
     cursor: pointer;
-    transition: box-shadow 140ms ease;
   }
 
   .primary-tab-item:hover {
-    background-color: var(--bg-chip);
+    background-color: var(--control-tint);
+    color: var(--text-primary);
   }
 
   .primary-tab-item-active {
-    background-color: var(--control-active-bg);
-    color: var(--control-active-fg);
+    color: var(--text-primary);
     font-weight: 800;
-    box-shadow: var(--shadow-tab);
+    border-bottom-color: var(--accent-primary);
+    background-color: var(--accent-tint);
   }
 
   .primary-tab-item-active:hover {
-    background-color: var(--control-active-hover);
+    background-color: var(--accent-tint);
   }
 
   @media (min-width: 640px) {
@@ -621,8 +618,8 @@
       flex-direction: row;
       min-height: 48px;
       gap: 0.5rem;
-      padding: 0.5rem 0.875rem;
-      font-size: 0.875rem;
+      padding: 0.5rem 1rem;
+      font-size: 0.9375rem;
     }
   }
 
@@ -759,10 +756,10 @@
     width: 100%;
     min-height: 48px;
     border-radius: 0.875rem;
-    border: 1.5px solid var(--border-control);
+    border: 1px solid var(--border-control);
     background-color: var(--bg-input);
+    box-shadow: var(--shadow-elevated);
     overflow: hidden;
-    transition: border-color 140ms ease;
   }
 
   .ek-stepper:focus-within {
@@ -824,13 +821,13 @@
     min-height: 48px;
     padding: 0.625rem 0.875rem;
     border-radius: 0.875rem;
-    border: 1.5px solid var(--border-control);
+    border: 1px solid var(--border-control);
     background-color: var(--bg-input);
     color: var(--text-primary);
+    box-shadow: var(--shadow-elevated);
     font-size: 1.0625rem;
     line-height: 1.35;
     font-variant-numeric: tabular-nums;
-    transition: border-color 140ms ease;
   }
 
   select.field-input {
@@ -1125,6 +1122,17 @@
     color: var(--control-active-fg);
   }
 
+  .btn-chip-scenario-active {
+    border: 1px solid var(--accent-primary);
+    background-color: var(--info-bg);
+    color: var(--info-text);
+    font-weight: 800;
+  }
+
+  .btn-chip-scenario-active:hover {
+    background-color: var(--accent-tint);
+  }
+
   /* Interactive 2-line Preset Tiles (stations & appliances) */
   .preset-tile {
     display: flex;
@@ -1137,9 +1145,9 @@
     border: 1px solid var(--border-hairline);
     background-color: var(--bg-elevated);
     color: var(--text-primary);
+    box-shadow: var(--shadow-elevated);
     text-align: left;
     cursor: pointer;
-    transition: border-color 140ms ease, transform 80ms ease;
   }
 
   .preset-tile:hover {
@@ -1340,6 +1348,10 @@
   }
   :root,
   html[data-theme='high-contrast-light'],
+  [hidden] {
+    display: none !important;
+  }
+
   html {
     color-scheme: light !important;
     background: #ffffff !important;

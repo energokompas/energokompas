@@ -1,10 +1,11 @@
 ---
 import { getCollection } from 'astro:content';
-import BaseLayout from '../../../layouts/BaseLayout.astro';
+import BlogView from '../../../components/static/BlogView.astro';
+import { BLOG_PAGE_SIZE, paginateBlogItems } from '../../../core/blog/categories.js';
 import { SITE_URL } from '../../../core/config/site.js';
 import { getDictionary, SUPPORTED_LOCALES } from '../../../core/i18n/index.js';
-import { ogClusterForGuide, type OgCluster } from '../../../core/seo/ogCluster.js';
 import type { Locale } from '../../../core/state/schema.js';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
 
 export function getStaticPaths() {
   return SUPPORTED_LOCALES.map((lang) => ({ params: { lang } }));
@@ -12,28 +13,17 @@ export function getStaticPaths() {
 
 const lang = Astro.params.lang as Locale;
 const dict = getDictionary(lang);
-const routeSuffix = '/guides/';
-const canonicalPath = `/${lang}${routeSuffix}`;
-
-const entries = (await getCollection('guides', (e) => e.data.locale === lang)).sort(
+const entries = (await getCollection('guides', (entry) => entry.data.locale === lang)).sort(
   (a, b) => a.data.order - b.data.order,
 );
 
-const CLUSTER_ORDER: readonly { id: OgCluster; labelKey: keyof typeof dict }[] = [
-  { id: 'boiler', labelKey: 'clusterBoiler' },
-  { id: '60plus', labelKey: 'cluster60plus' },
-  { id: 'water', labelKey: 'clusterWater' },
-  { id: 'tariff', labelKey: 'clusterTariff' },
-  { id: 'osbb', labelKey: 'clusterOsbb' },
-  { id: 'generator', labelKey: 'clusterGenerator' },
-  { id: 'solar', labelKey: 'clusterSolar' },
-] as const;
+const { items, totalPages } = paginateBlogItems(entries, 1, BLOG_PAGE_SIZE);
+const featuredGuide = items[0];
+const gridGuides = items.slice(1);
 
-const grouped = CLUSTER_ORDER.map((c) => ({
-  id: c.id,
-  title: String(dict[c.labelKey]),
-  items: entries.filter((e) => ogClusterForGuide(e.data.slugKey) === c.id),
-})).filter((g) => g.items.length > 0);
+const routeSuffix = '/guides/';
+const canonicalPath = `/${lang}${routeSuffix}`;
+const nextHref = totalPages > 1 ? `/${lang}/guides/page/2/` : undefined;
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -49,7 +39,7 @@ const jsonLd = {
     },
     {
       '@type': 'ItemList',
-      itemListElement: entries.map((e, idx) => ({
+      itemListElement: items.map((e, idx) => ({
         '@type': 'ListItem',
         position: idx + 1,
         name: e.data.title,
@@ -66,79 +56,30 @@ const jsonLd = {
   ],
 };
 ---
+
 <BaseLayout
   dict={dict}
   title={`${dict.guidesTitle} — ${dict.siteName}`}
   description={dict.guidesHubSubtitle}
   canonicalPath={canonicalPath}
   routeSuffix={routeSuffix}
+  nextHref={nextHref}
+  searchScriptSrc="/guides-search.js"
   ogImagePath={`/og/home-${lang}.png`}
   jsonLd={jsonLd}
   allowScripts={false}
   showStaticHeader={true}
 >
-  <article class="flex flex-col gap-6">
-    <header class="surface-card flex flex-col gap-3 p-5 sm:p-6">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <span class="status-pill-neutral">0 KB JS</span>
-        <a href={`/${lang}/`} class="btn-secondary text-xs sm:text-sm">
-          {dict.guidesBackToApp}
-        </a>
-      </div>
-      <h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">{dict.guidesTitle}</h1>
-      <p class="text-base leading-relaxed text-muted">{dict.guidesHubSubtitle}</p>
-
-      <div class="flex flex-wrap items-center gap-2 border-t border-[var(--border-hairline)] pt-3">
-        <span class="text-xs font-bold text-muted">{dict.guidesHubAllClusters}</span>
-        {grouped.map((g) => (
-          <a href={`#cluster-${g.id}`} class="btn-chip px-3 text-xs">
-            {g.title}
-          </a>
-        ))}
-      </div>
-    </header>
-
-    {grouped.map((group) => (
-      <section
-        id={`cluster-${group.id}`}
-        class="flex flex-col gap-3"
-        aria-labelledby={`heading-${group.id}`}
-      >
-        <div class="flex items-center justify-between gap-2 px-1">
-          <h2 id={`heading-${group.id}`} class="text-lg font-extrabold sm:text-xl">
-            {group.title}
-          </h2>
-        </div>
-
-        <div class="grid gap-4 md:grid-cols-2">
-          {group.items.map((guide) => (
-            <article class="surface-card flex flex-col justify-between gap-4 p-5 sm:p-6">
-              <div class="flex flex-col gap-2">
-                <div class="flex items-center gap-2 text-xs font-semibold text-muted">
-                  <span class="rounded-full bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[var(--text-primary)]">
-                    {group.title}
-                  </span>
-                </div>
-                <h3 class="text-base font-bold leading-snug tracking-tight sm:text-lg">
-                  {guide.data.title}
-                </h3>
-                <p class="text-sm leading-relaxed text-muted">{guide.data.description}</p>
-              </div>
-              <div class="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-3">
-                <a href={`/${lang}/guides/${guide.data.slugKey}/`} class="btn-secondary text-sm">
-                  <span>{dict.guidesOpenCta} →</span>
-                </a>
-                <a
-                  href={`/${lang}/${guide.data.calculatorHashPreset}`}
-                  class="tap-target inline-flex items-center px-2 text-xs font-semibold underline-offset-4 hover:underline"
-                >
-                  {dict.navCalculator} →
-                </a>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-    ))}
-  </article>
+  <BlogView
+    dict={dict}
+    lang={lang}
+    headingTitle={dict.guidesTitle}
+    headingSubtitle={dict.guidesHubSubtitle}
+    activeCategory="all"
+    featuredGuide={featuredGuide}
+    guides={gridGuides}
+    currentPage={1}
+    totalPages={totalPages}
+    showSearch={true}
+  />
 </BaseLayout>

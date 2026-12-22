@@ -184,13 +184,13 @@ export function TopBar({ swNeedRefresh, onUpdateApp, onCheckSwUpdate }: TopBarPr
             )}
           </div>
 
-          {/* Center: Unified Top-Level Navigation (>= 768px) with highlighted Guides */}
+          {/* Center: Unified Top-Level Navigation (>= 768px), active marker ONLY on current page */}
           <nav aria-label={dict.siteName} className="hidden items-center gap-1.5 md:flex">
             <a href={`/${dict.locale}/`} aria-current="page" className="header-nav-link header-nav-link-active">
               {dict.navCalculator}
             </a>
-            <a href={`/${dict.locale}/guides/`} className="header-nav-guides">
-              <svg className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" aria-hidden="true">
+            <a href={`/${dict.locale}/guides/`} className="header-nav-link">
+              <svg className="h-4 w-4 shrink-0 opacity-80" aria-hidden="true">
                 <use href="#ic-book" />
               </svg>
               <span>{dict.navGuidesShort}</span>
@@ -200,7 +200,7 @@ export function TopBar({ swNeedRefresh, onUpdateApp, onCheckSwUpdate }: TopBarPr
             </a>
           </nav>
 
-          {/* Right: Clean Controls (Desktop: Lang Dropdown + 1-Button Theme; Mobile: Theme + Burger) */}
+          {/* Right: Clean Controls (Desktop: Lang Dropdown + A+ + 1-Button Theme; Mobile: Theme + Burger) */}
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             {/* Desktop Language Dropdown (>= 768px) */}
             <div ref={langWrapRef} className="relative hidden md:block">
@@ -258,6 +258,27 @@ export function TopBar({ swNeedRefresh, onUpdateApp, onCheckSwUpdate }: TopBarPr
                 </nav>
               )}
             </div>
+
+            {/* Desktop Font Scale Toggle A+ (>= 640px; mobile keeps compact A+ near tabs) */}
+            <button
+              type="button"
+              aria-pressed={state.fontScale === 'lg'}
+              aria-label={dict.fontScaleBtnLabel}
+              title={dict.fontScaleBtnLabel}
+              onClick={() =>
+                dispatch({
+                  type: 'SET_FONT_SCALE',
+                  fontScale: state.fontScale === 'lg' ? 'normal' : 'lg',
+                })
+              }
+              className={
+                state.fontScale === 'lg'
+                  ? 'utility-pill-btn utility-pill-btn-active hidden font-extrabold sm:inline-flex'
+                  : 'utility-pill-btn hidden font-extrabold sm:inline-flex'
+              }
+            >
+              A+
+            </button>
 
             {/* Theme Toggle with Icon + Desktop Text Label (48x48px on mobile, labeled on >=640px) */}
             <button
@@ -347,8 +368,8 @@ export function TopBar({ swNeedRefresh, onUpdateApp, onCheckSwUpdate }: TopBarPr
             </div>
 
             <div className="flex flex-wrap gap-2 border-t border-[var(--border-hairline)] pt-3 text-sm">
-              <a href={`/${dict.locale}/guides/`} className="header-nav-guides w-full justify-start">
-                <svg className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" aria-hidden="true">
+              <a href={`/${dict.locale}/guides/`} className="btn-secondary w-full justify-start text-xs">
+                <svg className="h-4 w-4 shrink-0 opacity-80" aria-hidden="true">
                   <use href="#ic-book" />
                 </svg>
                 <span>{dict.navGuidesShort}</span>
