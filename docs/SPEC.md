@@ -1,9 +1,10 @@
-# «Домашній енергокомпас» (Home Energy Compass) — Product & Mathematical Specification v1.0
+# «Домашній енергокомпас» (Home Energy Compass) — Product & Mathematical Specification v5.2
 
-- **Status:** Draft for Milestone 0 Approval (SDD Baseline)
-- **Version:** `1.0.0`
+- **Status:** Live Release Specification (`v1.0–v5.2` Production Baseline; original Milestone 0 math contracts & Red Zone rules intact)
+- **Version:** `5.2.0` (package version `1.0.1`)
 - **License:** Apache-2.0 (`AS IS`, strictly non-commercial FOSS)
 - **Primary Language:** Ukrainian (`uk`); supported locales: `uk`, `ru`, `en`
+- **Themes:** High-Contrast Light (`#f4f5f7`) default everywhere + optional manual Soft Dark (`#121212` / `#F1F5F9`) toggle
 - **Maintainer Config Source of Truth:** `src/core/config/site.ts`
   - `MAINTAINER_NAME`: `Artur Yusupov`
   - `PRIVACY_EMAIL`: `privacy@energokompas.org`
@@ -13,9 +14,9 @@
 
 ## 1. Product Mission & Scope
 
-**«Домашній енергокомпас»** is a 100% client-side, offline-first Progressive Web App (PWA) and evergreen educational guide hub for residents of Ukraine. It functions strictly as a **reference and educational simulator («Довідково-навчальний симулятор», AS IS)** with zero backend, zero telemetry, zero external network egress, and zero brand/commercial bias.
+**«Домашній енергокомпас»** is a 100% client-side, offline-first Progressive Web App (PWA) and evergreen educational blog/guide hub for residents of Ukraine. It functions strictly as a **reference and educational simulator («Довідково-навчальний симулятор», AS IS)** with zero backend, zero telemetry, zero external network egress, and zero brand/commercial bias.
 
-### 1.1 In-Scope for MVP v1.0
+### 1.1 Historical MVP v1.0 Scope (Extended in `v2.0–v5.2` via `§5.1–§5.11` & Magazine Blog)
 1. **Module A — Energy & Connectivity (`src/core/energy/`)**:
    - Portable power station / battery usable energy (`DoD`, `SoH`, piecewise-linear temperature derating `kT`, cold-charge lockout).
    - Powerbank capacity conversion (`mAh @ 3.7V -> Wh`).
@@ -31,27 +32,22 @@
    - Analytical 3-zone vs 2-zone advantage criterion (`N > 5 × P`).
    - 2-zone meter payback calculator with editable reference presets (0 UAH investment program, parameterization, DTEK `3999 / 6999` + veteran discount up to `1200 UAH`, YASNO `5299–14099`).
    - Synergy A+B: pure tariff arbitrage (net loss due to cycle degradation) vs nighttime recharge of a battery already discharged during a blackout (net saving).
-3. **Module C — Resources Core v1 (`src/core/resources/`)**:
+3. **Module C — Resources Core & v2/v3 Extensions (`src/core/resources/`, `src/core/v2/`)**:
    - Off-season battery storage planner linked with Module A chemistry (`LiFePO4`/`NMC` at `50–60% SoC`, `+10…+25 °C`, `2.5%/mo`, 3-month check + BMS calibration memo; `AGM` automatically at `100% SoC`, min `85%`, `5%/mo`).
-   - Water reserve calculator: 2 presets (`Побутовий мінімум` and `КМУ № 261 від 25.02.2026`), heatwave `×2` multiplier (`>= 30 °C`), 3 view tabs (`Питна | +Приготування | Повна норма НС`), and 24-hour State Food and Consumer Service (Держпродспоживслужба) sanitary barrier excluding poured/tap water older than `24 h` from drinking stock.
-   - 3-contour sticky **Bottleneck Strip** (`Світло ч · Зв'язок xPON ч · Вода питна дн.`).
+   - Water reserve calculator: 2 presets (`Побутовий мінімум` and `КМУ № 261 від 25.02.2026`), heatwave `×2` multiplier (`>= 30 °C`), 3 view tabs (`Питна | +Приготування | Повна норма НС`), 24-hour sanitary barrier (DSanPiN 2.2.4-171-10 §3.12), and 1-tap `evaluateTapWaterTimer`.
+   - Sticky mobile/tablet **Bottleneck Strip** (`< 1024 px`: `Світло ч · Зв'язок xPON ч · Вода питна дн.`); on desktop (`>= 1024 px`), drinking-water vital is integrated directly into the right-hand Hero card.
    - Pure RFC 5545 `.ics` reminder generator (`\r\n`, deterministic `UID`, escaping, `<= 75` UTF-8 octet line folding).
-   - Static DSNS & MIA Order No. 1417 §2.11 safety memo (portable gas canisters & fuel).
-4. **Evergreen Blog v1.0 (`src/content/guides/{uk,ru,en}/`)**:
-   - Strict `0 KB JS` static pages, local inline/asset SVG diagrams, Zod compliance frontmatter, and `#preset=...` hash links back to the calculator.
-   - 3 launch guides (in `uk`, `ru`, `en`):
-     1. `12v-dc-vs-230v-ac-xpon`: Why `12V DC` gives >2× xPON runtime over `230V AC`.
-     2. `cable-9v-12v-pd-multimeter`: Verifying `9V/12V` boost & `USB-C PD` cables with a `DCV` multimeter.
-     3. `tariff-arbitrage-vs-night-recharge`: Why pure battery tariff arbitrage loses money while blackout night recharge saves money.
+   - Static DSNS & MIA Order No. 1417 (§§2.11, 2.14, 5.7) + MIA Order No. 67 (27.01.2026) safety memo (portable gas canisters, generators, & fuel).
+   - Additional implemented Green Zone modules in `§5.1–§5.11`: generator fuel & E10 conservation, abstract 24h schedule planner, non-medical FIFO food stock, FDA/USDA `4/24/48` fridge/freezer timer, room cooling + ISO 13788 dew-point mold check, hydroaccumulator usable volume, 5-min power-return timer, and lazy **OSBB Hub** (`calcOsbbShare`, `calcOsbbGenCost`, `estimateOsbbBackupNeeds`, `validateOsbbGeneratorSite`).
+4. **Evergreen Magazine Blog (`v1.0 → v5.2`, `src/content/guides/{uk,ru,en}/`, `src/core/blog/categories.ts`)**:
+   - **30 slugs × 3 locales = `90` `0 KB JS` article HTML pages + `90` clean `.md` mirrors** (`max-w-3xl` readable measure, SVG diagram placed below prose, `JSON-LD` `@graph` with `Article`, `BreadcrumbList`, `FAQPage`, and `citation`).
+   - **Magazine Index `/[lang]/guides/`:** Featured article + 2-column grid + sticky sidebar (`6` latest guides) + passive `<= 4 KB` same-origin `/guides-search.js` offline search (`0` `?q=` URL queries, `0` React), **`21` static category pages** (`/[lang]/guides/category/[cluster]/`, `7` clusters × `3` locales, `0 KB JS`), and **`6` static pagination pages** (`/[lang]/guides/page/[2,3]/`, `0 KB JS`, `12` items per page). Zero guide count badges anywhere in nav/UI.
+   - Standalone A4 duplex print guide `/[lang]/print-pack/` (`0 KB JS`) + `#preset=...` calculator deep links (`history.replaceState` cleanup).
 
-### 1.2 Explicitly Out-of-Scope for v1.0 (Reserved in `AppStateV1.v2Reserved`)
-- Generator engine-hours maintenance log.
-- E10 fuel rotation tracker.
-- 220 g collet gas canister consumption calculator (v1.0 shows ONLY the static DSNS / MIA Order No. 1417 §2.11 safety memo).
-- FIFO food & first-aid inventory slots.
-- Dedicated gas boiler blog article (v1.0 provides ONLY the non-prescriptive checklist inside Module A).
-- 24-hour outage schedule timeline grid.
-- Anything from the Red Zone (see `docs/COMPLIANCE.md`).
+### 1.2 Permanent Non-Goals & Red Zone Exclusions (Even After `v5.2`)
+- **220 g collet gas canister burn-rate calculators inside apartments** (UI shows ONLY the static DSNS / MIA Order No. 1417 §2.11 safety memo).
+- **Medication lists, dosages, or thermolabile drug timers** (`Non-MDSW` boundary; FIFO tracker handles food/technical items only).
+- **Any Red Zone item (`docs/COMPLIANCE.md`):** outage/shelter maps, city/address/queue/substation inputs, geolocation, 230 V panel wiring schematics, brand recommendations, monetization/donations, or external network egress.
 
 ---
 

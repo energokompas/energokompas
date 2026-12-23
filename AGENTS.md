@@ -10,7 +10,7 @@ Canonical specs: `docs/SPEC.md`, `docs/COMPLIANCE.md`, `docs/ARCHITECTURE.md`, `
 - **Product:** 100% client-side, offline-first static PWA + evergreen blog for residents of Ukraine.
 - **License:** Apache-2.0 (`AS IS`), strictly non-commercial FOSS maintained by an individual in Spain (EU).
 - **Single Source of Truth for Maintainer/Domain:** `src/core/config/site.ts` (`MAINTAINER_NAME`, `PRIVACY_EMAIL`, `SITE_URL`). Never hardcode email/domain elsewhere.
-- **Framework:** Astro 5 (`output: 'static'`, NO `@astrojs/cloudflare` adapter) + React 19 Islands (`@astrojs/react`, `client:load` ONLY on `/[lang]/index.astro` App Shell; stay on React 19 and leverage modern React capabilities).
+- **Framework:** Astro 7 (`output: 'static'`, NO `@astrojs/cloudflare` adapter) + React 19 Islands (`@astrojs/react`, `client:load` ONLY on `/[lang]/index.astro` App Shell; stay on React 19 and leverage modern React capabilities).
 - **TypeScript:** `strict: true`, `noUncheckedIndexedAccess: true`, `verbatimModuleSyntax: true`. Zero `any`.
 - **Styling:** Tailwind CSS v4 (`@tailwindcss/vite`) + CSS custom properties. Strictly **2 Adaptive Themes** (High-Contrast Light `#f4f5f7` default everywhere + manual Soft Dark `#121212` / `#F1F5F9` anti-halation toggle for 60+), `prefers-reduced-motion`, WCAG 2.2 AA / ДСТУ EN 301 549:2022 (contrast `>= 4.5:1`, tap targets `>= 48×48 px`).
 - **Fonts:** System stack (`system-ui`, `0 KB`) + `font-variant-numeric: tabular-nums`. Zero web fonts.

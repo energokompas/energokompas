@@ -1,38 +1,40 @@
-# Домашній енергокомпас / Home Energy Compass (`v1.0.0`)
+# Домашній енергокомпас / Home Energy Compass (`v5.2`)
 
-**100% client-side, offline-first static PWA & evergreen reference guides (`AS IS`, Apache-2.0 FOSS) for residents of Ukraine.**
+**100% client-side, offline-first static PWA & evergreen magazine blog (`AS IS`, Apache-2.0 FOSS) for residents of Ukraine (`https://energokompas.org`).**
 
-> **Reference & Educational Simulator (`AS IS`):** All outputs represent approximate reference ranges based on user-supplied parameters and do **not** constitute engineering, electrical, medical, or financial advice. Do **not** use this simulator for life-support medical equipment.
+> **Reference & Educational Simulator (`AS IS`):** All outputs represent approximate reference ranges based on user-supplied parameters and do **not** constitute engineering, electrical, medical, or financial advice. Do **not** use this simulator for life-support medical equipment (`Non-MDSW`).
 
 ---
 
-## Key Capabilities (`v1.0.0`)
+## Key Capabilities (`v5.2`)
 
 1. **Energy & Connectivity (`Енергія` / `Энергия` / `Energy`):**
-   - Portable power station & battery (`LiFePO4`, `NMC`, `AGM`) usable energy (`Wh`) with piecewise temperature derating (`-20 °C … +40 °C`) and `<= 0 °C` cold-charge lockout alert.
-   - Human-readable runtime (`hours + minutes` alongside exact decimal hours) comparing **230 V AC inverter** vs **direct 12 V DC** router/xPON power, plus quick household load presets (`15 W`, `45 W`, `70 W`, `100 W`).
-   - Powerbank `mAh → Wh` converter, Inverter Continuous & Startup Surge verifier, Energy Recovery Balance (`ERB%` & survivable outage cycles), `9V/12V` USB-C PD / USB-A Boost Cable Compatibility Wizard (with mandatory `DCV` multimeter notice), Gas Boiler reference checklist, and DSNS electrical safety memo.
+   - Portable power station & battery (`LiFePO4`, `NMC`, `AGM`) usable energy (`Wh`) with piecewise temperature derating (`-20 °C … +40 °C`), Peukert `AGM` factor, and `<= 0 °C` cold-charge lockout alert.
+   - Human-readable runtime (`hours + minutes` alongside exact decimal hours) comparing **230 V AC inverter** vs **direct 12 V DC** router/xPON power, plus 1-tap `300 / 1000 / 1500 / 5000 Wh` household presets and integrated drinking-water vital in the desktop Hero KPI.
+   - Powerbank `mAh → Wh` & `USB-C PD` converter, Inverter Continuous & Startup Surge verifier, Energy Recovery Balance (`ERB%`) + portable solar (`Voc` cold check) + hybrid generator-to-station cycles, `9V/12V` USB-C PD / USB-A Boost Cable Wizard (`DCV` multimeter check), Gas Boiler checklist, 5-minute power-return surge timer, Family `60+` Viber/Telegram `#s=v1/...` Zero-Markdown card, and DSNS electrical safety memo.
 2. **Electricity Tariffs (`Тарифи` / `Тарифы` / `Tariffs`):**
-   - Reference rates per CMU Resolution No. 1245 (with automatic stale-data indicator after `2027-04-30`, plus custom rate override).
-   - **Single-number receipt mode** (enter one monthly `kWh` total from a paper utility bill + night lifestyle share) or **exact 3-zone meter split** (`Peak / Half-Peak / Night`), winter electric heating (`<= 2000 kWh`), `1 / 2 / 3`-zone comparison, `N > 5P` check, 2-zone meter payback presets, and Battery Wear vs Night Recharge synergy calculator.
-3. **Water Reserves & Off-Season Battery Storage (`Запаси` / `Запасы` / `Reserves`):**
-   - Family drinking, cooking, and hygiene water reserve calculator (`CMU No. 261` & minimum household presets, `>= 30 °C` `×2` heatwave rule, 24-hour poured-water sanitary barrier).
-   - Off-season battery storage planner with local `.ics` calendar reminder export (RFC 5545 `<= 75`-byte UTF-8 line folding) and static DSNS / MIA Order No. 1417 §2.11 fire safety memo.
-4. **Evergreen Offline Guides (`Поради` / `Советы` / `Guides`):**
-   - 3 visual reference guides × 3 locales (`uk`, `ru`, `en` = 9 `0 KB JS` static pages) with localized SVG diagrams, cached on demand via **«Зберегти всі гайди офлайн»** and deep-linked to the simulator strictly via `#preset=...` (immediately scrubbed via `history.replaceState`).
+   - Reference rates per CMU Resolution No. 1245 (valid through `2027-04-30` via `programs.ts`, plus post-`2027-04-30` user scenario modeling and custom rate override).
+   - **Single-number receipt mode** (with deterministic night-share estimator) or **exact 3-zone meter split** (`Peak / Half-Peak / Night`), winter electric heating (`<= 2000 kWh`), `1 / 2 / 3`-zone comparison, `N > 5P` check, 2-zone meter payback presets, and Battery Wear vs Night Recharge synergy calculator.
+3. **Reserves & House / OSBB Hub (`Запасы` / `Запаси` / `Reserves`):**
+   - **Water & Fridge first screen:** Family drinking, cooking, and hygiene water reserve calculator (`CMU No. 261` & minimum household presets, `>= 30 °C` `×2` heatwave rule, 24-hour poured-water sanitary barrier + 1-tap `evaluateTapWaterTimer`), FDA/USDA `4/24/48` freezer/fridge timer, and off-season battery storage `.ics` reminders.
+   - **Generator & Home (`Генератор і дім`):** Generator fuel, Law No. 4777-IX `E10` rotation & spring conservation tracker, borehole hydroaccumulator (`Boyle–Mariotte`) estimator, abstract 24-hour schedule planner, non-medical FIFO food tracker, room cooling + `ISO 13788` dew-point mold check, static DSNS / MIA Orders No. `1417` & `67` + `DBN` safety memo, and A4 duplex emergency cards (`/[lang]/print-pack/`).
+   - **House / OSBB Hub (`Будинок / ОСББ`, lazy chunk):** Integer-kopeck apartment share (`грн/м²`, Art. 20/21, 2027 grant compensation modes), generator `OPEX` vs `CAPEX` cost isolation (Art. 133.4 NKU), MIA No. 67 / MOH No. 463 site checks, and Zero-Markdown Viber/Telegram + A4 notice export.
+4. **Evergreen Magazine Blog (`Гайди` / `Гайды` / `Guides`):**
+   - **30 guides × 3 locales (`uk`, `ru`, `en` = `90` `0 KB JS` HTML pages + `90` `.md` mirrors)** with localized SVG diagrams, `max-w-3xl` typography, `JSON-LD` (`Article`, `BreadcrumbList`, `FAQPage`, `citation`), and `#preset=...` calculator deep links (`history.replaceState`).
+   - Magazine `/[lang]/guides/` index with featured card, sticky sidebar, passive `/guides-search.js` (`<= 4 KB`, zero `?q=`), **`21` static category archives** (`0 KB JS`), and **`6` static pagination pages** (`0 KB JS`), cached on demand via **«Зберегти всі гайди офлайн»**.
 
 ---
 
 ## Architecture, Privacy & Security Invariants
 
-- **Zero Backend & Zero Network Egress:** Static build (`Astro 5` `output: 'static'` + `React 19` Island strictly on `/[lang]/index.astro`). Zero analytics, zero tracking pixels, zero external fonts (`system-ui` + `tabular-nums`), zero third-party CDNs, zero cookies.
-- **Local-Only State:** Stored exclusively in browser `localStorage` (`energokompas:state:v1`) with hardened JSON import (`<= 100 KB`, anti-`__proto__`/`constructor` validation, numeric clamping), local JSON export, and 1-click local data wipe.
-- **Strict OPSEC & Safety Boundaries:** By design, contains zero outage/shelter/well maps, zero city/address/queue inputs, zero geolocation, zero 230 V panel wiring schematics, and zero brand/commercial endorsements.
-- **Hardened Static Delivery (`dist/_headers`):** Postbuild `sha256` CSP hashes for inline scripts and styles (`default-src 'none'`, zero `'unsafe-inline'`, zero `'unsafe-eval'`), strict `Permissions-Policy`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, `Cache-Control: no-cache` on `/sw.js`.
+- **Zero Backend & Zero Network Egress:** Static build (`Astro 7` `output: 'static'` + `React 19` Island strictly on `/[lang]/index.astro` + passive `<= 4 KB` `/guides-search.js` on `/[lang]/guides/`). Zero analytics, zero tracking pixels, zero external fonts (`system-ui` + `tabular-nums`), zero third-party CDNs, zero cookies.
+- **Local-Only State:** Stored exclusively in browser `localStorage` (`energokompas:state:v1`) with hardened JSON import (`<= 100 KB`, depth `<= 16`, anti-`__proto__`/`constructor` validation, numeric clamping), local JSON export, and 1-click local data wipe.
+- **Strict OPSEC & Safety Boundaries:** By design, contains zero outage/shelter/well maps, zero city/address/queue inputs, zero geolocation, zero 230 V panel wiring schematics, zero medication lists/dosages, and zero brand/commercial endorsements.
+- **Hardened Static Delivery (`dist/_headers`):** Postbuild `sha256` CSP hashes for inline scripts and styles (`default-src 'none'`, zero `'unsafe-inline'`, zero `'unsafe-eval'`), strict `Permissions-Policy`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, `Strict-Transport-Security: max-age=31536000; includeSubDomains`, `Cache-Control: no-cache` on `/sw.js`, and mandatory `rel="noopener noreferrer nofollow"` on all external links.
 - **Hard Performance & Accessibility Gates:**
-  - App Shell Workbox `precache` strictly `<= 200.00 KB gzip` (currently **`199.06 KB gzip`**, `/guides/*` excluded and cached via `StaleWhileRevalidate`).
-  - Static compliance & guide pages (`/`, `/404.html`, `/[lang]/privacy/`, `/[lang]/about/`, `/[lang]/guides/*`) ship literally **`0 KB JS`**.
-  - **OLED Dark (`#000000`)** default + **High-Contrast Light** theme, `prefers-reduced-motion`, WCAG 2.1 AA / ДСТУ EN 301 549:2022 (`>= 4.5:1` contrast, `>= 48×48 px` tap targets).
+  - Direct `workbox-build` App Shell `precache` strictly `<= 200.00 KB gzip` (`190.67 KB gzip` in `v5.2`, `/guides/**` excluded and cached via `StaleWhileRevalidate`).
+  - Static compliance, print, category, pagination & guide pages (`/`, `/404.html`, `/[lang]/privacy/`, `/[lang]/about/`, `/[lang]/print-pack/`, `/[lang]/guides/[slug]/`, `/[lang]/guides/category/*`, `/[lang]/guides/page/*`) ship literally **`0 KB JS`**.
+  - **High-Contrast Light (`#f4f5f7`)** default everywhere + manual **Soft Dark (`#121212` / `#F1F5F9`)** toggle, `prefers-reduced-motion`, WCAG 2.2 AA / ДСТУ EN 301 549:2022 (`>= 4.5:1` contrast, `>= 48×48 px` tap targets).
 
 ---
 

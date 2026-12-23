@@ -1,14 +1,15 @@
-# «Домашній енергокомпас» — Software Architecture Specification v1.0
+# «Домашній енергокомпас» — Software Architecture Specification v5.2
 
 ---
 
 ## 1. Architectural Principles
 
-1. **100% Static, Zero-Backend Edge Delivery:** Astro 5 (`output: 'static'`, NO `@astrojs/cloudflare` adapter) deployed purely as static files on **Cloudflare Workers Static Assets**.
-2. **Minimal Hydration Island:** React 19 (`@astrojs/react`) mounts with `client:load` **exclusively** on the calculator App Shell (`/[lang]/index.astro`). All compliance pages (`/[lang]/privacy/`, `/[lang]/about/`, `/404.html`) and all evergreen blog articles (`/[lang]/guides/[slug]/`) ship **strictly `0 KB JS`** (zero `<script>` tags, zero bundled JS).
+1. **100% Static, Zero-Backend Edge Delivery:** Astro 7 (`output: 'static'`, NO `@astrojs/cloudflare` adapter) deployed purely as static files on **Cloudflare Workers Static Assets** (`https://energokompas.org`).
+2. **Minimal Hydration Island:** React 19 (`@astrojs/react`) mounts with `client:load` **exclusively** on the calculator App Shell (`/[lang]/index.astro`). All compliance pages (`/[lang]/privacy/`, `/[lang]/about/`, `/[lang]/print-pack/`, `/404.html`, `/`) and all evergreen blog articles, categories, and pagination pages (`/[lang]/guides/[slug]/`, `/[lang]/guides/category/[cluster]/`, `/[lang]/guides/page/[page]/`) ship **strictly `0 KB JS`** (zero `<script>` tags, zero bundled JS). The `/[lang]/guides/` blog index permits strictly ONE passive same-origin `/guides-search.js` (`<= 4 KB`, `defer`, zero React, zero `?q=`).
 3. **Pure Math Core Isolation:** `src/core/` has ZERO dependencies on React, Astro, DOM, `window`, `localStorage`, or system clock. Every function is pure, deterministic, and unit-tested under Vitest.
 4. **Zero Third-Party Runtime Bloat:** No Redux/Zustand, no `i18next`, no `dayjs`/`date-fns`, no icon packages, no web fonts. System font stack (`system-ui`, `tabular-nums`), native React `useReducer` + Context, flat typed TypeScript i18n dictionaries, inline SVG sprite (`<= 2 KB`).
-5. **Hard Offline & Size Discipline:** Total Workbox App Shell `precache` strictly **`<= 200 KB gzip`** (target `<= 150 KB gzip`). Blog guides are excluded from initial `precache` and cached on demand via `StaleWhileRevalidate` + 1-click «Зберегти всі гайди офлайн».
+5. **Two-Theme Adaptive Visual System:** Default **High-Contrast Light (`#f4f5f7`)** across every route + manual **Soft Dark (`#121212` / `#F1F5F9`)** toggle (CSS-only `:root:has(#css-theme-dark:checked)` on Zero-JS static pages), no guide count badges in UI/navigation.
+6. **Hard Offline & Size Discipline:** Total Workbox App Shell `precache` strictly **`<= 200 KB gzip`** (target `<= 150 KB gzip`, `v5.2`: `190.67 KB gzip`). Blog guides, `.md` mirrors, print packs, and search index are excluded from initial `precache` and cached on demand via `StaleWhileRevalidate` + 1-click «Зберегти всі гайди офлайн».
 
 ---
 
@@ -17,16 +18,18 @@
 ```text
 energocompass/
 ├── AGENTS.md                           # Permanent Antigravity IDE guardrails (< 24 KB)
+├── GOVERNANCE.md                       # Non-commercial FOSS governance declaration
 ├── .agents/
 │   └── rules/
 │       └── energokompas-guardrails.md  # Workspace rule pointer for Antigravity
 ├── .github/
 │   └── workflows/
-│       └── ci.yml                      # Full CI quality gates (verify pipeline)
+│       ├── ci.yml                      # Full CI quality gates (verify pipeline)
+│       └── link-check.yml              # Weekly external official-source link audit
 ├── LICENSE                             # Apache-2.0
-├── package.json
+├── package.json                        # Astro 7, React 19, Tailwind v4, workbox-build, Vitest, Playwright
 ├── tsconfig.json                       # strict, noUncheckedIndexedAccess, verbatimModuleSyntax
-├── astro.config.mjs                    # Astro 5 static + React 19 + Tailwind v4 + @vite-pwa/astro
+├── astro.config.mjs                    # Astro 7 static + React 19 + Tailwind v4 + manual chunks
 ├── wrangler.jsonc                      # Static assets ONLY (html_handling: force-trailing-slash, no main, no observability)
 ├── vitest.config.ts
 ├── playwright.config.ts
@@ -34,80 +37,122 @@ energocompass/
 │   ├── SPEC.md
 │   ├── COMPLIANCE.md
 │   ├── ARCHITECTURE.md
-│   └── IMPLEMENTATION_PLAN.md
+│   ├── IMPLEMENTATION_PLAN.md
+│   ├── PROJECT_CONTEXT_FOR_AUDIT.md    # Self-contained snapshot & prompt for Deep Research audits
+│   └── regulatory/                     # EU MDR Non-MDSW qualification + GDPR Art. 30 RoPA
 ├── public/
+│   ├── .well-known/security.txt        # RFC 9116 vulnerability disclosure notice
 │   ├── _headers                        # Base security headers template (enriched postbuild)
+│   ├── _redirects                      # 301 / -> /uk/ static entry redirect
 │   ├── favicon.svg
-│   ├── icons/                          # Local PWA icons (192x192, 512x512, maskable SVG/PNG)
+│   ├── guides-search.js                # Passive <= 4 KB offline search script for /[lang]/guides/ ONLY
+│   ├── manifest.webmanifest            # PWA manifest (theme_color/background_color: #f4f5f7)
+│   ├── icons/                          # Local PWA icons (192x192, 512x512, maskable)
+│   ├── og/                             # 24 static 1200x630 OpenGraph cards
 │   └── guides-svg/                     # Local static SVG diagrams for guides
 ├── scripts/
-│   ├── lint-guides.mjs                 # Red-Zone / OPSEC / URL / schema compliance linter
-│   └── postbuild-csp-and-budget.mjs    # Inline script sha256 -> dist/_headers, 0-JS check, <=200KB gzip gate
+│   ├── generate-og.mjs                 # Static OG PNG card generator
+│   ├── generate-sw.mjs                 # Direct workbox-build SW generator (precache + runtimeCaching)
+│   ├── lint-guides.mjs                 # Red-Zone / OPSEC / URL / schema / OSBB / nofollow compliance linter
+│   └── postbuild-csp-and-budget.mjs    # Inline script sha256 -> dist/_headers, 0-JS + /guides-search.js gate, <=200KB gzip
 ├── src/
 │   ├── core/
 │   │   ├── config/
-│   │   │   └── site.ts                 # Single source of truth: MAINTAINER_NAME, PRIVACY_EMAIL, SITE_URL
+│   │   │   ├── site.ts                 # Single source of truth: MAINTAINER_NAME, PRIVACY_EMAIL, SITE_URL
+│   │   │   ├── programs.ts             # Program deadlines (CMU tariffs, DTEK veteran discount, SvitloDIM)
+│   │   │   └── caches.ts               # Named Workbox CacheStorage keys
+│   │   ├── blog/
+│   │   │   └── categories.ts           # 7 topical clusters for magazine blog & static category pages
+│   │   ├── seo/
+│   │   │   └── ogCluster.ts            # Cluster-to-OG artwork mapping
 │   │   ├── energy/
 │   │   │   ├── index.ts                # Usable energy, kT, powerbank, AC/DC autonomy, inverter, ERB, cable wizard
+│   │   │   ├── powerReturnTimer.ts     # Pure 5-min post-outage surge stabilization timer
 │   │   │   └── types.ts
 │   │   ├── tariffs/
 │   │   │   ├── index.ts                # CMU 1245 tariffs, 1/2/3-zone, heating, payback, A+B synergy
 │   │   │   └── types.ts
 │   │   ├── resources/
 │   │   │   ├── index.ts                # Storage planner, KMU 261 water + 24h barrier, bottleneck, RFC 5545 .ics
+│   │   │   ├── hydroaccumulator.ts     # Pure Boyle-Mariotte borehole tank reserve estimator
+│   │   │   ├── waterTimer.ts           # Pure 24h poured-water timer (DSanPiN 2.2.4-171-10)
+│   │   │   └── types.ts
+│   │   ├── v2/
+│   │   │   ├── index.ts                # Generator fuel/E10/rotation, 24h timeline, FIFO, FDA/USDA timer, room cooling
+│   │   │   ├── dewPoint.ts             # Alduchov-Eskridge dew point & ISO 13788 mold risk
+│   │   │   ├── osbbShare.ts            # Integer kopeck OSBB share calculator (Art. 20/21, gross-up, 2027 grants)
+│   │   │   ├── osbbGeneratorCost.ts    # OSBB 1h generator OPEX/CAPEX cost isolation (Art. 133.4 NKU)
+│   │   │   ├── osbbGeneratorSite.ts    # MIA No. 67/1417 & MOH No. 463 generator site validator
+│   │   │   ├── osbbFormatters.ts       # Zero-Markdown Viber/Telegram share formatters
 │   │   │   └── types.ts
 │   │   ├── state/
+│   │   │   ├── index.ts                # Public state module barrel
 │   │   │   ├── schema.ts               # AppStateV1, defaults, safe JSON parse/import/clamp, #preset= parser
-│   │   │   └── presets.ts              # Allowlisted hash presets
+│   │   │   ├── presets.ts              # Allowlisted hash presets
+│   │   │   └── snapshot.ts             # Compact #s=v1/... snapshot codec + Parents 60+ Viber/TG share formatter
 │   │   └── i18n/
 │   │       ├── types.ts                # Flat strongly-typed dictionary interface
-│   │       ├── uk.ts                   # Primary Ukrainian dictionary
-│   │       ├── ru.ts                   # Russian dictionary
-│   │       └── en.ts                   # English dictionary
-│   ├── content/
-│   │   ├── config.ts                   # Astro Content Collection + Zod compliance schema
-│   │   └── guides/
-│   │       ├── uk/                     # 3 evergreen guides in Ukrainian
-│   │       ├── ru/                     # 3 evergreen guides in Russian
-│   │       └── en/                     # 3 evergreen guides in English
+│   │       ├── glossary.json           # Canonical cross-locale numbers & safety terminology
+│   │       ├── index.ts                # Locale helpers & Intl.PluralRules wrappers
+│   │       ├── uk.ts / ru.ts / en.ts   # Active locale UI dictionaries
+│   │       └── osbb/{uk,ru,en}.ts      # Lazy OSBB dictionaries
+│   ├── content.config.ts               # Astro 7 Content Layer API + Zod v4 compliance schema
+│   ├── content/guides/{uk,ru,en}/      # 30 evergreen guides × 3 locales (90 HTML + 90 .md mirrors)
 │   ├── styles/
-│   │   └── global.css                  # Tailwind v4 + OLED Dark / High-Contrast Light tokens + pure-CSS fallback
+│   │   └── global.css                  # Tailwind v4 + High-Contrast Light / Soft Dark tonal tokens + .ek-slider
 │   ├── layouts/
-│   │   └── BaseLayout.astro            # SEO hreflang/canonical/OG/JSON-LD, 0-JS compliance/guide shell
-│   ├── components/
-│   │   ├── static/                     # Pure Astro (0 KB JS) components
-│   │   │   ├── Footer.astro            # Single neutral humanitarian banner + links
-│   │   │   ├── DsnsWarning.astro       # Red electrical safety block
-│   │   │   ├── MiaGasMemo.astro        # Static DSNS / MIA Order No. 1417 §2.11 memo
-│   │   │   └── IconSprite.astro        # Inline SVG sprite <= 2 KB
-│   │   └── app/                        # React 19 Island (loaded ONLY on /[lang]/index.astro)
-│   │       ├── AppShell.tsx            # Root useReducer + Context + localStorage + #preset=/#s= + SW toast + iOS ITP & Telegram WebView hints
-│   │       ├── TopBar.tsx              # Offline indicator, lang switch, theme toggle, settings modal (export/import/wipe)
-│   │       ├── BottleneckStrip.tsx     # Sticky 3-contour bottleneck bar
-│   │       ├── EnergyTab.tsx           # Station/powerbank, AC vs DC, inverter, ERB, cable wizard, boiler checklist
-│   │       ├── TariffsTab.tsx          # CMU 1245 1/2/3-zone, rounding tabs, N>5P, payback, A+B synergy
-│   │       ├── ResourcesTab.tsx        # Battery storage, KMU 261 water + 24h barrier, .ics export, MIA memo
-│   │       ├── GuidesTab.tsx           # Guide directory + «Зберегти всі гайди офлайн» runtime-cache trigger
-│   │       ├── FormulaDetails.tsx      # Reusable <details> «Як це пораховано»
-│   │       └── ModeTabs.tsx            # Accessible role="tablist" with deviation badge + reset
+│   │   └── BaseLayout.astro            # SEO hreflang/canonical/OG/JSON-LD, 0-JS static & blog shell
+│   └── components/
+│       ├── static/                     # Pure Astro (0 KB JS) components
+│       │   ├── BlogView.astro          # Magazine blog index, featured card, sidebar, category & page views
+│       │   ├── Footer.astro            # Compact 2-col footer + humanitarian banner + horizontal nav
+│       │   ├── DsnsWarning.astro       # Red electrical safety block
+│       │   ├── MiaGasMemo.astro        # Static DSNS / MIA Order No. 1417 / No. 67 / DBN safety memo
+│       │   └── IconSprite.astro        # Inline SVG sprite <= 2 KB
+│       ├── osbb/
+│       │   └── OsbbToolsHub.tsx        # Lazy React chunk for OSBB apartment share, generator cost & site checks
+│       └── app/                        # React 19 Island (loaded ONLY on /[lang]/index.astro)
+│           ├── AppShell{,Uk,Ru,En}.tsx # Root useReducer + Context + localStorage + #preset=/#s= + SW + shields
+│           ├── TopBar.tsx              # Compact <=65px nav (Калькулятор | Гайди | Друк A4), A+, lang, theme, drawer
+│           ├── BottleneckStrip.tsx     # Mobile/tablet <1024px 3-contour bar (hidden on desktop; water in Hero)
+│           ├── EnergyTab.tsx           # 2-col split: presets/battery/AC vs DC, Hero KPI + water vital, ERB, solar
+│           ├── EnergyCableBoilerSection.tsx / EnergyV2Accordions.tsx / AlertBanner.tsx
+│           ├── TariffsTab.tsx          # 2-col split: CMU 1245 1/2/3-zone, heating, payback, A+B synergy
+│           ├── ResourcesTab.tsx        # Unified 2-col split: Water & fridge | Generator & home | Будинок / ОСББ
+│           ├── ResourcesFifoSection.tsx / ResourcesRoomCoolingSection.tsx / FooterSettings.tsx
+│           ├── GuidesTab.tsx           # Offline batch cache trigger («Зберегти всі гайди офлайн») + quick links
+│           └── FormulaDetails.tsx / ModeTabs.tsx / NumericInput.tsx / SmartAccordion.tsx
 │   └── pages/
-│       ├── index.astro                 # 0 KB JS static redirect / language entry to /uk/
+│       ├── index.astro                 # 0 KB JS static entry redirect to /uk/
 │       ├── 404.astro                   # 0 KB JS offline-cached 404 page
+│       ├── llms.txt.ts / robots.txt.ts / sitemap.xml.ts
 │       └── [lang]/
 │           ├── index.astro             # App Shell host (ONLY page with client:load React island)
+│           ├── guides-meta.json.ts     # Static local JSON metadata for offline guides
 │           ├── privacy/index.astro     # 0 KB JS Art. 13 GDPR Privacy Notice
 │           ├── about/index.astro       # 0 KB JS About, Apache-2.0 AS IS, Humanitarian banner
+│           ├── print-pack/index.astro  # 0 KB JS duplex A4 print pack
 │           └── guides/
-│               └── [slug].astro        # 0 KB JS Evergreen guide page + #preset=... CTA
+│               ├── index.astro         # Magazine Blog index (+ /guides-search.js <= 4 KB)
+│               ├── page/[page].astro   # 0 KB JS static pagination (/page/2/, /page/3/)
+│               ├── category/[cluster].astro # 0 KB JS static category archive (7 clusters × 3 locales)
+│               ├── [slug].astro        # 0 KB JS guide article (max-w-3xl prose, diagram below, #preset= CTA)
+│               └── [slug].md.ts        # Clean Markdown mirror for AI/LLM & plain-text readers
 └── tests/
-    ├── unit/
+    ├── unit/                           # Vitest TDD suite (8 files, 85 tests)
+    │   ├── blog.test.ts                # Magazine blog clusters, pagination & /guides-search.js guards
     │   ├── energy.test.ts              # Golden A1–A6 + edge cases
     │   ├── tariffs.test.ts             # Golden B1–B5 + edge cases
     │   ├── resources.test.ts           # Golden C1–C4 + edge cases
-    │   └── state.test.ts               # JSON import hardening (__proto__, >100KB, clamp) + #preset=
+    │   ├── state.test.ts               # JSON import hardening (__proto__, >100KB, clamp) + #preset= / #s=
+    │   ├── v2.test.ts                  # E10, 24h timeline, FIFO, fridge timer, room cooling, solar Voc
+    │   ├── osbb.test.ts                # OSBB integer kopecks share, OPEX/CAPEX, backup, formatters
+    │   └── v32.test.ts                 # Power-return timer, dew point, hydroaccumulator, E10 conservation, site
     └── e2e/
+        ├── header.spec.ts              # TopBar navigation, mobile overflow, A+ scale, theme defaults
+        ├── v11-v20.spec.ts             # Dual-level UX, OSBB hub, print targets, blog links
         ├── zero-egress-offline.spec.ts # Zero external requests, _headers, offline mode, #preset= cleanup
-        └── a11y.spec.ts                # @axe-core/playwright WCAG 2.1 AA in OLED Dark & High-Contrast Light
+        └── a11y.spec.ts                # @axe-core/playwright WCAG 2.2 AA in High-Contrast Light & Soft Dark
 ```
 
 ---
@@ -232,9 +277,11 @@ export interface AppStateV1 {
     technicalWaterL: number;           // [0, 10000]
     petsWeightKg: number;              // [0, 200]
   };
-  v2Reserved?: Record<string, never>;  // Reserved extension point for v2.0 (generator, fuel, FIFO)
+  v2Reserved?: Record<string, never>;  // Reserved extension point; v2–v3.2 fields added below in backward-compatible normalizeAppState
 }
 ```
+
+> **Note on `v2.0–v5.2` Schema Extensions:** `AppStateV1` (`schemaVersion: 1`) defaults `theme` to `'high-contrast-light'`, adds `energy.{dcIdleW,peukertExponent,powerReturnStartedAtMs}` and nested `v2` (`generator`, `fuel`, `timeline`, `fifo`, `freezer`, `roomCooling`, `solar`, `osbbShare`, `osbbGen`, `osbbSite`) while remaining strictly backward-compatible through `normalizeAppState` numeric clamping and explicit field allowlisting in [`src/core/state/schema.ts`](../src/core/state/schema.ts).
 
 ### JSON Import Security Contract (`importAppStateJson`)
 1. Reject payloads where `new TextEncoder().encode(raw).length > 100 * 1024` (`100 KB`).
@@ -310,4 +357,4 @@ Executed immediately after `astro build`:
 2. `npm run lint:guides` — `scripts/lint-guides.mjs` (Red Zone copy, OPSEC, URL hygiene, brand neutrality, `?preset=` ban).
 3. `npx astro check` — Strict TypeScript + Astro type checking (`strict`, `noUncheckedIndexedAccess`, `verbatimModuleSyntax`).
 4. `npm run build` — `astro build && node scripts/postbuild-csp-and-budget.mjs` (CSP hashes, Zero-JS gate, `<= 200 KB gzip` gate).
-5. `npm run test:e2e` — Playwright against local `wrangler dev` (Zero Network Egress, `_headers` verification, offline airplane mode, `#preset=` hash cleanup, `@axe-core/playwright` WCAG 2.1 AA in both OLED Dark & High-Contrast Light themes).
+5. `npm run test:e2e` — Playwright against local `wrangler dev` (Zero Network Egress, `_headers` verification, offline airplane mode, `#preset=` hash cleanup, `@axe-core/playwright` WCAG 2.2 AA in both High-Contrast Light & Soft Dark themes).
