@@ -715,6 +715,7 @@ export interface TranslationDict {
   readonly blogScenarioBoiler: string;
   readonly blogScenarioWater: string;
   readonly blogScenarioOsbb: string;
+  readonly tariffsInputTitle: string;
 }
 
 export type StaticOnlyKeys =

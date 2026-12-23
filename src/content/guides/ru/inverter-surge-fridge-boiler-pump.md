@@ -6,7 +6,7 @@ slugKey: "inverter-surge-fridge-boiler-pump"
 evergreenOnly: true
 brandNeutral: true
 safetyNotice: "Справочный материал (AS IS). Не подключайте резервное питание в розетку кабелем «вилка–вилка» и не используйте симулятор для медицинских приборов жизнеобеспечения."
-calculatorHashPreset: "#preset=xpon-12v-dc"
+calculatorHashPreset: "#preset=boiler-ups"
 datePublished: "2026-12-08"
 dateModified: "2026-12-08"
 sources:

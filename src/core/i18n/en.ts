@@ -751,10 +751,10 @@ export const en: TranslationDict = {
   guidesOfflineStripTitle: 'Knowledge Base: Offline Guides (0 KB JS)',
   resSubtabWater: 'Water & Fridge',
   resSubtabGenHome: 'Generator & Home',
-  resSubtabOsbb: 'For HOA',
+  resSubtabOsbb: 'HOA & Building',
   guidesHubAllClusters: 'Topics:',
   guidesHubSubtitle:
-    'Browse topics or guides below — zero-JS reference notes with formulas, safety checklists, and calculator presets.',
+    'Search by keyword or browse categories — every article and topic page runs with zero JS and works fully offline.',
   clusterOsbb: 'HOA & Building',
   clusterBoiler: 'Boiler, UPS & 230V',
   clusterWater: 'Water, Fridge & Frost',
@@ -780,4 +780,5 @@ export const en: TranslationDict = {
   blogScenarioBoiler: 'Gas boiler & pure sine UPS',
   blogScenarioWater: 'Water reserve & 24h limit',
   blogScenarioOsbb: 'Apartment HOA & SvitloDIM',
+  tariffsInputTitle: 'Usage & Meter Parameters',
 };

@@ -6,7 +6,7 @@ slugKey: "gas-boiler-it-grid-floating-neutral"
 evergreenOnly: true
 brandNeutral: true
 safetyNotice: "Reference guide (AS IS). NEVER improvise DIY neutral-ground bonding in a socket or plug — lethal electric shock hazard. Only a certified electrician may install an isolation transformer or transfer switch."
-calculatorHashPreset: "#preset=family-60plus-care"
+calculatorHashPreset: "#preset=boiler-ups"
 diagramSvg: "/guides-svg/gas-boiler-safety.svg"
 diagramAlt: "Isolated neutral diagram and safe gas boiler backup power checklist"
 sources:

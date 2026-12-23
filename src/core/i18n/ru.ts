@@ -752,10 +752,10 @@ export const ru: TranslationDict = {
   guidesOfflineStripTitle: 'База знаний: практические гайды (0 KB JS)',
   resSubtabWater: 'Вода и холодильник',
   resSubtabGenHome: 'Генератор и дом',
-  resSubtabOsbb: 'Для ОСМД',
+  resSubtabOsbb: 'Дом / ОСМД',
   guidesHubAllClusters: 'Тематические разделы:',
   guidesHubSubtitle:
-    'Выбирайте нужный раздел или инструкцию ниже — все материалы без JS, с формулами, чек-листами и переходом к расчёту.',
+    'Ищите по ключевому слову или выбирайте рубрику справа — все статьи и категории работают без JS и доступны офлайн.',
   clusterOsbb: 'ОСМД и дом',
   clusterBoiler: 'Котёл, ИБП и 230V',
   clusterWater: 'Вода, холод и трубы',
@@ -781,4 +781,5 @@ export const ru: TranslationDict = {
   blogScenarioBoiler: 'Газовый котёл от ИБП',
   blogScenarioWater: 'Запас воды и 24 ч барьер',
   blogScenarioOsbb: 'ОСМД и многоэтажка',
+  tariffsInputTitle: 'Потребление и параметры счётчика',
 };

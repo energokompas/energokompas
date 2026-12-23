@@ -85,7 +85,7 @@
   --accent-link: #7dd3fc;
   --accent-tint: rgba(56, 189, 248, 0.11);
 
-  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-hairline: rgba(255, 255, 255, 0.14);
   --border-subtle: #526075;
   --border-control: #526075;
   --border-strong: #94a3b8;
@@ -198,6 +198,11 @@
   select:disabled,
   input:disabled {
     cursor: not-allowed;
+  }
+
+  input[type="search"]::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
   }
 
   input[type="checkbox"],
@@ -860,11 +865,11 @@
     overflow: hidden;
     appearance: none;
     border: none;
-    background-color: var(--bg-input);
+    background-color: var(--bg-chip);
   }
 
   .ek-progress::-webkit-progress-bar {
-    background-color: var(--bg-input);
+    background-color: var(--bg-chip);
     border-radius: 9999px;
   }
 

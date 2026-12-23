@@ -6,7 +6,7 @@ slugKey: "gas-boiler-phase-neutral"
 evergreenOnly: true
 brandNeutral: true
 safetyNotice: "Справочный материал (AS IS). ЗАПРЕЩЕНО выполнять кустарное «зануление» (перемычку между нулём и землёй) или использовать кабели «вилка–вилка». Любое вмешательство в щиток 230 В выполняет только сертифицированный электрик."
-calculatorHashPreset: "#preset=xpon-12v-dc"
+calculatorHashPreset: "#preset=boiler-ups"
 diagramSvg: "/guides-svg/ru-gas-boiler-safety.svg"
 diagramAlt: "Сравнение опасного кустарного зануления и безопасного подключения фазозависимого газового котла с чистой синусоидой"
 sources:

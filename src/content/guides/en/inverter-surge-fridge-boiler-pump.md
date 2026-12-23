@@ -6,7 +6,7 @@ slugKey: "inverter-surge-fridge-boiler-pump"
 evergreenOnly: true
 brandNeutral: true
 safetyNotice: "Reference guide (AS IS). Never connect backup power to a wall outlet with a male-to-male cord, and never rely on this simulator for life-support medical equipment."
-calculatorHashPreset: "#preset=xpon-12v-dc"
+calculatorHashPreset: "#preset=boiler-ups"
 datePublished: "2026-12-08"
 dateModified: "2026-12-08"
 sources:

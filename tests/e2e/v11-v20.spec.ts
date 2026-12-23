@@ -304,8 +304,8 @@ test.describe('v1.1 & v2.0 Features, Print Card, Official Sources & Adaptive The
     await expect(page.getByText(/Точка роси й ризик плісняви \(ISO 13788\)/i)).toBeVisible();
     await expect(page.locator('#hydro-section').getByText(/35\.1 L|35\.1 л \(35\.1%\)/i)).toBeVisible();
 
-    // 5. OSBB Hub inside For HOA sub-tab: post-compensation toggle & Generator Site Validator
-    await page.getByRole('tabpanel', { name: 'Запаси' }).getByRole('button', { name: 'Для ОСББ' }).click();
+    // 5. OSBB Hub inside Building / HOA sub-tab: post-compensation toggle & Generator Site Validator
+    await page.getByRole('tabpanel', { name: 'Запаси' }).getByRole('button', { name: 'Будинок / ОСББ' }).click();
     await page.getByRole('button', { name: /Пост-компенсація/i }).click();
     await expect(page.getByText(/Первинний внесок до компенсації/i)).toBeVisible();
     await page.getByRole('tab', { name: /Звіт генератора/i }).click();

@@ -121,7 +121,7 @@ export function TariffsTab() {
 
       {/* 2-Column Desktop Split: Step 1 left, Sticky Hero Summary right */}
       <div className="grid gap-6 lg:grid-cols-[1.22fr_0.98fr] lg:items-start">
-        <div className="order-1 lg:sticky lg:top-[128px] lg:order-2">
+        <div className="order-1 lg:sticky lg:top-[84px] lg:order-2">
           {/* Executive Hero Summary Dashboard — Instant Plain-Language Answer */}
           <section className="hero-dashboard space-y-4" aria-labelledby="tariffs-hero-heading">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -169,20 +169,15 @@ export function TariffsTab() {
         </div>
 
         <div className="order-2 lg:order-1">
-          {/* 1. 1/2/3-zone Comparison & Electric Heating */}
+          {/* 1. Consumption & Meter Parameters */}
           <section className="surface-card space-y-5 p-5 sm:p-6" aria-labelledby="tariff-calc-heading">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-3">
-            <span className="step-badge" aria-hidden="true">
-              1
-            </span>
-            <h2 id="tariff-calc-heading" className="text-lg font-bold sm:text-xl">
-              {dict.singleZoneLabel} / {dict.twoZoneLabel} / {dict.threeZoneLabel}
-            </h2>
-          </div>
-          <span className="status-pill-neutral tabular-nums">
-            {dict.monthlyTotalBadge}: {bills.totalKwh} {dict.kwhUnit}
+        <div className="flex items-center gap-3">
+          <span className="step-badge" aria-hidden="true">
+            1
           </span>
+          <h2 id="tariff-calc-heading" className="text-lg font-bold sm:text-xl">
+            {dict.tariffsInputTitle}
+          </h2>
         </div>
 
         <ModeTabs<'simple' | 'zones'>
@@ -530,7 +525,7 @@ export function TariffsTab() {
                   patch: { scenarioRateUah: Number(ev.target.value) },
                 })
               }
-              className="min-w-[180px] flex-1"
+              className="ek-slider min-w-[180px] flex-1"
             />
             <span className="text-sm font-extrabold tabular-nums">
               {(t.scenarioRateUah ?? 4.32).toFixed(2)} {dict.uahPerKwhUnit}

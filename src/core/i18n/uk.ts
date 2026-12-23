@@ -752,10 +752,10 @@ export const uk: TranslationDict = {
   guidesOfflineStripTitle: 'База знань: практичні гайди (0 KB JS)',
   resSubtabWater: 'Вода і холодильник',
   resSubtabGenHome: 'Генератор і дім',
-  resSubtabOsbb: 'Для ОСББ',
+  resSubtabOsbb: 'Будинок / ОСББ',
   guidesHubAllClusters: 'Тематичні розділи:',
   guidesHubSubtitle:
-    'Обирайте потрібний розділ або інструкцію нижче — усі матеріали без JS, з формулами, чек-листами й переходом до розрахунку.',
+    'Шукайте за ключовим словом або обирайте рубрику праворуч — усі статті й категорії працюють без JS та доступні офлайн.',
   clusterOsbb: 'ОСББ і будинок',
   clusterBoiler: 'Котел, ДБЖ і 230V',
   clusterWater: 'Вода, холод і труби',
@@ -781,4 +781,5 @@ export const uk: TranslationDict = {
   blogScenarioBoiler: 'Газовий котел від ДБЖ',
   blogScenarioWater: 'Запас води і 24 год бар’єр',
   blogScenarioOsbb: 'ОСББ і багатоповерхівка',
+  tariffsInputTitle: 'Споживання та параметри лічильника',
 };

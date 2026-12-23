@@ -55,7 +55,7 @@ export function ModeTabs<T extends string>({
         <div
           role="tablist"
           aria-label={label}
-          className="inline-flex flex-wrap gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1"
+          className="segmented-shell flex-wrap"
         >
           {options.map((opt, idx) => {
             const active = opt.value === value;

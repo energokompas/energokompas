@@ -6,7 +6,7 @@ slugKey: "gas-boiler-phase-neutral"
 evergreenOnly: true
 brandNeutral: true
 safetyNotice: "Reference guide (AS IS). NEVER perform DIY neutral-to-ground bonding or use male-to-male ('suicide') cords. Any work inside a 230 V distribution panel must be done by a licensed electrician."
-calculatorHashPreset: "#preset=xpon-12v-dc"
+calculatorHashPreset: "#preset=boiler-ups"
 diagramSvg: "/guides-svg/gas-boiler-safety.svg"
 diagramAlt: "Comparison of prohibited DIY neutral-ground bonding vs pure sine wave pass-through neutral UPS"
 sources:

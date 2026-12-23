@@ -133,7 +133,7 @@ const jsonLd = {
   allowScripts={false}
   showStaticHeader={true}
 >
-  <article class="space-y-6">
+  <article class="mx-auto max-w-3xl space-y-6">
     <header class="space-y-2">
       <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-muted">
         <a href={`/${lang}/guides/`} class="text-[var(--accent-link)] no-underline hover:underline">
@@ -145,7 +145,7 @@ const jsonLd = {
         </a>
       </nav>
       <p class="text-xs font-bold uppercase tracking-wide text-[var(--accent-primary)]">
-        {dict.asIsBadge} · {categoryTitle}
+        {dict.asIsBadge}
       </p>
       <h1 class="text-2xl font-bold sm:text-3xl">{entry.data.title}</h1>
       <p class="text-muted leading-relaxed">{entry.data.description}</p>
@@ -156,6 +156,10 @@ const jsonLd = {
       <p class="text-sm leading-relaxed">{entry.data.safetyNotice}</p>
     </aside>
 
+    <div class="surface-card space-y-4 overflow-x-auto p-5 leading-relaxed [&_code]:rounded [&_code]:bg-[var(--bg-elevated)] [&_code]:px-1.5 [&_code]:py-0.5 [&_h2]:mt-6 [&_h2]:mb-2 [&_h2]:text-xl [&_h2]:font-bold [&_p]:my-2 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_table]:border-collapse [&_table]:text-sm [&_td]:border [&_td]:border-[var(--border-hairline)] [&_td]:p-2 [&_th]:border [&_th]:border-[var(--border-hairline)] [&_th]:bg-[var(--bg-elevated)] [&_th]:p-2 [&_th]:text-left [&_ul]:my-2 [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5">
+      <Content />
+    </div>
+
     {entry.data.diagramSvg && (
       <figure class="surface-card overflow-hidden p-3">
         <img
@@ -163,14 +167,10 @@ const jsonLd = {
           alt={entry.data.diagramAlt ?? entry.data.title}
           width="760"
           height="320"
-          class="h-auto w-full rounded"
+          class="mx-auto max-h-[260px] w-full rounded object-contain"
         />
       </figure>
     )}
-
-    <div class="surface-card space-y-4 overflow-x-auto p-5 leading-relaxed [&_code]:rounded [&_code]:bg-[var(--bg-elevated)] [&_code]:px-1.5 [&_code]:py-0.5 [&_h2]:mt-6 [&_h2]:mb-2 [&_h2]:text-xl [&_h2]:font-bold [&_p]:my-2 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_table]:border-collapse [&_table]:text-sm [&_td]:border [&_td]:border-[var(--border-hairline)] [&_td]:p-2 [&_th]:border [&_th]:border-[var(--border-hairline)] [&_th]:bg-[var(--bg-elevated)] [&_th]:p-2 [&_th]:text-left [&_ul]:my-2 [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5">
-      <Content />
-    </div>
 
     {entry.data.faq && entry.data.faq.length > 0 && (
       <section class="surface-card space-y-3 p-5" aria-label="FAQ">
@@ -193,14 +193,9 @@ const jsonLd = {
       <a href={calcPresetHref} class="btn-primary text-sm">
         {dict.guidesCalcPresetCta}
       </a>
-      <div class="flex flex-wrap gap-2">
-        <a href={`/${lang}/guides/`} class="btn-secondary text-sm">
-          ← {dict.guidesAllCta}
-        </a>
-        <a href={`/${lang}/`} class="btn-secondary text-sm">
-          {dict.guidesBackToApp}
-        </a>
-      </div>
+      <a href={`/${lang}/guides/`} class="btn-secondary text-sm">
+        ← {dict.guidesAllCta}
+      </a>
     </div>
 
     <section class="surface-card flex flex-col gap-3 p-5" aria-labelledby="sources-heading">

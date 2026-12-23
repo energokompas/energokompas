@@ -224,265 +224,117 @@ export function ResourcesTab() {
         <p className="text-base leading-relaxed text-muted">{dict.resourcesIntro}</p>
       </header>
 
-      {/* Executive Hero Summary Dashboard — Instant Plain-Language Answer */}
-      <section className="hero-dashboard space-y-4" aria-labelledby="resources-hero-heading">
-        <h2
-          id="resources-hero-heading"
-          className="text-sm font-bold uppercase tracking-wider text-muted"
-        >
-          {dict.summaryHeroTitle}
-        </h2>
-
-        <div className="grid gap-3 sm:grid-cols-3">
-          <div className="metric-hero-accent flex flex-col justify-between gap-1.5">
-            <div className="text-xs font-bold text-[var(--accent-primary)]">
-              {dict.waterReserveDaysLabel}
-            </div>
-            <div className="text-2xl font-extrabold text-[var(--accent-primary)] tabular-nums">
-              {water.activeReserveDays !== null
-                ? `${water.activeReserveDays.toFixed(1)} ${dict.bottleneckUnitDays}`
-                : '—'}
-            </div>
-          </div>
-
-          <div className="metric-hero flex flex-col justify-between gap-1.5">
-            <div className="text-xs font-semibold text-muted">{dict.waterDailyNeedLabel}</div>
-            <div className="text-2xl font-extrabold tabular-nums">
-              {water.activeDailyL.toFixed(1)} {dict.litersPerDayUnit}
-            </div>
-          </div>
-
-          <div className="metric-hero flex flex-col justify-between gap-1.5">
-            <div className="text-xs font-semibold text-muted">{dict.storageNextCheckLabel}</div>
-            <div className="text-xl font-extrabold tabular-nums">
-              {humanCheckDate} · {storage.projectedSocPct.toFixed(0)}%
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* v4.1: 3 Sub-Tabs inside Resources to avoid vertical scrolling ribbon */}
-      <div
-        role="group"
-        aria-label={dict.tabResources}
-        className="segmented-shell grid w-full grid-cols-3 sm:inline-flex sm:w-auto"
-      >
-        <button
-          type="button"
-          aria-pressed={resSubtab === 'water'}
-          onClick={() => setResSubtab('water')}
-          className={
-            resSubtab === 'water'
-              ? 'segmented-item segmented-item-active px-2.5 text-xs sm:px-4 sm:text-sm'
-              : 'segmented-item px-2.5 text-xs sm:px-4 sm:text-sm'
-          }
-        >
-          {dict.resSubtabWater}
-        </button>
-        <button
-          type="button"
-          aria-pressed={resSubtab === 'gen'}
-          onClick={() => setResSubtab('gen')}
-          className={
-            resSubtab === 'gen'
-              ? 'segmented-item segmented-item-active px-2.5 text-xs sm:px-4 sm:text-sm'
-              : 'segmented-item px-2.5 text-xs sm:px-4 sm:text-sm'
-          }
-        >
-          {dict.resSubtabGenHome}
-        </button>
-        <button
-          type="button"
-          aria-pressed={resSubtab === 'osbb'}
-          onClick={() => {
-            setResSubtab('osbb');
-            setOsbbOpen(true);
-          }}
-          className={
-            resSubtab === 'osbb'
-              ? 'segmented-item segmented-item-active px-2.5 text-xs sm:px-4 sm:text-sm'
-              : 'segmented-item px-2.5 text-xs sm:px-4 sm:text-sm'
-          }
-        >
-          {dict.resSubtabOsbb}
-        </button>
-      </div>
-
-      {resSubtab === 'water' && (
-        <div className="space-y-6">
-      {/* Group 1: Safety, Warmth & Battery */}
-      <h2 className="pt-1 text-xs font-extrabold tracking-wider text-muted uppercase">
-        {dict.resGroupSafetyWarmth}
-      </h2>
-
-      {/* 1. Off-season Battery Storage + .ics Export */}
-      <section className="surface-card space-y-5 p-5 sm:p-6" aria-labelledby="storage-heading">
-        <div className="flex items-start gap-3">
-          <span className="step-badge" aria-hidden="true">
-            1
-          </span>
-          <div className="space-y-0.5">
-            <h2 id="storage-heading" className="text-lg font-bold sm:text-xl">
-              {dict.storageTitle}
+      {/* Unified 2-Column Desktop Split: Sub-tabs & inputs left, Sticky Hero Summary right */}
+      <div className="grid gap-6 lg:grid-cols-[1.22fr_0.98fr] lg:items-start">
+        <div className="order-1 lg:sticky lg:top-[84px] lg:order-2">
+          {/* Executive Hero Summary Dashboard — Instant Plain-Language Answer */}
+          <section className="hero-dashboard space-y-4" aria-labelledby="resources-hero-heading">
+            <h2
+              id="resources-hero-heading"
+              className="text-sm font-bold uppercase tracking-wider text-muted"
+            >
+              {dict.summaryHeroTitle}
             </h2>
-            <p className="text-sm leading-relaxed text-muted">{dict.storageSubtitle}</p>
-          </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="metric-hero-accent flex flex-col justify-between gap-1.5">
+                <div className="text-xs font-bold text-[var(--accent-primary)]">
+                  {dict.waterReserveDaysLabel}
+                </div>
+                <div className="text-2xl font-extrabold text-[var(--accent-primary)] tabular-nums">
+                  {water.activeReserveDays !== null
+                    ? `${water.activeReserveDays.toFixed(1)} ${dict.bottleneckUnitDays}`
+                    : '—'}
+                </div>
+              </div>
+
+              <div className="metric-hero flex flex-col justify-between gap-1.5">
+                <div className="text-xs font-semibold text-muted">{dict.waterDailyNeedLabel}</div>
+                <div className="text-2xl font-extrabold tabular-nums">
+                  {water.activeDailyL.toFixed(1)} {dict.litersPerDayUnit}
+                </div>
+              </div>
+
+              <div className="metric-hero flex flex-col justify-between gap-1.5 sm:col-span-2">
+                <div className="text-xs font-semibold text-muted">{dict.storageNextCheckLabel}</div>
+                <div className="text-xl font-extrabold tabular-nums">
+                  {humanCheckDate} · {storage.projectedSocPct.toFixed(0)}%
+                </div>
+              </div>
+            </div>
+          </section>
         </div>
 
-        <div className="grid gap-3 text-sm sm:grid-cols-3">
-          <div className="surface-elevated flex items-center justify-between gap-2 p-3">
-            <div>
-              <div className="text-xs text-muted">{dict.storageLinkedChemistry}</div>
-              <div className="font-bold">{chem}</div>
-            </div>
+        <div className="order-2 min-w-0 space-y-5 lg:order-1">
+          {/* 3 Sub-Tabs inside Resources to avoid vertical scrolling ribbon */}
+          <div
+            role="group"
+            aria-label={dict.tabResources}
+            className="segmented-shell grid w-full grid-cols-3 sm:inline-flex sm:w-auto"
+          >
             <button
               type="button"
-              onClick={() => {
-                dispatch({ type: 'SET_TAB', tab: 'energy' });
-                window.requestAnimationFrame(() => {
-                  document.getElementById('station-heading')?.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'start',
-                  });
-                });
-              }}
-              className="btn-secondary px-2.5 py-1 text-xs"
+              aria-pressed={resSubtab === 'water'}
+              onClick={() => setResSubtab('water')}
+              className={
+                resSubtab === 'water'
+                  ? 'segmented-item segmented-item-active px-2.5 text-xs sm:px-4 sm:text-sm'
+                  : 'segmented-item px-2.5 text-xs sm:px-4 sm:text-sm'
+              }
             >
-              {dict.editInEnergyBtn}
+              {dict.resSubtabWater}
+            </button>
+            <button
+              type="button"
+              aria-pressed={resSubtab === 'gen'}
+              onClick={() => setResSubtab('gen')}
+              className={
+                resSubtab === 'gen'
+                  ? 'segmented-item segmented-item-active px-2.5 text-xs sm:px-4 sm:text-sm'
+                  : 'segmented-item px-2.5 text-xs sm:px-4 sm:text-sm'
+              }
+            >
+              {dict.resSubtabGenHome}
+            </button>
+            <button
+              type="button"
+              aria-pressed={resSubtab === 'osbb'}
+              onClick={() => {
+                setResSubtab('osbb');
+                setOsbbOpen(true);
+              }}
+              className={
+                resSubtab === 'osbb'
+                  ? 'segmented-item segmented-item-active px-2.5 text-xs sm:px-4 sm:text-sm'
+                  : 'segmented-item px-2.5 text-xs sm:px-4 sm:text-sm'
+              }
+            >
+              {dict.resSubtabOsbb}
             </button>
           </div>
-          <div className="surface-elevated p-3">
-            <div className="text-xs text-muted">{dict.storageTargetRange}</div>
-            <div className="font-bold tabular-nums">
-              {storage.targetSocRangePct[0] === storage.targetSocRangePct[1]
-                ? `${storage.targetSocRangePct[0]}% (min ${storage.minSafeSocPct}%)`
-                : `${storage.targetSocRangePct[0]}–${storage.targetSocRangePct[1]}%`}
-            </div>
-          </div>
-          <div className="surface-elevated p-3">
-            <div className="text-xs text-muted">{dict.storageTempRange}</div>
-            <div className="font-bold tabular-nums">
-              +{storage.tempRangeC[0]}…+{storage.tempRangeC[1]} °C
-            </div>
-          </div>
-        </div>
 
-        <div className="grid items-end gap-3 sm:grid-cols-3">
-          <div>
-            <label htmlFor="st-soc" className="mb-1 block text-xs font-semibold text-muted">
-              {dict.storageStartSocLabel}
-            </label>
-            <NumericInput
-              id="st-soc"
-              min={10}
-              max={100}
-              value={r.storageStartSocPct}
-              onChange={(storageStartSocPct) =>
-                dispatch({ type: 'PATCH_RESOURCES', patch: { storageStartSocPct } })
-              }
-            />
-          </div>
-          <div>
-            <label htmlFor="st-sd" className="mb-1 block text-xs font-semibold text-muted">
-              {dict.storageSelfDischargeLabel}
-            </label>
-            <NumericInput
-              id="st-sd"
-              min={0.1}
-              max={20}
-              step={0.1}
-              value={r.storageSelfDischargePerMo}
-              onChange={(storageSelfDischargePerMo) =>
-                dispatch({ type: 'PATCH_RESOURCES', patch: { storageSelfDischargePerMo } })
-              }
-            />
-          </div>
-          <div>
-            <label htmlFor="st-date" className="mb-1 block text-xs font-semibold text-muted">
-              {dict.storageStartDateLabel}
-            </label>
-            <input
-              id="st-date"
-              type="date"
-              value={r.storageStartDateIso}
-              onChange={(ev) =>
-                dispatch({
-                  type: 'PATCH_RESOURCES',
-                  patch: { storageStartDateIso: ev.target.value || r.storageStartDateIso },
-                })
-              }
-              className="field-input"
-            />
-          </div>
-        </div>
+          {resSubtab === 'water' && (
+            <div className="space-y-6">
+              {/* Group 1: Water Reserve & Kitchen FIRST above the fold */}
+              <h2 className="pt-1 text-xs font-extrabold tracking-wider text-muted uppercase">
+                {dict.resGroupWaterFridge}
+              </h2>
 
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div className="surface-elevated p-3.5">
-            <div className="text-xs text-muted">{dict.storageProjectedSocLabel}</div>
-            <div className="text-xl font-extrabold tabular-nums">
-              {storage.projectedSocPct.toFixed(1)}%
-            </div>
-          </div>
-          <div className="surface-elevated p-3.5">
-            <div className="text-xs text-muted">{dict.storageNextCheckLabel}</div>
-            <div className="text-xl font-extrabold text-[var(--accent-primary)] tabular-nums">
-              {humanCheckDate} · {intervalLabel}
-            </div>
-          </div>
-        </div>
+              {/* 1. Water Reserve Calculator */}
+              <section className="surface-card space-y-5 p-5 sm:p-6" aria-labelledby="water-heading">
+                <div className="flex items-start gap-3">
+                  <span className="step-badge" aria-hidden="true">
+                    1
+                  </span>
+                  <div className="space-y-0.5">
+                    <h2 id="water-heading" className="text-lg font-bold sm:text-xl">
+                      {dict.waterTitle}
+                    </h2>
+                    <p className="text-sm leading-relaxed text-muted">{dict.waterSubtitle}</p>
+                  </div>
+                </div>
 
-        {storage.needsBmsCalibrationMemo && (
-          <p className="surface-elevated p-3 text-xs leading-relaxed text-muted">
-            {dict.storageBmsMemo}
-          </p>
-        )}
-        <p className="surface-elevated p-3 text-xs leading-relaxed text-muted">
-          {dict.storageOffHint}
-        </p>
-
-        <div className="flex flex-wrap items-center gap-3">
-          <button type="button" onClick={handleExportIcs} className="btn-primary text-sm">
-            <svg className="h-5 w-5" aria-hidden="true">
-              <use href="#ic-calendar" />
-            </svg>
-            <span>{dict.icsExportBtn}</span>
-          </button>
-          {icsStatus && (
-            <span role="status" aria-live="polite" className="text-xs font-bold text-[var(--ok-text)]">
-              {icsStatus}
-            </span>
-          )}
-        </div>
-
-        <FormulaDetails summary={dict.formulaToggleLabel}>
-          <p className="tabular-nums">
-            {storage.startSocPct}% − {storage.selfDischargePctPerMonth}% ×{' '}
-            {storage.checkIntervalMonths} = <strong>{storage.projectedSocPct.toFixed(1)}%</strong>{' '}
-            (min {storage.minSafeSocPct}%).
-          </p>
-        </FormulaDetails>
-      </section>
-
-      {/* Group 2: Water, Food & Fridge */}
-      <h2 className="pt-1 text-xs font-extrabold tracking-wider text-muted uppercase">
-        {dict.resGroupWaterFridge}
-      </h2>
-
-      {/* 2. Water Reserve Calculator */}
-      <section className="surface-card space-y-5 p-5 sm:p-6" aria-labelledby="water-heading">
-        <div className="flex items-start gap-3">
-          <span className="step-badge" aria-hidden="true">
-            2
-          </span>
-          <div className="space-y-0.5">
-            <h2 id="water-heading" className="text-lg font-bold sm:text-xl">
-              {dict.waterTitle}
-            </h2>
-            <p className="text-sm leading-relaxed text-muted">{dict.waterSubtitle}</p>
-          </div>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-4">
           <ModeTabs<WaterPreset>
             label={dict.waterTitle}
             caption={dict.waterNormCaption}
@@ -1088,6 +940,159 @@ export function ResourcesTab() {
             </div>,
             printSlot,
           )}
+      </section>
+
+      {/* Group 2: Off-season Battery Storage */}
+      <h2 className="pt-1 text-xs font-extrabold tracking-wider text-muted uppercase">
+        {dict.resGroupSafetyWarmth}
+      </h2>
+
+      {/* 2. Off-season Battery Storage + .ics Export */}
+      <section className="surface-card space-y-5 p-5 sm:p-6" aria-labelledby="storage-heading">
+        <div className="flex items-start gap-3">
+          <span className="step-badge" aria-hidden="true">
+            2
+          </span>
+          <div className="space-y-0.5">
+            <h2 id="storage-heading" className="text-lg font-bold sm:text-xl">
+              {dict.storageTitle}
+            </h2>
+            <p className="text-sm leading-relaxed text-muted">{dict.storageSubtitle}</p>
+          </div>
+        </div>
+
+        <div className="grid gap-3 text-sm sm:grid-cols-3">
+          <div className="surface-elevated flex items-center justify-between gap-2 p-3">
+            <div>
+              <div className="text-xs text-muted">{dict.storageLinkedChemistry}</div>
+              <div className="font-bold">{chem}</div>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                dispatch({ type: 'SET_TAB', tab: 'energy' });
+                window.requestAnimationFrame(() => {
+                  document.getElementById('station-heading')?.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start',
+                  });
+                });
+              }}
+              className="btn-secondary px-2.5 py-1 text-xs"
+            >
+              {dict.editInEnergyBtn}
+            </button>
+          </div>
+          <div className="surface-elevated p-3">
+            <div className="text-xs text-muted">{dict.storageTargetRange}</div>
+            <div className="font-bold tabular-nums">
+              {storage.targetSocRangePct[0] === storage.targetSocRangePct[1]
+                ? `${storage.targetSocRangePct[0]}% (min ${storage.minSafeSocPct}%)`
+                : `${storage.targetSocRangePct[0]}–${storage.targetSocRangePct[1]}%`}
+            </div>
+          </div>
+          <div className="surface-elevated p-3">
+            <div className="text-xs text-muted">{dict.storageTempRange}</div>
+            <div className="font-bold tabular-nums">
+              +{storage.tempRangeC[0]}…+{storage.tempRangeC[1]} °C
+            </div>
+          </div>
+        </div>
+
+        <div className="grid items-end gap-3 sm:grid-cols-3">
+          <div>
+            <label htmlFor="st-soc" className="mb-1 block text-xs font-semibold text-muted">
+              {dict.storageStartSocLabel}
+            </label>
+            <NumericInput
+              id="st-soc"
+              min={10}
+              max={100}
+              value={r.storageStartSocPct}
+              onChange={(storageStartSocPct) =>
+                dispatch({ type: 'PATCH_RESOURCES', patch: { storageStartSocPct } })
+              }
+            />
+          </div>
+          <div>
+            <label htmlFor="st-sd" className="mb-1 block text-xs font-semibold text-muted">
+              {dict.storageSelfDischargeLabel}
+            </label>
+            <NumericInput
+              id="st-sd"
+              min={0.1}
+              max={20}
+              step={0.1}
+              value={r.storageSelfDischargePerMo}
+              onChange={(storageSelfDischargePerMo) =>
+                dispatch({ type: 'PATCH_RESOURCES', patch: { storageSelfDischargePerMo } })
+              }
+            />
+          </div>
+          <div>
+            <label htmlFor="st-date" className="mb-1 block text-xs font-semibold text-muted">
+              {dict.storageStartDateLabel}
+            </label>
+            <input
+              id="st-date"
+              type="date"
+              value={r.storageStartDateIso}
+              onChange={(ev) =>
+                dispatch({
+                  type: 'PATCH_RESOURCES',
+                  patch: { storageStartDateIso: ev.target.value || r.storageStartDateIso },
+                })
+              }
+              className="field-input"
+            />
+          </div>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="surface-elevated p-3.5">
+            <div className="text-xs text-muted">{dict.storageProjectedSocLabel}</div>
+            <div className="text-xl font-extrabold tabular-nums">
+              {storage.projectedSocPct.toFixed(1)}%
+            </div>
+          </div>
+          <div className="surface-elevated p-3.5">
+            <div className="text-xs text-muted">{dict.storageNextCheckLabel}</div>
+            <div className="text-xl font-extrabold text-[var(--accent-primary)] tabular-nums">
+              {humanCheckDate} · {intervalLabel}
+            </div>
+          </div>
+        </div>
+
+        {storage.needsBmsCalibrationMemo && (
+          <p className="surface-elevated p-3 text-xs leading-relaxed text-muted">
+            {dict.storageBmsMemo}
+          </p>
+        )}
+        <p className="surface-elevated p-3 text-xs leading-relaxed text-muted">
+          {dict.storageOffHint}
+        </p>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <button type="button" onClick={handleExportIcs} className="btn-primary text-sm">
+            <svg className="h-5 w-5" aria-hidden="true">
+              <use href="#ic-calendar" />
+            </svg>
+            <span>{dict.icsExportBtn}</span>
+          </button>
+          {icsStatus && (
+            <span role="status" aria-live="polite" className="text-xs font-bold text-[var(--ok-text)]">
+              {icsStatus}
+            </span>
+          )}
+        </div>
+
+        <FormulaDetails summary={dict.formulaToggleLabel}>
+          <p className="tabular-nums">
+            {storage.startSocPct}% − {storage.selfDischargePctPerMonth}% ×{' '}
+            {storage.checkIntervalMonths} = <strong>{storage.projectedSocPct.toFixed(1)}%</strong>{' '}
+            (min {storage.minSafeSocPct}%).
+          </p>
+        </FormulaDetails>
       </section>
         </div>
       )}
@@ -1757,6 +1762,8 @@ export function ResourcesTab() {
         </ul>
       </section>
       )}
+        </div>
+      </div>
     </div>
   );
 }

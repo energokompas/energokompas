@@ -6,7 +6,7 @@ slugKey: "gas-boiler-it-grid-floating-neutral"
 evergreenOnly: true
 brandNeutral: true
 safetyNotice: "Справочный материал (AS IS). НЕ делайте самодельное «зануление» в розетке или перемычки между нулём и землёй — смертельный риск поражения током. Подключение разделительного трансформатора или АВР выполняет исключительно сертифицированный электрик (ПУЭ / ДБН)."
-calculatorHashPreset: "#preset=family-60plus-care"
+calculatorHashPreset: "#preset=boiler-ups"
 diagramSvg: "/guides-svg/ru-gas-boiler-safety.svg"
 diagramAlt: "Схема изолированной нейтрали и безопасного питания газового котла через сертифицированный разделительный контур"
 sources:
