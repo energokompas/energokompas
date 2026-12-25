@@ -8,7 +8,8 @@ brandNeutral: true
 safetyNotice: "Reference guide (AS IS). NEVER place a portable gas stove on top of an electric cooktop or store LPG cylinders in apartments (DBN V.2.5-20:2018, MIA Order No. 1417)."
 calculatorHashPreset: "#preset=tariff-night-recharge"
 datePublished: "2026-12-08"
-dateModified: "2026-12-08"
+dateModified: "2026-12-25"
+lastReviewed: "2026-12-25"
 sources:
   - label: "Verkhovna Rada of Ukraine — CMU Resolutions No. 483, No. 1245 & No. 37"
     url: "https://zakon.rada.gov.ua"
@@ -30,6 +31,7 @@ order: 14
 | Heating tariff (`<= 2000 kWh`) | `2.64 UAH/kWh` | Registered electric-heating homes only |
 | Usage above `2000 kWh` | `4.32 UAH/kWh` on excess kWh only | Does not retroactively reprice the first 2000 kWh |
 
-## Checking 2-Zone Meter Payback
+## Checking 2-Zone Payback vs. 3-Zone Advantage
 
-Check the `N > 5P` payback threshold in the Tariffs tab before investing in a 2-zone meter replacement.
+- **2-zone meter payback:** calculated as `installation cost / monthly night savings`. With a small night share, payback can stretch over years — check your monthly kWh profile in the Tariffs tab.
+- **3-zone vs. 2-zone threshold:** the algebraic rule **`N > 5 × P`** (where `N` is the night usage share and `P` is the peak usage share, implying `P < 16.67%`) compares a **3-zone** meter strictly against a **2-zone** meter and does not involve meter price.

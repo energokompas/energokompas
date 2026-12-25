@@ -21,7 +21,7 @@ export const TIMED_PROGRAMS: Record<TimedProgramId, TimedProgramEntry> = {
   },
   svitlodim_2026_deadline: {
     id: 'svitlodim_2026_deadline',
-    validUntilIso: '2026-12-31',
+    validUntilIso: '2026-12-29',
   },
 };
 

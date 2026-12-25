@@ -16,7 +16,7 @@ export const osbbEn: OsbbDict = {
   hoursLabel: 'Outage h/day',
   plannerResultLabel: 'Avg load / Daily energy / Suggested battery',
   plannerDisclaimer:
-    'Rough estimate ("SvitloDim" 2026 deadline 31.12.2026, 2027 extension announced; also check eOpora eopora.gov.ua and energy.kmu.gov.ua/for-osbb/; "GrinDIM"/"Energodim" paused since April 2026). Zero 230 V wiring diagrams, cable sizing, or elevator automation.',
+    'Rough estimate ("SvitloDim", CMU No. 106 as amended by CMU No. 1612 of 19.12.2026 — 2026 spending & reporting deadline 29.12.2026, 2027 extension announced; also check eOpora eopora.gov.ua and energy.kmu.gov.ua/for-osbb/; "GrinDIM"/"Energodim" paused since April 2026). Zero 230 V wiring diagrams, cable sizing, or elevator automation.',
   transferToGenBtn: 'Copy hours to generator report',
   transferDoneNote: 'Estimated hours copied into generator report tab',
   shareTitle: 'Apartment Share Calculator (Art. 20 HOA Law)',
@@ -104,11 +104,11 @@ export const osbbEn: OsbbDict = {
     'Preliminary reference estimate (does not replace an HOA general-meeting approved budget or official payment invoice).',
   sc914Note:
     'A commercial multiplier k > 1 is never automatic — it must be approved by the HOA general meeting based on the budget and objective load without discrimination among comparable non-residential units (Supreme Court Case No. 914/1076/25).',
-  svitlodimTitle: 'State program "SvitloDim" (deadline 31.12.2026)',
+  svitlodimTitle: 'State program "SvitloDim" (deadline 29.12.2026)',
   genOpexSimpleLabel: 'Current operating cost (fuel + maintenance)',
   genCapexSimpleToggle: 'Show reference purchase price wear (off by default)',
   svitlodimBudgetNotice:
-    'Note: on 16.12.2026 the Government allocated an extra +150M UAH for "SvitloDim" for already submitted applications, and the Ministry for Development extended the fund utilization deadline to 31.12.2026 (2027 extension announced). Also check the unified "eOpora" platform (eopora.gov.ua) and energy.kmu.gov.ua/for-osbb/ (verify active terms on the official Diia portal).',
+    'Note: on 16.12.2026 the Government allocated an extra +150M UAH for "SvitloDim" for already submitted applications, and CMU Resolution No. 1612 (19.12.2026) set the final 2026 fund utilization, refund, and Diia reporting deadline to 29.12.2026 (individual 45-calendar-day purchase / 30-business-day report limits are not extended if earlier; framework term of CMU No. 106 is up to 2 years of martial law). Also check eOpora (eopora.gov.ua) and energy.kmu.gov.ua/for-osbb/.',
   ipk4429Notice:
     'Tax guidance note (STS ITC No. 4429/ІПК/99-00-21-02-02 dated 31.07.2026 — HOA EV charger case): the STS strictly enforces non-profit rules (Tax Code Art. 133.4) and mandatory VAT registration above 1,000,000 UAH over 12 months (Arts. 181.1, 185.1) whenever charges resemble per-kWh supply instead of budget-approved co-owner upkeep contributions with zero third-party sales. Under Art. 52.2 TCU, an ITC protects only the applicant taxpayer — verify wording with your HOA accountant.',
   grantDeliveryLabel: 'Grant / credit delivery structure',

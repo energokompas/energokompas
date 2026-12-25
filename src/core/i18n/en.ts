@@ -353,7 +353,7 @@ export const en: TranslationDict = {
   fridgeCardCopyBtn: 'Copy text memo',
   fridgeCardCopied: 'Memo copied',
   fridgeCardPhonesLabel:
-    'Emergency: 101 (Fire) · 102 (Police) · 103 (EMS) · 104 (Gas) · 112 (EU/UA)\nDSO: __________________ · Queue (write by hand): _____ · Family: _______________________',
+    'Emergency: 101 (Fire) · 102 (Police) · 103 (EMS) · 104 (Gas) · 112 (EU/UA) · 1549 (STRUM — Power, 24/7)\nDSO: __________________ · Queue (write by hand): _____ · Family: _______________________',
 
   plan24Title: 'Abstract 24-Hour Planner (Slots 00–23)',
   plan24Subtitle: 'Check daily battery balance across abstract slots without cities, dates, or queues.',
@@ -724,22 +724,23 @@ export const en: TranslationDict = {
     'Zero-JS two-page A4 emergency print sheet: fridge card 101–112 & 1549, 24h water barrier, DSNS burner safety rules, and 5-min power-return sequence.',
   printPackHeading: 'Two-Page Emergency Print Kit for Family & Neighbors (A4)',
   printPackSubtitle:
-    'Press Ctrl+P (or browser Print), select double-sided A4, and place on the fridge or entryway.',
+    'Press Ctrl+P (on mobile: Share → Print / PDF), select double-sided A4, and place on the fridge or entryway.',
   printPackBackAbout: '← Back to Methodology',
-  printPackPrintHint: 'Tip: this page ships 0 KB JS and prints cleanly black-on-white.',
+  printPackPrintHint:
+    'Tip: this page ships 0 KB JS and prints cleanly black-on-white. Desktop: Ctrl+P / Cmd+P · Mobile: Share → Print or Save as PDF.',
   printPackPage1Heading: 'Sheet 1 · Fridge Card, Water Barrier & Food Safety',
   printPackContactsBlank:
-    'Family / caregiver: _______________________________\nNeighbor with spare key / HOA: ____________________\nPrimary doctor / pharmacy: ________________________\nMain gas / water / boiler shutoff: ________________',
+    'DSO: _____________________ · Queue (write by hand): _____\nFamily / caregiver: _______________________________\nNeighbor with spare key / HOA: ____________________\nPrimary doctor / pharmacy: ________________________\nMain gas / water / boiler shutoff: ________________',
   printPackWaterHeading: 'Water Reserve & 24-Hour Sanitary Barrier (CMU No. 261 / DSanPiN)',
   printPackWaterBody:
-    '• CMU No. 261 baseline: from 3 L/person/day drinking water + sanitary/hygiene reserve.\n• Poured tap water in household containers is safe to drink unboiled for AT MOST 24 h (DSanPiN 2.2.4-171-10 §3.12). After 24 h, boil thoroughly or reclassify as technical/washing water.\n• Factory-sealed bottled water follows the label expiry date in a cool dark spot.',
+    '• CMU No. 261 baseline: from 3 L/person/day drinking water + sanitary/hygiene reserve.\n• Poured tap water in household containers is safe for drinking for AT MOST 24 h (DSanPiN 2.2.4-171-10 §3.12). After 24 h, reclassify STRICTLY as technical/washing water; boiling >= 10 min applies only to fresh water of uncertain quality.\n• Factory-sealed bottled water follows the label expiry date in a cool dark spot.',
   printPackFridgeHeading: 'Cold Food Safety (FDA 4 / 24 / 48 h Rule)',
   printPackFridgeBody:
     '• Closed refrigerator (+4 °C) stays cold up to ~4 h; full freezer ~48 h; half-full freezer ~24 h.\n• If meat or dairy sat above +4 °C for more than 2 h — NEVER taste-test, discard safely.',
   printPackPage2Heading: 'Sheet 2 · DSNS Burner Safety & First 5 Min After Power Returns',
   printPackBurnerHeading: 'DSNS Portable Burner Safety Memo (MIA Order No. 1417)',
   printPackBurnerItems:
-    '• Camping burners are built for outdoor air; indoors, use only briefly right next to an open window with cross-ventilation.\n• STRICTLY PROHIBITED: large red LPG cylinders in apartment buildings, warming cartridges near flames, or heating bricks/oversized pots.\n• Never ignite a frozen cartridge straight from cold storage; test seals with soapy water.',
+    '• Camping burners are built for outdoor air; indoors, use only briefly right next to an open window with cross-ventilation.\n• STRICTLY PROHIBITED: large red LPG cylinders in apartment buildings, warming cartridges near flames, or heating bricks/oversized pots.\n• Never ignite a frozen cartridge straight from cold storage; test seals with soapy water; keep a fire extinguisher or fire blanket nearby.',
   printPackReturnHeading: 'First 5 Minutes After Grid Power Returns',
   printPackReturnItems:
     '1. Wait ~5 min for mains voltage (~230 V) to stabilize before reconnecting sensitive loads.\n2. Confirm portable space heaters and irons remain unplugged.\n3. Reconnect the gas boiler or critical controls first, then refrigerator, then high-wattage loads one by one.\n4. Set the charging station to recharge without overloading the branch circuit.',

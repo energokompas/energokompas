@@ -27,6 +27,7 @@
   --accent-tint: rgba(3, 105, 161, 0.09);
 
   --border-hairline: rgba(15, 23, 42, 0.09);
+  --border-interactive: #7d8b9e;
   --border-subtle: #64748b;
   --border-control: #64748b;
   --border-strong: #334155;
@@ -86,8 +87,9 @@
   --accent-tint: rgba(56, 189, 248, 0.11);
 
   --border-hairline: rgba(255, 255, 255, 0.14);
-  --border-subtle: #526075;
-  --border-control: #526075;
+  --border-interactive: #6e7f96;
+  --border-subtle: #6e7f96;
+  --border-control: #6e7f96;
   --border-strong: #94a3b8;
 
   --card-highlight: rgba(255, 255, 255, 0.06);
@@ -372,7 +374,7 @@
     font-weight: 800;
   }
 
-  /* Header buttons & popovers — tonal borderless pills without wireframe chrome */
+  /* Header buttons & popovers — WCAG 2.2 SC 1.4.11 (>= 3.0:1) tonal pills */
   .header-icon-btn {
     display: inline-flex;
     align-items: center;
@@ -382,7 +384,7 @@
     min-width: 48px;
     padding: 0 0.875rem;
     border-radius: 9999px;
-    border: 1px solid var(--border-hairline);
+    border: 1px solid var(--border-interactive);
     background-color: var(--bg-elevated);
     color: var(--text-primary);
     font-size: 0.8125rem;
@@ -532,7 +534,7 @@
     width: 100%;
     padding: 0.3125rem 0.625rem;
     border-radius: 0.875rem;
-    border: 1px solid var(--border-hairline);
+    border: 1px solid var(--border-interactive);
     background-color: var(--bg-elevated);
     color: var(--text-primary);
     line-height: 1.15;
@@ -718,7 +720,7 @@
     padding: 0.25rem;
     border-radius: 0.875rem;
     background-color: var(--bg-elevated);
-    border: 1px solid var(--border-hairline);
+    border: 1px solid var(--border-interactive);
   }
 
   .segmented-item {
@@ -1071,7 +1073,7 @@
     min-width: 48px;
     padding: 0.625rem 1rem;
     border-radius: 0.875rem;
-    border: 1px solid var(--border-hairline);
+    border: 1px solid var(--border-interactive);
     background-color: var(--bg-elevated);
     color: var(--text-primary);
     font-weight: 600;
@@ -1090,7 +1092,7 @@
     transform: translateY(1px);
   }
 
-  /* Tonal chips without wireframe cages */
+  /* Tonal chips with accessible SC 1.4.11 contour (>= 3.0:1) */
   .btn-chip {
     display: inline-flex;
     align-items: center;
@@ -1100,7 +1102,7 @@
     min-width: 48px;
     padding: 0.5rem 1rem;
     border-radius: 9999px;
-    border: 1px solid transparent;
+    border: 1px solid var(--border-interactive);
     background-color: var(--bg-elevated);
     color: var(--text-primary);
     font-size: 0.875rem;
@@ -1147,7 +1149,7 @@
     min-width: 48px;
     padding: 0.625rem 0.875rem;
     border-radius: 0.9375rem;
-    border: 1px solid var(--border-hairline);
+    border: 1px solid var(--border-interactive);
     background-color: var(--bg-elevated);
     color: var(--text-primary);
     box-shadow: var(--shadow-elevated);
