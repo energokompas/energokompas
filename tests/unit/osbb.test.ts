@@ -198,6 +198,20 @@ describe('Module E — Green Zone v2.5 OSBB Hub (17 Mandatory TDD Contracts)', (
     expect(res.valid).toBe(true);
     if (res.valid) {
       expect(Math.round(res.targetKop * 0.9)).toBeGreaterThanOrEqual(res.netBaseKop);
+      expect(res.grossUpHighRisk).toBe(false);
+    }
+
+    const risky = calcOsbbShare({
+      ...baseShareInput,
+      equipUah: 600_000,
+      ancillaryUah: 0,
+      grantValue: 0,
+      reserveMode: 'grossup',
+      reservePct: 30,
+    });
+    expect(risky.valid).toBe(true);
+    if (risky.valid) {
+      expect(risky.grossUpHighRisk).toBe(true);
     }
   });
 
@@ -289,12 +303,13 @@ describe('Module E — Green Zone v2.5 OSBB Hub (17 Mandatory TDD Contracts)', (
     }
   });
 
-  it('17: formats Zero-Markdown Viber/Telegram plain-text templates across uk/ru/en (no *, _, ~, `; tabular lines <= 32 chars; flowing legal disclaimer)', () => {
+  it('17: formats Zero-Markdown, Zero-Emoji Viber/Telegram plain-text templates across uk/ru/en (no *, _, ~, `, emojis, or long dashes; tabular lines <= 32 chars)', () => {
     const shareRes = calcOsbbShare(baseShareInput);
     const genRes = calcOsbbGenCost(baseGenInput);
     expect(shareRes.valid && genRes.valid).toBe(true);
     if (!shareRes.valid || !genRes.valid) return;
 
+    const emojiRe = /[\p{Extended_Pictographic}\u2600-\u27BF]/u;
     for (const locale of ['uk', 'ru', 'en'] as const) {
       const sTxt = formatShareChatText(baseShareInput, shareRes, locale);
       const gTxt = formatGenChatText(baseGenInput, genRes, locale);
@@ -303,12 +318,15 @@ describe('Module E — Green Zone v2.5 OSBB Hub (17 Mandatory TDD Contracts)', (
         expect(txt).not.toContain('_');
         expect(txt).not.toContain('~');
         expect(txt).not.toContain('`');
+        expect(txt).not.toContain('\u2014');
+        expect(txt).not.toContain('\u2013');
+        expect(emojiRe.test(txt)).toBe(false);
         expect(txt).toContain('≈');
         const lines = txt.split('\n');
-        const disclaimerLines = lines.filter((l) => l.startsWith('⚠️'));
+        const disclaimerLines = lines.filter((l) => l.startsWith('[!]'));
         expect(disclaimerLines.length).toBe(1);
         for (const line of lines) {
-          if (!line.startsWith('⚠️')) {
+          if (!line.startsWith('[!]')) {
             expect(line.length, `Line too wide (${line.length}): "${line}"`).toBeLessThanOrEqual(32);
           }
         }

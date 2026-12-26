@@ -114,4 +114,5 @@ export interface OsbbDict {
   readonly genSiteOkBanner: string;
   readonly genSiteWarnBanner: string;
   readonly genSiteNormsNote: string;
+  readonly grossUpHighRiskWarn: string;
 }

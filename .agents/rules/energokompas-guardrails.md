@@ -12,3 +12,4 @@ Follow all rules in `AGENTS.md`, `docs/SPEC.md`, `docs/COMPLIANCE.md`, and `docs
 - **Single Config Source:** Always read maintainer name, privacy email, and site URL from `src/core/config/site.ts`.
 - **Pure Core TDD:** Keep `src/core/` 100% pure (no DOM, React, Astro, or `Date.now()`), tested against Golden Suite A1–A6, B1–B5, C1–C4.
 - **External Links & Interactive Cursor:** Every external `https://` link MUST carry `rel="noopener noreferrer nofollow"` (never pass SEO link equity externally; verified by `[EXT-LINK-NOFOLLOW]` in postbuild/lint), and every link, tab, button, `summary`, and interactive control MUST use `cursor: pointer`.
+- **Natural Copy Hygiene (`[NO-LONG-DASH]` & `[NO-EMOJI]`):** Never introduce em-dashes (`—`), en-dashes (`–`), emojis, decorative check/cross symbols, generic "Quick Answer" template headings, or raw ASCII/dev jargon (`->`, `<=`, `>=`, `#s=`, `#preset`, `0 KB JS`) in `src/` or `public/`. Enforced by `npm run lint:guides`.

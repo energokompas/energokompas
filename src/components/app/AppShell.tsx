@@ -3,18 +3,16 @@ import {
   Suspense,
   lazy,
   useEffect,
-  useMemo,
+  useRef,
   useState,
   type ErrorInfo,
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
 import { CACHE_NAMES } from '../../core/config/caches.js';
-import { calculateAutonomy } from '../../core/energy/index.js';
 import type { AppDict } from '../../core/i18n/types.js';
 import type { ActiveTab } from '../../core/state/index.js';
 import { encodeSnapshotHash } from '../../core/state/index.js';
-import { evaluateFridgeOutage } from '../../core/v2/index.js';
 import { AlertBanner } from './AlertBanner.js';
 import { BottleneckStrip } from './BottleneckStrip.js';
 import { EnergyTab } from './EnergyTab.js';
@@ -63,14 +61,27 @@ const ResourcesTab = lazy(() =>
   import('./ResourcesTab.js').then((m) => ({ default: m.ResourcesTab })),
 );
 const GuidesTab = lazy(() => import('./GuidesTab.js').then((m) => ({ default: m.GuidesTab })));
+const EmergencyCardDialog = lazy(() =>
+  import('./EmergencyCardDialog.js').then((m) => ({ default: m.EmergencyCardDialog })),
+);
 
 interface AppShellProps {
   readonly dict: AppDict;
 }
 
 function AppShellInner() {
-  const { state, dispatch, dict, presetApplied, lastPresetId, storageWriteWarn, requestOpenOsbb } =
-    useApp();
+  const {
+    state,
+    dispatch,
+    dict,
+    presetApplied,
+    canUndoPreset,
+    undoPreset,
+    flushStorageNow,
+    lastPresetId,
+    storageWriteWarn,
+    requestOpenOsbb,
+  } = useApp();
   const [swNeedRefresh, setSwNeedRefresh] = useState(false);
   const [updateSwFn, setUpdateSwFn] = useState<(() => Promise<void>) | null>(null);
   const [checkSwUpdateFn, setCheckSwUpdateFn] = useState<(() => void) | null>(null);
@@ -78,6 +89,7 @@ function AppShellInner() {
   const [showInAppBanner, setShowInAppBanner] = useState(false);
   const [bannerSnapCopied, setBannerSnapCopied] = useState(false);
   const [emergencyCardOpen, setEmergencyCardOpen] = useState(false);
+  const emergencyCloseRestoreRef = useRef<HTMLElement | null>(null);
   const [activeScenario, setActiveScenario] = useState<'apt' | 'parents' | 'osbb'>('apt');
 
   useEffect(() => {
@@ -88,38 +100,26 @@ function AppShellInner() {
     }
   }, [lastPresetId, presetApplied, state.uiMode, state.fontScale]);
 
-  const emergencySummary = useMemo(() => {
-    if (!emergencyCardOpen) return null;
-    const e = state.energy;
-    const aut = calculateAutonomy({
-      capacityWh: e.capacityWh,
-      chemistry: e.chemistry,
-      dod: e.dod,
-      soh: e.soh,
-      tempC: e.tempC,
-      acEff: e.acEff,
-      dcEff: e.dcEff,
-      idleW: e.idleW,
-      dcIdleW: e.dcIdleW,
-      peukertExponent: e.peukertExponent,
-      acLoadW: e.acLoadW,
-      dcLoadW: e.xponLoadW,
-      mode: e.coeffMode,
-    });
-    const fr = evaluateFridgeOutage({
-      elapsedHours: state.v2.fridgeElapsedHours,
-      fridgeDoorOpened: state.v2.fridgeDoorOpened,
-      freezerLoad: state.v2.fridgeFreezerLoad,
-      above4CHours: state.v2.fridgeAbove4CHours,
-      ambientTempC: state.resources.ambientTempC,
-    });
-    return { aut, fr };
-  }, [emergencyCardOpen, state.energy, state.v2, state.resources.ambientTempC]);
+  const openEmergencyCard = () => {
+    if (typeof document !== 'undefined' && document.activeElement instanceof HTMLElement) {
+      emergencyCloseRestoreRef.current = document.activeElement;
+    }
+    setEmergencyCardOpen(true);
+  };
+
+  const closeEmergencyCard = () => {
+    setEmergencyCardOpen(false);
+    emergencyCloseRestoreRef.current?.focus();
+    emergencyCloseRestoreRef.current = null;
+  };
 
   // Detect iOS Safari outside standalone PWA mode (7-day ITP eviction warning) & Vite chunk preload errors
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const onPreloadError = (ev: Event) => {
+      if (!window.navigator.onLine) {
+        return;
+      }
       try {
         const key = 'energokompas:preload-reload-ts';
         const now = Date.now();
@@ -167,6 +167,7 @@ function AppShellInner() {
     let active = true;
 
     const handleControllerChange = () => {
+      flushStorageNow();
       window.location.reload();
     };
 
@@ -175,40 +176,55 @@ function AppShellInner() {
       .then((reg) => {
         if (!active) return;
 
-        if (/^\/(ru|en)\/$/.test(window.location.pathname) && 'caches' in window && window.navigator.onLine) {
-          const locPath = window.location.pathname;
-          const warmLocaleCaches = async () => {
-            try {
-              const [locCache, guidesCache, staticCache] = await Promise.all([
-                window.caches.open(CACHE_NAMES.locales),
-                window.caches.open(CACHE_NAMES.guides),
-                window.caches.open(CACHE_NAMES.staticPages),
-              ]);
-              const pairs: readonly [string, Cache][] = [
-                [locPath, locCache],
-                [`${locPath}guides-meta.json`, guidesCache],
-                [`${locPath}privacy/`, staticCache],
-                [`${locPath}about/`, staticCache],
-              ];
-              await Promise.all(
-                pairs.map(async ([url, targetCache]) => {
-                  const resp = await fetch(url, { credentials: 'same-origin' });
-                  if (resp.ok) await targetCache.put(url, resp);
-                }),
-              );
-            } catch {
-              // Ignore offline cache warm errors
-            }
-          };
+        // Warm secondary tabs and OSBB hub (+ active non-default locale shell) into CacheFirst/SWR caches cleanly after SW controls client
+        void navigator.serviceWorker.ready.then(() => {
+          if (!active || !window.navigator.onLine) return;
+          void import('./EnergyEngineerSections.js').catch(() => {});
+          void import('./TariffsTab.js').catch(() => {});
+          void import('./ResourcesTab.js').catch(() => {});
+          void import('./GuidesTab.js').catch(() => {});
+          void import('./EmergencyCardDialog.js').catch(() => {});
+          void import('../osbb/OsbbToolsHub.js').catch(() => {});
+          if (dict.locale === 'ru') void import('../../core/i18n/osbb/ru.js').catch(() => {});
+          else if (dict.locale === 'en') void import('../../core/i18n/osbb/en.js').catch(() => {});
+          else void import('../../core/i18n/osbb/uk.js').catch(() => {});
+
           const win = window as Window & {
             requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
           };
-          if (typeof win.requestIdleCallback === 'function') {
-            win.requestIdleCallback(() => void warmLocaleCaches(), { timeout: 2500 });
-          } else {
-            window.setTimeout(() => void warmLocaleCaches(), 500);
+
+          if (/^\/(ru|en)\/$/.test(window.location.pathname) && 'caches' in window) {
+            const locPath = window.location.pathname;
+            const warmLocaleCaches = async () => {
+              try {
+                const [locCache, guidesCache, staticCache] = await Promise.all([
+                  window.caches.open(CACHE_NAMES.locales),
+                  window.caches.open(CACHE_NAMES.guides),
+                  window.caches.open(CACHE_NAMES.staticPages),
+                ]);
+                const pairs: readonly [string, Cache][] = [
+                  [locPath, locCache],
+                  [`${locPath}guides-meta.json`, guidesCache],
+                  [`${locPath}privacy/`, staticCache],
+                  [`${locPath}about/`, staticCache],
+                ];
+                await Promise.all(
+                  pairs.map(async ([url, targetCache]) => {
+                    const resp = await fetch(url, { credentials: 'same-origin' });
+                    if (resp.ok) await targetCache.put(url, resp);
+                  }),
+                );
+              } catch {
+                // Ignore offline cache warm errors
+              }
+            };
+            if (typeof win.requestIdleCallback === 'function') {
+              win.requestIdleCallback(() => void warmLocaleCaches(), { timeout: 600 });
+            } else {
+              window.setTimeout(() => void warmLocaleCaches(), 200);
+            }
           }
-        }
+        });
 
         setCheckSwUpdateFn(() => () => {
           void reg.update().catch(() => {
@@ -218,6 +234,7 @@ function AppShellInner() {
 
         const wireWaiting = (worker: ServiceWorker) => {
           setUpdateSwFn(() => async () => {
+            flushStorageNow();
             navigator.serviceWorker.addEventListener('controllerchange', handleControllerChange, {
               once: true,
             });
@@ -375,69 +392,30 @@ function AppShellInner() {
           )}
 
           {presetApplied && (
-            <div role="status" aria-live="polite" className="alert-ok text-sm font-semibold">
-              {dict.presetAppliedBanner}
+            <div
+              role="status"
+              aria-live="polite"
+              className="fixed inset-x-3 bottom-3 z-40 mx-auto flex max-w-md items-center justify-between gap-3 rounded-xl border border-[var(--ok-text)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-semibold shadow-lg"
+            >
+              <span>{dict.presetAppliedToast}</span>
+              {canUndoPreset && (
+                <button
+                  type="button"
+                  onClick={undoPreset}
+                  className="btn-secondary min-h-[40px] shrink-0 px-3 text-xs font-bold"
+                >
+                  {dict.presetUndoBtn}
+                </button>
+              )}
             </div>
           )}
 
-          {emergencyCardOpen && emergencySummary ? (
-            <section
-              className="surface-card space-y-4 border-2 border-[var(--accent-primary)] p-5"
-              aria-label={dict.emergencyCardTitle}
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h1 className="text-lg font-extrabold sm:text-xl">
-                  {dict.emergencyCardTitle}
-                </h1>
-                <button
-                  type="button"
-                  onClick={() => setEmergencyCardOpen(false)}
-                  className="btn-primary text-xs sm:text-sm"
-                >
-                  {dict.emergencyCardCloseBtn}
-                </button>
-              </div>
-              <div className="grid gap-3 sm:grid-cols-3">
-                <div className="metric-hero">
-                  <div className="text-xs font-semibold text-muted">{dict.acRuntimeLabel}</div>
-                  <div className="text-2xl font-extrabold tabular-nums">
-                    {emergencySummary.aut.ac.conservativeHours !== null
-                      ? `${emergencySummary.aut.ac.conservativeHours.toFixed(1)} ${dict.bottleneckUnitHours}`
-                      : '—'}
-                  </div>
-                </div>
-                <div className="metric-hero-accent">
-                  <div className="text-xs font-bold text-[var(--accent-primary)]">
-                    {dict.dcRuntimeLabel}
-                  </div>
-                  <div className="text-2xl font-extrabold text-[var(--accent-primary)] tabular-nums">
-                    {emergencySummary.aut.dc.realisticHours !== null
-                      ? `${emergencySummary.aut.dc.realisticHours.toFixed(1)} ${dict.bottleneckUnitHours}`
-                      : '—'}
-                  </div>
-                </div>
-                <div className="metric-hero">
-                  <div className="text-xs font-semibold text-muted">{dict.fridgeTimerTitle}</div>
-                  <div className="text-2xl font-extrabold tabular-nums">
-                    {emergencySummary.fr.fridgeRemainingHours.toFixed(1)} /{' '}
-                    {emergencySummary.fr.fridgeLimitHours} {dict.bottleneckUnitHours}
-                  </div>
-                </div>
-              </div>
-              <div className="alert-danger space-y-1">
-                <div className="text-xl font-extrabold tracking-wide tabular-nums sm:text-2xl">
-                  101 · 102 · 103 · 104 · 112
-                </div>
-                <div className="text-xs font-semibold">1549 «СТРУМ» · {dict.powerReturnTitle}</div>
-              </div>
-              {state.v2.electricStoveOnly && (
-                <AlertBanner tier="warn" badge={dict.alertBadgeWarn} title={dict.electricStoveTitle}>
-                  <p className="text-xs leading-relaxed">{dict.electricStoveBody}</p>
-                </AlertBanner>
-              )}
-            </section>
-          ) : (
-            <>
+          {emergencyCardOpen && (
+            <Suspense fallback={null}>
+              <EmergencyCardDialog onClose={closeEmergencyCard} />
+            </Suspense>
+          )}
+          <>
               {/* v5.1 Compact Underline Tabs + Mode Toggle + Emergency Card */}
               <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
                 <nav
@@ -528,8 +506,9 @@ function AppShellInner() {
                     </button>
                     <button
                       type="button"
-                      aria-pressed={emergencyCardOpen}
-                      onClick={() => setEmergencyCardOpen((v) => !v)}
+                      aria-haspopup="dialog"
+                      aria-expanded={emergencyCardOpen}
+                      onClick={() => (emergencyCardOpen ? closeEmergencyCard() : openEmergencyCard())}
                       className={
                         emergencyCardOpen
                           ? 'utility-pill-btn utility-pill-btn-active px-3'
@@ -542,9 +521,8 @@ function AppShellInner() {
                 </div>
               </div>
 
-              {/* v5.1 Quiet Scenario Bar + Collapsible AS IS Notice */}
-              <div className="flex flex-col gap-1.5 lg:flex-row lg:items-center lg:justify-between">
-                <div className="grid grid-cols-3 gap-1.5 lg:flex lg:items-center lg:gap-1.5" role="group" aria-label={dict.siteName}>
+              {/* Compact Scenario Bar (AS IS disclosure sits cleanly below active workspace panel) */}
+              <div className="grid grid-cols-3 gap-1.5 lg:flex lg:items-center lg:gap-1.5" role="group" aria-label={dict.siteName}>
                   <button
                     type="button"
                     onClick={() => {
@@ -557,8 +535,8 @@ function AppShellInner() {
                     }}
                     className={
                       activeScenario === 'apt' && state.activeTab === 'energy'
-                        ? 'btn-chip btn-chip-scenario-active px-2.5 text-xs sm:px-3.5'
-                        : 'btn-chip bg-[var(--bg-surface)] px-2.5 text-xs shadow-xs sm:px-3.5'
+                        ? 'btn-chip btn-chip-scenario-active px-2 text-xs sm:px-3.5'
+                        : 'btn-chip bg-[var(--bg-surface)] px-2 text-xs shadow-xs sm:px-3.5'
                     }
                   >
                     {dict.scenarioApartmentBtn}
@@ -572,8 +550,8 @@ function AppShellInner() {
                     }}
                     className={
                       activeScenario === 'parents'
-                        ? 'btn-chip btn-chip-scenario-active px-2.5 text-xs sm:px-3.5'
-                        : 'btn-chip bg-[var(--bg-surface)] px-2.5 text-xs shadow-xs sm:px-3.5'
+                        ? 'btn-chip btn-chip-scenario-active px-2 text-xs sm:px-3.5'
+                        : 'btn-chip bg-[var(--bg-surface)] px-2 text-xs shadow-xs sm:px-3.5'
                     }
                   >
                     {dict.scenarioParents60Btn}
@@ -587,35 +565,12 @@ function AppShellInner() {
                     }}
                     className={
                       activeScenario === 'osbb' && state.activeTab === 'resources'
-                        ? 'btn-chip btn-chip-scenario-active px-2.5 text-xs sm:px-3.5'
-                        : 'btn-chip bg-[var(--bg-surface)] px-2.5 text-xs shadow-xs sm:px-3.5'
+                        ? 'btn-chip btn-chip-scenario-active px-2 text-xs sm:px-3.5'
+                        : 'btn-chip bg-[var(--bg-surface)] px-2 text-xs shadow-xs sm:px-3.5'
                     }
                   >
                     {dict.scenarioOsbbBtn}
                   </button>
-                </div>
-
-                <details className="asis-disclosure lg:shrink-0">
-                  <summary className="asis-summary">
-                    <span className="inline-flex min-w-0 items-center gap-1.5">
-                      <svg
-                        className="h-4 w-4 shrink-0 text-[var(--accent-primary)]"
-                        aria-hidden="true"
-                      >
-                        <use href="#ic-shield" />
-                      </svg>
-                      <span className="font-semibold leading-snug text-muted">
-                        {state.uiMode === 'simple' ? dict.asIsSimpleBadge : dict.asIsBadge}
-                      </span>
-                    </span>
-                    <span className="asis-chevron" aria-hidden="true">
-                      ▾
-                    </span>
-                  </summary>
-                  <p className="border-t border-[var(--border-hairline)] px-3.5 py-2.5 text-xs leading-relaxed text-muted lg:max-w-xl">
-                    {dict.asIsDisclaimer}
-                  </p>
-                </details>
               </div>
 
               <div
@@ -646,13 +601,34 @@ function AppShellInner() {
                 </TabErrorBoundary>
               </div>
 
+              <details className="asis-disclosure">
+                <summary className="asis-summary">
+                  <span className="inline-flex min-w-0 items-center gap-1.5">
+                    <svg
+                      className="h-4 w-4 shrink-0 text-[var(--accent-primary)]"
+                      aria-hidden="true"
+                    >
+                      <use href="#ic-shield" />
+                    </svg>
+                    <span className="font-semibold leading-snug text-muted">
+                      {state.uiMode === 'simple' ? dict.asIsSimpleBadge : dict.asIsBadge}
+                    </span>
+                  </span>
+                  <span className="asis-chevron" aria-hidden="true">
+                    ▾
+                  </span>
+                </summary>
+                <p className="border-t border-[var(--border-hairline)] px-3.5 py-2.5 text-xs leading-relaxed text-muted lg:max-w-3xl">
+                  {dict.asIsDisclaimer}
+                </p>
+              </details>
+
               <TabErrorBoundary title={dict.lazyErrorTitle} retryLabel={dict.lazyErrorRetry}>
                 <Suspense fallback={null}>
                   <GuidesTab />
                 </Suspense>
               </TabErrorBoundary>
             </>
-          )}
         </main>
         <FooterSettings />
       </div>

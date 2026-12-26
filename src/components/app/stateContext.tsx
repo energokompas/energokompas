@@ -202,6 +202,9 @@ interface AppContextValue {
   readonly dict: AppDict;
   readonly todayIso: string;
   readonly presetApplied: boolean;
+  readonly canUndoPreset: boolean;
+  readonly undoPreset: () => void;
+  readonly flushStorageNow: () => void;
   readonly lastPresetId: PresetId | null;
   readonly osbbFocusSeq: number;
   readonly storageWriteWarn: boolean;
@@ -221,10 +224,47 @@ export function AppProvider({ dict, children }: AppProviderProps) {
     createDefaultAppState(iso),
   );
   const [presetApplied, setPresetApplied] = useState(false);
+  const [undoSnapshot, setUndoSnapshot] = useState<AppStateV1 | null>(null);
+  const undoTimerRef = useRef<number | null>(null);
   const [lastPresetId, setLastPresetId] = useState<PresetId | null>(null);
   const [osbbFocusSeq, setOsbbFocusSeq] = useState(0);
   const [storageWriteWarn, setStorageWriteWarn] = useState(false);
   const [hydrated, setHydrated] = useState(false);
+
+  const scheduleToastClear = () => {
+    if (undoTimerRef.current !== null && typeof window !== 'undefined') {
+      window.clearTimeout(undoTimerRef.current);
+    }
+    if (typeof window !== 'undefined') {
+      undoTimerRef.current = window.setTimeout(() => {
+        setPresetApplied(false);
+        setUndoSnapshot(null);
+      }, 10_000);
+    }
+  };
+
+  const wrappedDispatch: Dispatch<AppAction> = (action) => {
+    if (action.type === 'APPLY_PRESET' || action.type === 'APPLY_SNAPSHOT_HASH') {
+      setUndoSnapshot(latestStateRef.current);
+      setPresetApplied(true);
+      if (action.type === 'APPLY_PRESET') setLastPresetId(action.presetId);
+      scheduleToastClear();
+    }
+    dispatch(action);
+  };
+
+  const undoPreset = () => {
+    if (undoTimerRef.current !== null && typeof window !== 'undefined') {
+      window.clearTimeout(undoTimerRef.current);
+      undoTimerRef.current = null;
+    }
+    if (undoSnapshot) {
+      dispatch({ type: 'REPLACE_STATE', state: undoSnapshot });
+    }
+    setUndoSnapshot(null);
+    setPresetApplied(false);
+    setLastPresetId(null);
+  };
 
   const requestOpenOsbb = () => {
     dispatch({ type: 'SET_TAB', tab: 'resources' });
@@ -239,6 +279,20 @@ export function AppProvider({ dict, children }: AppProviderProps) {
       return typeof window !== 'undefined' ? window.localStorage : null;
     } catch {
       return null;
+    }
+  };
+
+  const flushStorageNow = () => {
+    try {
+      const storage = getSafeLocalStorage();
+      if (!storage) {
+        setStorageWriteWarn(true);
+        return;
+      }
+      storage.setItem(STORAGE_KEY, JSON.stringify(latestStateRef.current));
+      setStorageWriteWarn(false);
+    } catch {
+      setStorageWriteWarn(true);
     }
   };
 
@@ -261,17 +315,21 @@ export function AppProvider({ dict, children }: AppProviderProps) {
     const inWebView = detectInAppWebView();
     const initialPreset = parseHashPreset(window.location.hash);
     if (initialPreset) {
+      setUndoSnapshot(base);
       base = applyPresetToState(base, initialPreset);
       setPresetApplied(true);
       setLastPresetId(initialPreset);
+      scheduleToastClear();
       if (!inWebView) {
         window.history.replaceState(null, '', window.location.pathname);
       }
     } else {
       const snapState = decodeSnapshotHash(window.location.hash, base);
       if (snapState) {
+        setUndoSnapshot(base);
         base = snapState;
         setPresetApplied(true);
+        scheduleToastClear();
         if (!inWebView) {
           window.history.replaceState(null, '', window.location.pathname);
         }
@@ -284,9 +342,11 @@ export function AppProvider({ dict, children }: AppProviderProps) {
     const onHashChange = () => {
       const nextPreset = parseHashPreset(window.location.hash);
       if (nextPreset) {
+        setUndoSnapshot(latestStateRef.current);
         dispatch({ type: 'APPLY_PRESET', presetId: nextPreset });
         setPresetApplied(true);
         setLastPresetId(nextPreset);
+        scheduleToastClear();
         if (!inWebView) {
           window.history.replaceState(null, '', window.location.pathname);
         }
@@ -295,8 +355,10 @@ export function AppProvider({ dict, children }: AppProviderProps) {
       const nextHash = window.location.hash;
       const testSnap = decodeSnapshotHash(nextHash, base);
       if (testSnap) {
+        setUndoSnapshot(latestStateRef.current);
         dispatch({ type: 'APPLY_SNAPSHOT_HASH', hash: nextHash });
         setPresetApplied(true);
+        scheduleToastClear();
         if (!inWebView) {
           window.history.replaceState(null, '', window.location.pathname);
         }
@@ -340,19 +402,7 @@ export function AppProvider({ dict, children }: AppProviderProps) {
       return;
     }
 
-    const flushSave = () => {
-      try {
-        const storage = getSafeLocalStorage();
-        if (!storage) {
-          setStorageWriteWarn(true);
-          return;
-        }
-        storage.setItem(STORAGE_KEY, JSON.stringify(latestStateRef.current));
-        setStorageWriteWarn(false);
-      } catch {
-        setStorageWriteWarn(true);
-      }
-    };
+    const flushSave = flushStorageNow;
 
     const timer = window.setTimeout(flushSave, 200);
     const onVisibilityChange = () => {
@@ -371,10 +421,13 @@ export function AppProvider({ dict, children }: AppProviderProps) {
     <AppContext.Provider
       value={{
         state,
-        dispatch,
+        dispatch: wrappedDispatch,
         dict,
         todayIso,
         presetApplied,
+        canUndoPreset: undoSnapshot !== null,
+        undoPreset,
+        flushStorageNow,
         lastPresetId,
         osbbFocusSeq,
         storageWriteWarn,

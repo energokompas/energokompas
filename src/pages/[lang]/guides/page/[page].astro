@@ -39,8 +39,8 @@ const jsonLd = {
     {
       '@type': 'CollectionPage',
       '@id': `${SITE_URL}${canonicalPath}#collection`,
-      name: `${dict.guidesTitle} — ${dict.blogPageLabel} ${page}`,
-      description: dict.guidesHubSubtitle,
+      name: `${dict.guidesTitle} | ${dict.blogPageLabel} ${page}`,
+      description: dict.guidesSubtitle,
       inLanguage: dict.htmlLang,
       url: `${SITE_URL}${canonicalPath}`,
       license: 'https://www.apache.org/licenses/LICENSE-2.0',
@@ -68,8 +68,8 @@ const jsonLd = {
 
 <BaseLayout
   dict={dict}
-  title={`${dict.guidesTitle} (${dict.blogPageLabel} ${page}) — ${dict.siteName}`}
-  description={dict.guidesHubSubtitle}
+  title={`${dict.guidesTitle} (${dict.blogPageLabel} ${page}) | ${dict.siteName}`}
+  description={dict.guidesSubtitle}
   canonicalPath={canonicalPath}
   routeSuffix={routeSuffix}
   prevHref={prevHref}
@@ -82,8 +82,8 @@ const jsonLd = {
   <BlogView
     dict={dict}
     lang={lang}
-    headingTitle={`${dict.guidesTitle} — ${dict.blogPageLabel} ${page}`}
-    headingSubtitle={dict.guidesHubSubtitle}
+    headingTitle={`${dict.guidesTitle} | ${dict.blogPageLabel} ${page}`}
+    headingSubtitle={dict.guidesSubtitle}
     activeCategory="all"
     guides={items}
     currentPage={page}

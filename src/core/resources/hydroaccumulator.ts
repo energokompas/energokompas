@@ -16,6 +16,9 @@ export interface HydroaccumulatorResult {
   readonly tankLiters: number;
   readonly usableL: number;
   readonly usablePct: number;
+  readonly minUsableAtCutInL: number;
+  readonly minUsableAtCutInPct: number;
+  readonly maxTotalDrainL: number;
   readonly recommendedPrechargeBar: number;
   readonly prechargeStatus: PrechargeStatus;
 }
@@ -45,6 +48,11 @@ export function calculateHydroaccumulatorUsableL(
   const usableL = tankLiters * usableFraction;
   const usablePct = tankLiters > 0 ? (usableL / tankLiters) * 100 : 0;
 
+  const minDrainFraction = Math.max(0, 1 - p0 / pEffMin);
+  const minUsableAtCutInL = tankLiters * minDrainFraction;
+  const minUsableAtCutInPct = tankLiters > 0 ? (minUsableAtCutInL / tankLiters) * 100 : 0;
+  const maxTotalDrainL = tankLiters * Math.max(0, 1 - p0 / pEffMax);
+
   let prechargeStatus: PrechargeStatus = 'OK';
   if (prechargeBar >= cutInBar) {
     prechargeStatus = 'OVER_PRECHARGE';
@@ -56,6 +64,9 @@ export function calculateHydroaccumulatorUsableL(
     tankLiters,
     usableL,
     usablePct,
+    minUsableAtCutInL,
+    minUsableAtCutInPct,
+    maxTotalDrainL,
     recommendedPrechargeBar: Math.round(cutInBar * 0.9 * 100) / 100,
     prechargeStatus,
   };

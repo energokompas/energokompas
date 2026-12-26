@@ -84,10 +84,12 @@ export interface AutonomyResult {
     readonly acEff: number;
     readonly dcEff: number;
     readonly idleW: number;
+    readonly dcIdleW: number;
     readonly soh: number;
     readonly acEffCons: number;
     readonly dcEffCons: number;
     readonly idleWCons: number;
+    readonly dcIdleWCons: number;
     readonly sohCons: number;
   };
 }

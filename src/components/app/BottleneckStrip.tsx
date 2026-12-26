@@ -82,7 +82,7 @@ export function BottleneckStrip() {
       value:
         electricityHours !== null
           ? `${electricityHours.toFixed(1)} ${dict.bottleneckUnitHours}`
-          : '—',
+          : '-',
       targetTab: 'energy' as ActiveTab,
       targetHeadingId: 'station-heading',
     },
@@ -93,7 +93,7 @@ export function BottleneckStrip() {
       value:
         connectivityHours !== null
           ? `${connectivityHours.toFixed(1)} ${dict.bottleneckUnitHours}`
-          : '—',
+          : '-',
       targetTab: 'energy' as ActiveTab,
       targetHeadingId: 'acdc-heading',
     },
@@ -104,7 +104,7 @@ export function BottleneckStrip() {
       value:
         waterDrinkingDays !== null
           ? `${waterDrinkingDays.toFixed(1)} ${dict.bottleneckUnitDays}`
-          : '—',
+          : '-',
       targetTab: 'resources' as ActiveTab,
       targetHeadingId: 'water-heading',
     },
@@ -149,7 +149,7 @@ export function BottleneckStrip() {
                     <span>{item.value}</span>
                   </span>
                 </span>
-                {isLimiting && <span className="sr-only"> — {dict.bottleneckLimiting}</span>}
+                {isLimiting && <span className="sr-only">: {dict.bottleneckLimiting}</span>}
               </button>
             );
           })}

@@ -1,19 +1,21 @@
 ---
-title: "Voltage Relay Thresholds After a Blackout: 185–245 V and the 5-Minute Delay"
-description: "Why the first minutes after power returns risk surges and brownouts, educational reference windows (185–245 V, 300 s delay), and why licensed electricians handle panel work."
+title: "Voltage Relay Thresholds After a Blackout: 230 V Standard (NEURC No. 550) & 5-Min Delay"
+description: "Why the first minutes after power returns risk surges, how 220 V legacy thresholds differ from the 230 V +-10% (207-253 V since 01.07.2025) grid standard, and the 300 s delay."
 locale: "en"
 slugKey: "voltage-relay-settings-after-blackout"
 evergreenOnly: true
 brandNeutral: true
-safetyNotice: "Reference & educational material (AS IS). Never open a 230V breaker panel or size breakers/cables DIY — all distribution panel work must be performed by a licensed electrician under appliance manuals."
+safetyNotice: "Reference & educational material (AS IS). Never open a 230V breaker panel or size breakers/cables DIY: all distribution panel work must be performed by a licensed electrician under appliance manuals."
 calculatorHashPreset: "#preset=power-return-5m"
 datePublished: "2026-12-20"
-dateModified: "2026-12-20"
-lastReviewed: "2026-12-20"
+dateModified: "2026-12-26"
+lastReviewed: "2026-12-26"
 sources:
-  - label: "EN 50160 — voltage characteristics of electricity supplied by public distribution networks"
+  - label: "NEURC Resolution No. 550 of 15.04.2025 (230 V grid standard effective 01.07.2025)"
+    url: "https://www.nerc.gov.ua"
+  - label: "EN 50160: voltage characteristics of electricity supplied by public distribution networks"
     url: "https://zakon.rada.gov.ua"
-  - label: "DSNS Ukraine — residential electrical safety"
+  - label: "DSNS Ukraine: residential electrical safety"
     url: "https://dsns.gov.ua"
 order: 24
 faq:
@@ -23,16 +25,16 @@ faq:
     a: "No. Working inside live 230V AC main panels creates severe electrocution and loose-terminal fire hazards; rely strictly on a certified electrician."
 ---
 
-## Why Grid Restoration Carries High Surge and Brownout Risk
+## The 230 V Standard (NEURC No. 550) and Post-Blackout Swings
 
-When neighborhood electricity returns, water heaters, pumps, and refrigerators start simultaneously. That surge often creates severe undervoltage dips or phase imbalances pushing line voltage outside nominal `230 V ± 10%` (`207–253 V`).
+Under **NEURC Resolution No. 550 of 15.04.2025**, Ukraine officially transitioned to the **`230 V +- 10%`** standard (**`207-253 V`**) effective **`01.07.2025`**. When utility electricity returns, water heaters, pumps, and refrigerators start simultaneously, causing brownout sags and subsequent overvoltage swings.
 
-## Educational Voltage Relay Window Overview
+## Reference Relay Windows: Legacy 220 V vs. Modern 230 V Appliances
 
-| Parameter | Common Household Reference | Physical Reason |
-|---|---|---|
-| Lower cutoff | **`185–190 V`** | Prevents refrigerator compressor stall and winding overheating during brownouts |
-| Upper cutoff | **`245–253 V`** | Protects boiler control boards, varistors, and electronics from overvoltage |
-| Reconnect delay | **`300 s` (`5 min`)** | Lets multi-unit inrush settle and compressor pressures equalize |
+| Parameter | Legacy `220 V` Equipment | Modern `230 V +- 10%` Equipment | Physical Reason |
+|---|---|---|---|
+| Lower cutoff | **`190 V`** | **`185-195 V`** (or per manual) | Prevents refrigerator compressor stall and winding overheating during brownouts |
+| Upper cutoff | **`242-245 V`** | **`253-255 V`** (NEURC No. 550 upper limit `253 V`) | Overly tight `242 V` limits trigger nuisance trips on a normal `230 V` grid |
+| Reconnect delay | **`300 s` (`5 min`)** | **`300 s` (`5 min`)** | Lets multi-unit inrush settle and compressor pressures equalize |
 
-When no DIN-rail relay is installed, manually wait out the first 5 minutes using the **`Power just returned — start 5 min`** countdown inside the Resources tab before gradually reconnecting boilers and refrigerators.
+When no DIN-rail relay is installed, manually wait out the first 5 minutes using the **`Power just returned: start 5 min`** countdown inside the **Energy** tab before gradually reconnecting boilers and refrigerators.

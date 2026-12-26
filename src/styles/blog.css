@@ -1,0 +1,98 @@
+/* Static Blog, Guide Article, Category, Pagination & Print-Pack Styles (loaded only on /guides/* and /print-pack/*) */
+
+.blog-sidebar-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.75rem;
+  border: 1px solid transparent;
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.blog-sidebar-link:hover {
+  background-color: var(--bg-elevated);
+}
+
+.blog-sidebar-link-active {
+  background-color: var(--info-bg);
+  border-color: var(--accent-primary);
+  color: var(--info-text);
+  font-weight: 800;
+}
+
+.blog-article-prose h2 {
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 700;
+}
+
+.blog-article-prose p {
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.blog-article-prose ul {
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+  list-style-type: disc;
+  padding-left: 1.25rem;
+}
+
+.blog-article-prose ul > li + li {
+  margin-top: 0.375rem;
+}
+
+.blog-article-prose code {
+  border-radius: 0.25rem;
+  background-color: var(--bg-elevated);
+  padding: 0.125rem 0.375rem;
+}
+
+.blog-article-prose table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.blog-article-prose th {
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-elevated);
+  padding: 0.5rem;
+  text-align: left;
+}
+
+.blog-article-prose td {
+  border: 1px solid var(--border-hairline);
+  padding: 0.5rem;
+}
+
+@media print {
+  .print-pack-page .no-print {
+    display: none !important;
+  }
+  .print-pack-sheet {
+    border: 2pt solid #000000 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    padding: 12pt !important;
+    box-shadow: none !important;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .print-pack-sheet-2 {
+    break-before: page;
+    page-break-before: always;
+  }
+}

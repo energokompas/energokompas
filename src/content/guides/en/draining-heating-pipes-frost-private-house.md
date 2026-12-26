@@ -13,9 +13,9 @@ datePublished: "2026-12-20"
 dateModified: "2026-12-20"
 lastReviewed: "2026-12-20"
 sources:
-  - label: "DSNS Ukraine — cold-weather utility safety and fire prevention"
+  - label: "DSNS Ukraine: cold-weather utility safety and fire prevention"
     url: "https://dsns.gov.ua"
-  - label: "MIA Order No. 1417 — Fire Safety Rules in Ukraine"
+  - label: "MIA Order No. 1417: Fire Safety Rules in Ukraine"
     url: "https://zakon.rada.gov.ua/laws/show/z0252-15"
 order: 26
 faq:
@@ -36,4 +36,4 @@ Water expands roughly **`~9%`** when freezing, splitting brass fittings, radiato
 
 ## Strictly Prohibited
 
-Never apply blowtorches or open flames near frozen metal or plastic pipes — hidden wall cavities ignite rapidly and trapped steam bursts pipes.
+Never apply blowtorches or open flames near frozen metal or plastic pipes: hidden wall cavities ignite rapidly and trapped steam bursts pipes.

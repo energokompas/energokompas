@@ -82,6 +82,8 @@ function checkSourceTree() {
     { rule: 'R1-MONETIZATION', re: /patreon\.com|buymeacoffee\.com|ko-fi\.com|github\.com\/sponsors|send\.monobank\.ua/i, msg: 'Forbidden personal developer donation link' },
     { rule: 'R1-AFFILIATE', re: /[?&](utm_|ref=|aff=)/i, msg: 'Forbidden tracking or affiliate URL parameter' },
     { rule: 'R4-OPSEC-GEO', re: /navigator\.geolocation/i, msg: 'Forbidden Geolocation API (OPSEC Art. 114-2)' },
+    { rule: 'NO-LONG-DASH', re: /[\u2014\u2013]/, msg: 'Forbidden em-dash (U+2014) or en-dash (U+2013) in copy/code/guides' },
+    { rule: 'NO-EMOJI', re: /[\u{1F300}-\u{1FAFF}\u2600-\u27BF\u2713\u2714\u2717\u2718]/u, msg: 'Forbidden emoji or decorative check/cross glyph' },
   ];
 
   const pureCoreForbidden = [
@@ -133,6 +135,13 @@ function checkSourceTree() {
         if (re.test(content)) {
           addError(file, rule, msg);
         }
+      }
+    }
+
+    // Human copy hygiene inside src/core/i18n/ (no raw ASCII operators or developer hash/JS jargon)
+    if (norm.includes(`${path.sep}core${path.sep}i18n${path.sep}`) && file.endsWith('.ts')) {
+      if (/->|<=|>=|#s=|#preset|0 KB JS/.test(content)) {
+        addError(file, 'I18N-HYGIENE', 'Raw ASCII operator (->, <=, >=) or dev jargon (#s=, #preset, 0 KB JS) forbidden in src/core/i18n/');
       }
     }
 
@@ -291,6 +300,29 @@ function checkGuides() {
     const searchRaw = fs.readFileSync(searchJsPath, 'utf8');
     if (/innerHTML|outerHTML|insertAdjacentHTML|\?q=|\?preset=|https?:\/\//i.test(searchRaw)) {
       addError(searchJsPath, 'BLOG-SEARCH-HYGIENE', 'guides-search.js must not use innerHTML, URL queries (?q=/?preset=), or external URLs');
+    }
+  }
+
+  // Enforce NO-LONG-DASH and NO-EMOJI across all text assets in public/
+  const publicDir = path.join(ROOT, 'public');
+  if (fs.existsSync(publicDir)) {
+    const publicFiles = walkFiles(publicDir, ['.js', '.svg', '.json', '.webmanifest', '.txt']);
+    for (const pFile of publicFiles) {
+      const raw = fs.readFileSync(pFile, 'utf8');
+      if (/[\u2014\u2013]/.test(raw)) {
+        addError(pFile, 'NO-LONG-DASH', 'Forbidden em-dash (U+2014) or en-dash (U+2013) in public/ asset');
+      }
+      if (/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\u2713\u2714\u2717\u2718]/u.test(raw)) {
+        addError(pFile, 'NO-EMOJI', 'Forbidden emoji or decorative check/cross glyph in public/ asset');
+      }
+    }
+  }
+
+  // Forbid generic AI template H2 headings inside guides
+  for (const file of files) {
+    const raw = fs.readFileSync(file, 'utf8');
+    if (/^##\s*(Швидка відповідь|Коротка відповідь|Быстрый ответ|Краткий ответ|Quick Answer)\b/im.test(raw)) {
+      addError(file, 'NO-AI-HEADINGS', 'Generic template heading ("Quick Answer" / "Коротка відповідь" / "Краткий ответ") forbidden; use a topic-specific H2');
     }
   }
 }

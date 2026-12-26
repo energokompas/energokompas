@@ -1,6 +1,6 @@
 /**
  * Pure deterministic evaluator for the 5-minute (300 s) post-outage surge
- * protection wait timer ("Світло дали — зачекайте 5 хвилин").
+ * protection wait timer ("Світло дали: зачекайте 5 хвилин").
  */
 
 export interface PowerReturnTimerInput {

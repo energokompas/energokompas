@@ -291,10 +291,12 @@ export function calculateAutonomy(input: AutonomyInput): AutonomyResult {
       acEff,
       dcEff,
       idleW,
+      dcIdleW,
       soh,
       acEffCons,
       dcEffCons,
       idleWCons,
+      dcIdleWCons,
       sohCons,
     },
   };

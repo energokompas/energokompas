@@ -70,7 +70,19 @@ describe('Green Zone v3.2 Pure Core Contracts', () => {
     });
     expect(typical.usableL).toBeCloseTo(35.15, 1);
     expect(typical.usablePct).toBeCloseTo(35.15, 1);
+    expect(typical.minUsableAtCutInL).toBeCloseTo(5.97, 1);
+    expect(typical.maxTotalDrainL).toBeCloseTo(41.12, 1);
     expect(typical.prechargeStatus).toBe('OK');
+
+    const auditRef = calculateHydroaccumulatorUsableL({
+      tankLiters: 100,
+      prechargeBar: 1.62,
+      cutInBar: 1.8,
+      cutOutBar: 3.2,
+    });
+    expect(auditRef.usableL).toBeCloseTo(31.1, 1);
+    expect(auditRef.minUsableAtCutInL).toBeCloseTo(6.4, 1);
+    expect(auditRef.maxTotalDrainL).toBeCloseTo(37.5, 1);
 
     const leaked = calculateHydroaccumulatorUsableL({
       tankLiters: 100,
@@ -88,6 +100,7 @@ describe('Green Zone v3.2 Pure Core Contracts', () => {
       cutOutBar: 3.0,
     });
     expect(over.prechargeStatus).toBe('OVER_PRECHARGE');
+    expect(over.minUsableAtCutInL).toBe(0);
   });
 
   it('evaluates E10 spring generator conservation risk per Law No. 4777-IX', () => {

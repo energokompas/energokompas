@@ -1,5 +1,7 @@
 ---
+import '../../../styles/blog.css';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { SITE_URL } from '../../../core/config/site.js';
 import { getDictionary, SUPPORTED_LOCALES } from '../../../core/i18n/index.js';
 import type { Locale } from '../../../core/state/schema.js';
 
@@ -11,6 +13,16 @@ const lang = Astro.params.lang as Locale;
 const dict = getDictionary(lang);
 const routeSuffix = '/print-pack/';
 const canonicalPath = `/${lang}${routeSuffix}`;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: dict.printPackPageTitle,
+  description: dict.printPackMetaDesc,
+  inLanguage: dict.htmlLang,
+  url: `${SITE_URL}${canonicalPath}`,
+  isPartOf: `${SITE_URL}/${lang}/`,
+  license: 'https://www.apache.org/licenses/LICENSE-2.0',
+};
 ---
 <BaseLayout
   dict={dict}
@@ -19,6 +31,7 @@ const canonicalPath = `/${lang}${routeSuffix}`;
   canonicalPath={canonicalPath}
   routeSuffix={routeSuffix}
   ogImagePath={`/og/60plus-${lang}.png`}
+  jsonLd={jsonLd}
   allowScripts={false}
   showStaticHeader={true}
 >

@@ -1,7 +1,7 @@
-# «Домашній енергокомпас» (Home Energy Compass) — Product & Mathematical Specification v5.2
+# «Домашній енергокомпас» (Home Energy Compass) — Product & Mathematical Specification v5.3
 
-- **Status:** Live Release Specification (`v1.0–v5.2` Production Baseline; original Milestone 0 math contracts & Red Zone rules intact)
-- **Version:** `5.2.0` (package version `1.0.1`)
+- **Status:** Live Release Specification (`v1.0–v5.3` Production Baseline; original Milestone 0 math contracts & Red Zone rules intact)
+- **Version:** `5.3.0` (package version `1.0.1`)
 - **License:** Apache-2.0 (`AS IS`, strictly non-commercial FOSS)
 - **Primary Language:** Ukrainian (`uk`); supported locales: `uk`, `ru`, `en`
 - **Themes:** High-Contrast Light (`#f4f5f7`) default everywhere + optional manual Soft Dark (`#121212` / `#F1F5F9`) toggle
@@ -16,11 +16,11 @@
 
 **«Домашній енергокомпас»** is a 100% client-side, offline-first Progressive Web App (PWA) and evergreen educational blog/guide hub for residents of Ukraine. It functions strictly as a **reference and educational simulator («Довідково-навчальний симулятор», AS IS)** with zero backend, zero telemetry, zero external network egress, and zero brand/commercial bias.
 
-### 1.1 Historical MVP v1.0 Scope (Extended in `v2.0–v5.2` via `§5.1–§5.11` & Magazine Blog)
+### 1.1 Historical MVP v1.0 Scope (Extended in `v2.0–v5.3` via `§5.1–§5.12` & Magazine Blog)
 1. **Module A — Energy & Connectivity (`src/core/energy/`)**:
    - Portable power station / battery usable energy (`DoD`, `SoH`, piecewise-linear temperature derating `kT`, cold-charge lockout).
    - Powerbank capacity conversion (`mAh @ 3.7V -> Wh`).
-   - `230V AC` (with inverter idle draw) vs `12V DC` (zero inverter idle) autonomy simulator with dual output (`Консервативно — Реалістично`) and 3 mode tabs (`Базовий | Суворий | Власні коефіцієнти`).
+   - `230V AC` (with inverter idle draw) vs `12V DC` (with `dcIdleW` `0 W` mini-UPS / `~4 W` portable station idle draw set on quick station presets) autonomy simulator with dual output (`Консервативно / Реалістично`) and 3 mode tabs (`Базовий | Суворий | Власні коефіцієнти`), plus collapsible engineering accordions (`7`) and `10s` sticky Undo toast on `#preset=` / `#s=` overrides.
    - Inverter continuous & worst-case single-startup surge verification (no duty-cycle averaging).
    - Energy Recovery Balance (`ERB%`) and `survivableOutages` on abstract `offHours / onHours` schedules with taper factor `f_taper` and `C_max` charge-rate cap.
    - `9V/12V` cable compatibility wizard (`USB-A boost`, `USB-C PD` optional 12V PDO, PPS 11V ceiling, multi-port renegotiation reboot, low-load `< 3W` auto-shutoff, barrel plugs `5.5×2.1` vs `5.5×2.5`, reverse polarity + mandatory `DCV` multimeter check).
@@ -39,10 +39,10 @@
    - Pure RFC 5545 `.ics` reminder generator (`\r\n`, deterministic `UID`, escaping, `<= 75` UTF-8 octet line folding).
    - Static DSNS & MIA Order No. 1417 (§§2.11, 2.14, 5.7) + MIA Order No. 67 (27.01.2026) safety memo (portable gas canisters, generators, & fuel).
    - Additional implemented Green Zone modules in `§5.1–§5.11`: generator fuel & E10 conservation, abstract 24h schedule planner, non-medical FIFO food stock, FDA/USDA `4/24/48` fridge/freezer timer, room cooling + ISO 13788 dew-point mold check, hydroaccumulator usable volume, 5-min power-return timer, and lazy **OSBB Hub** (`calcOsbbShare`, `calcOsbbGenCost`, `estimateOsbbBackupNeeds`, `validateOsbbGeneratorSite`).
-4. **Evergreen Magazine Blog (`v1.0 → v5.2`, `src/content/guides/{uk,ru,en}/`, `src/core/blog/categories.ts`)**:
-   - **30 slugs × 3 locales = `90` `0 KB JS` article HTML pages + `90` clean `.md` mirrors** (`max-w-3xl` readable measure, SVG diagram placed below prose, `JSON-LD` `@graph` with `Article`, `BreadcrumbList`, `FAQPage`, and `citation`).
-   - **Magazine Index `/[lang]/guides/`:** Featured article + 2-column grid + sticky sidebar (`6` latest guides) + passive `<= 4 KB` same-origin `/guides-search.js` offline search (`0` `?q=` URL queries, `0` React), **`21` static category pages** (`/[lang]/guides/category/[cluster]/`, `7` clusters × `3` locales, `0 KB JS`), and **`6` static pagination pages** (`/[lang]/guides/page/[2,3]/`, `0 KB JS`, `12` items per page). Zero guide count badges anywhere in nav/UI.
-   - Standalone A4 duplex print guide `/[lang]/print-pack/` (`0 KB JS`) + `#preset=...` calculator deep links (`history.replaceState` cleanup).
+4. **Evergreen Magazine Blog (`v1.0 → v5.3`, `src/content/guides/{uk,ru,en}/`, `src/core/blog/categories.ts`)**:
+   - **30 slugs × 3 locales = `90` `0 KB JS` article HTML pages + `90` clean `.md` mirrors** (`max-w-3xl` readable measure, light-themed `/guides-svg/*.svg` diagrams placed below prose, visible `lastReviewed` date, 3 same-cluster related links, `JSON-LD` `@graph` with `Article`, `BreadcrumbList`, `FAQPage`, and `citation`).
+   - **Magazine Index `/[lang]/guides/`:** Featured article + 2-column grid + sticky sidebar (`6` latest guides) + passive `<= 4 KB` same-origin `/guides-search.js` offline search (with `ё -> е` normalization and `<noscript>` fallback; `0` `?q=` URL queries, `0` React), **`21` static category pages** (`/[lang]/guides/category/[cluster]/`, `7` clusters × `3` locales, `0 KB JS`), and **`6` static pagination pages** (`/[lang]/guides/page/[2,3]/`, `0 KB JS`, `12` items per page). Zero guide count badges anywhere in nav/UI.
+   - Standalone A4 duplex print guide `/[lang]/print-pack/` (`0 KB JS`, `WebPage` `JSON-LD`) + `#preset=...` calculator deep links (`history.replaceState` cleanup, `10s` Undo toast, `#preset=room-cooling` auto-open).
 
 ### 1.2 Permanent Non-Goals & Red Zone Exclusions (Even After `v5.2`)
 - **220 g collet gas canister burn-rate calculators inside apartments** (UI shows ONLY the static DSNS / MIA Order No. 1417 §2.11 safety memo).
@@ -438,13 +438,13 @@ Inputs: `{ events: IcsEventInput[], dtstampUtc: string }` where each event has `
 1. **Tariff Electric-Heating Threshold Mode (`calculateTariffBills` in `src/core/tariffs/`):**
    - Optional `heatingThresholdMode?: 'marginal' | 'cliff'` (default `'marginal'` per CMU No. 37: first `2000 kWh` at `2.64`, excess at `4.32`; `'cliff'` applies `4.32` to the entire volume when `totalKwh > 2000` for supplier-table comparison).
 2. **Hybrid Generator → Charging Station Cycle (`estimateHybridGenStationCycle` in `src/core/resources/`):**
-   - Compares direct generator operation at low household load (`directLoadW`) vs charging a `LiFePO4` station at optimal `60–75%` generator load (`chargeLoadPct`, `chargeEff`, `inverterEff`). Returns `{ directUahPerKwh, hybridUahPerKwh, savingPct, directLitersPerKwh, hybridLitersPerKwh }`.
+   - Compares direct generator operation at low household load (`directLoadW`) vs bulk charging (`0-80%`, optimal `60-75%` generator load, `chargeEff`, `inverterEff`), AND separately models the full `0-100%` cycle accounting for charger power taper in the `80-100%` CV tail (`cvTaperFactor = 0.85` -> `full100CycleLitersPerKwh`, `full100CycleUahPerKwh`, `full100SavingPct`). Returns `{ directUahPerKwh, hybridUahPerKwh, savingPct, directLitersPerKwh, hybridLitersPerKwh, full100CycleLitersPerKwh, full100CycleUahPerKwh, full100SavingPct }`.
 3. **USB-C PD / QC Powerbank Compatibility (`evaluatePowerbankPdCompatibility` in `src/core/energy/`):**
    - Evaluates `powerbankMah`, `maxPortW`, `supports20vPd`, `supports12vPdo` against laptop (`targetLaptopW`, e.g. `65 W` `20V/3.25A`) and router (`targetRouterW`, e.g. `12 W` `12V`) using `0.85` DC conversion efficiency. Returns `{ laptopCompatible, routerCompatible, usableWh, laptopRuntimeHours, routerRuntimeHours }`.
 4. **HOA (OSBB) Rough Daily Backup Estimator (`estimateOsbbBackupNeeds` in `src/core/v2/`):**
    - Educational rough daily energy estimator (`kWh/day`, suggested battery `kWh` at `DoD 0.85`, `eff 0.88`) for heating pumps, water booster pumps (duty cycle), stairwell LED lighting, and hallway comms. Zero 230 V wiring diagrams, zero cable sizing, zero elevator automation.
 5. **Unified `validUntil` Program Registry (`src/core/config/programs.ts`):**
-   - Central registry for timed programs (`kmu_483_tariff`: `2027-04-30`, `dtek_veteran_discount`: `2026-12-31`, `svitlodim_2026_deadline`: `2026-12-31`) with deterministic `isProgramExpired(id, todayIso)`.
+   - Central registry for timed programs (`kmu_483_tariff`: `2027-04-30`, `dtek_veteran_discount`: `2026-12-31`, `svitlodim_2026_deadline`: `2026-12-29` per CMU No. 1612) with deterministic `isProgramExpired(id, todayIso)`.
    - KMU Resolution No. 37 of `17.01.2025` sets marginal electric heating calculation (`2.64` on first `2000 kWh`, `4.32` on excess). The 2-zone meter discount input (`0..meterCostUah`) remains editable as a universal discount/compensation field even after `2026-12-31`.
 
 ### 5.9 Green Zone `v2.5` OSBB Hub Modules (`src/core/v2/`)
@@ -452,7 +452,7 @@ Inputs: `{ events: IcsEventInput[], dtstampUtc: string }` where each event has `
 1. **OSBB Apartment Share Calculator (`osbbShare.ts` / `calcOsbbShare`):**
    - Integer arithmetic in kopiyky (`1 UAH = 100 kop`) and hundredths of $\text{m}^2$ (`S_cent = Math.round(S_eff * 100)`).
    - Separate equipment (`equipUah`) and ancillary/installation (`ancillaryUah`) inputs: grant $G \le C_{\text{equip}}$ applies strictly to equipment (`ancillaryUah` is never reduced).
-   - Reserve fund (Art. 21 Law on OSBB): `'additive'` (`Math.ceil(C_net * (1 + p))`) or exact `'grossup'` (`Math.ceil(C_net / (1 - p))`, `p` clamped `[0, 0.50]`).
+   - Reserve fund (Art. 21 Law on OSBB): `'additive'` (`Math.ceil(C_net * (1 + p))`) or exact `'grossup'` (`Math.ceil(C_net / (1 - p))`, `p` clamped `[0, 0.50]`, with `grossUpHighRisk = (reserveMode === 'grossup' && reservePctApplied > 25)`).
    - Primary basis `'area'` per **Art. 20 Law of Ukraine "On OSBB"**: total area of all apartments and non-residential premises in ownership (`residentialAreaM2 + commercialAreaM2`, excluding common areas MZK), optional commercial coefficient $k \in [0, 5]$ (`S_eff = S_res + k * S_com`). Secondary basis `'equal'` (per unit) with legal advisory.
    - Ceiling rounding (`Math.ceil` to `0.01 UAH/m²`, optional `1.00 UAH/m²`) guarantees zero shortfall (`collectedKop >= targetKop`, `surplusKop >= 0`).
 2. **OSBB Generator 1-Hour Operating Cost Report (`osbbGeneratorCost.ts` / `calcOsbbGenCost`):**
@@ -460,8 +460,8 @@ Inputs: `{ events: IcsEventInput[], dtstampUtc: string }` where each event has `
    - Fuel input modes: `'total_liters'` or `'liters_per_hour'`.
    - Oil/maintenance modes: `'actual'` or `'accrual'` (`serviceCostUah / max(1, serviceIntervalH) * engineHours`).
    - Strict CAPEX isolation: `includeCapex: false` default (`capexKop === 0`); when `true`, isolated as informational-only line.
-3. **Zero-Markdown Viber/Telegram Formatters (`osbbFormatters.ts`):**
-   - Plain-text templates (`uk / ru / en`) strictly banning `*`, `_`, `~`, and `` ` `` characters (using `≈` `\u2248` instead of `~` to prevent Viber/WhatsApp strikethrough), tabular key-value line length `<= 32` chars (fitting 375 px messenger bubbles & iOS Dynamic Type), single flowing paragraph for the trailing legal/anti-phishing disclaimer (no hard `\n` mid-sentence wraps), and `\u00A0` before units.
+3. **Zero-Markdown, Zero-Emoji Viber/Telegram Formatters (`osbbFormatters.ts`):**
+   - Plain-text templates (`uk / ru / en`) strictly banning Markdown formatting (`*`, `_`, `~`, `` ` ``), decorative emojis, and long dashes, using `≈` (`\u2248`) instead of `~`, tabular key-value line length `<= 32` chars, `[!]` disclaimer prefix in a single flowing paragraph, and `\u00A0` before units.
 4. **Hard Anti-Requirements (Red Zone Guardrails):**
    - Zero free-text inputs (`<input type="text">`, `<textarea>`), zero PII (names, addresses, apartment numbers), zero IBAN/EDRPOU/payment QR codes, zero city selectors.
 
@@ -491,7 +491,8 @@ Inputs: `{ events: IcsEventInput[], dtstampUtc: string }` where each event has `
    - Pure Boyle–Mariotte isothermal model ($P_{\text{atm}} = 1.013\text{ bar}$) with gauge pressures `prechargeBar`, `cutInBar`, `cutOutBar` (`cutOutBar > cutInBar`):
      $$P_0 = P_{\text{pre}} + 1.013, \quad P_{\min} = P_{\text{cutIn}} + 1.013, \quad P_{\max} = P_{\text{cutOut}} + 1.013$$
      $$V_{\text{usable}} = \max\!\left(0,\; V_{\text{tank}} \cdot P_0 \cdot \left(\frac{1}{\max(P_0, P_{\min})} - \frac{1}{\max(P_0, P_{\max})}\right)\right)$$
-   - Typical `100 L` (`pre=1.35`, `in=1.5`, `out=3.0`) yields `35.15 L` (`35.1%`). Flags `prechargeStatus: 'LOW_PRESSURE_RISK'` when `prechargeBar < 0.7 * cutInBar` (e.g. `pre = 0` drops usable reserve sharply toward `~10–15%`) and `'OVER_PRECHARGE'` when `prechargeBar >= cutInBar`.
+   - Typical `100 L` (`pre=1.35`, `in=1.5`, `out=3.0`) yields `35.15 L` (`35.1%`) working cycle, with `minUsableAtCutInL = V_tank * (1 - P_0 / max(P_0, P_min))` (`5.97 L` minimum drain if power fails right at `cutIn`, or `6.40 L` at `pre=1.62 / in=1.8 / out=3.2`) and `maxTotalDrainL = V_tank * (1 - P_0 / max(P_0, P_max))` (`41.12 L` / `37.50 L`). Flags `prechargeStatus: 'LOW_PRESSURE_RISK'` when `prechargeBar < 0.7 * cutInBar` (e.g. `pre = 0` drops usable reserve sharply toward `~10–15%`) and `'OVER_PRECHARGE'` when `prechargeBar >= cutInBar` (where `minUsableAtCutInL = 0`).
+   - Also in `calculateAutonomy`, `appliedCoeffs` exposes `dcIdleW` and `dcIdleWCons` alongside `idleW` / `idleWCons` so UI formula details stay synchronized with active station DC overhead.
 4. **Spring Generator E10 Conservation Check (`evaluateE10Conservation` in `src/core/v2/`):**
    - Evaluates **Law No. 4777-IX** E10 bioethanol phase-separation risk across `[30, 90]` storage days (`'HIGH'` >= 60 days unstabilized, `'MEDIUM'` >= 30 days, `'LOW'` `< 30` days) and flags seasonal spring/warm-month (`month1Based` 3..10) conservation & periodic 30-min preventive run reminders.
 5. **Post-`2027-04-30` User Scenario Modeling & Night Appliance Share (`src/core/tariffs/`):**

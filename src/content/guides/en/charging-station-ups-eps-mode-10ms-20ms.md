@@ -13,14 +13,14 @@ datePublished: "2026-12-20"
 dateModified: "2026-12-20"
 lastReviewed: "2026-12-20"
 sources:
-  - label: "IEC 62040 — Uninterruptible Power Systems standards"
+  - label: "IEC 62040: Uninterruptible Power Systems standards"
     url: "https://www.iec.ch"
-  - label: "DSNS Ukraine — household electrical safety"
+  - label: "DSNS Ukraine: household electrical safety"
     url: "https://dsns.gov.ua"
 order: 23
 faq:
   - q: "What is the practical difference between UPS and EPS labels on portable stations?"
-    a: "A true online double-conversion UPS delivers 0 ms transfer gap, whereas portable station EPS (Emergency Power Supply) relays switch in 10–30 ms."
+    a: "A true online double-conversion UPS delivers 0 ms transfer gap, whereas portable station EPS (Emergency Power Supply) relays switch in 10-30 ms."
   - q: "Will a 20 ms transfer time reboot a gas boiler or desktop PC?"
     a: "A full 50 Hz mains cycle lasts 20 ms. While switch-mode adapters often hold through 16 ms, sensitive boiler control boards and desktop PSUs frequently fault or reboot at >= 20 ms."
 ---
@@ -29,10 +29,10 @@ faq:
 
 In wall-bypass mode, an internal relay passes `230V AC` mains directly to output sockets. When utility power vanishes, contacts open and the inverter takes over:
 
-- **Online UPS (`0 ms`):** inverter continuously supplies output power with zero transfer dip — ideal for sensitive boiler ignition boards and critical electronics.
+- **Online UPS (`0 ms`):** inverter continuously supplies output power with zero transfer dip, which is ideal for sensitive boiler ignition boards and critical electronics.
 - **Fast EPS (`<= 10 ms`):** interruption stays under half a `50 Hz` cycle; most routers, laptops, and many heating controls ride through uninterrupted.
-- **Standard relay bypass (`15–30 ms`):** gaps of `>= 20 ms` drop an entire mains cycle, frequently triggering boiler fault lockouts or desktop restarts.
+- **Standard relay bypass (`15-30 ms`):** gaps of `>= 20 ms` drop an entire mains cycle, frequently triggering boiler fault lockouts or desktop restarts.
 
 ## Pass-Through Neutral and Idle Standby Draw
 
-Keeping `230V AC` inverter electronics awake 24/7 in EPS standby adds constant internal losses (`~10–25 W`), and many portable stations interrupt continuous neutral (`N`) when switching to battery mode. Phase-sensitive boilers require pure sine wave output paired with manufacturer-approved pass-through or isolation hardware.
+Keeping `230V AC` inverter electronics awake 24/7 in EPS standby adds constant internal losses (`~10-25 W`), and many portable stations interrupt continuous neutral (`N`) when switching to battery mode. Phase-sensitive boilers require pure sine wave output paired with manufacturer-approved pass-through or isolation hardware.

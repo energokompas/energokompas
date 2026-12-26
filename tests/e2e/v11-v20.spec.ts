@@ -55,7 +55,7 @@ test.describe('v1.1 & v2.0 Features, Print Card, Official Sources & Adaptive The
     await page.getByRole('tab', { name: 'Запаси' }).click();
 
     await expect(page.getByText(/FDA \/ USDA «4 \/ 24 \/ 48 год»/i)).toBeVisible();
-    await expect(page.getByRole('button', { name: /Друкувати картку \(A4\)/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Моя картка A4 з розрахунком/i })).toBeVisible();
 
     // Switch to Generator & Home sub-tab -> E10 Fuel & FIFO
     await page.getByRole('button', { name: 'Генератор і дім' }).click();
@@ -118,7 +118,7 @@ test.describe('v1.1 & v2.0 Features, Print Card, Official Sources & Adaptive The
       await page.evaluate(() => document.documentElement.getAttribute('data-font-scale')),
     ).toBe('lg');
     await expect(
-      page.getByRole('button', { name: /Скопіювати посилання #s= для Safari/i }),
+      page.getByRole('button', { name: /Скопіювати посилання для Safari/i }),
     ).toBeVisible();
 
     // OSBB scenario switches directly to Resources and expands OsbbToolsHub
@@ -150,7 +150,7 @@ test.describe('v1.1 & v2.0 Features, Print Card, Official Sources & Adaptive The
     await page.getByRole('button', { name: 'Повернутися до калькулятора' }).click();
 
     // 2. Toggle to oled-dark & change tariff preset, then apply #s= via hashchange and confirm theme & tariffs persist
-    await page.getByRole('button', { name: /OLED Темна/i }).click();
+    await page.getByRole('button', { name: /^Темна$/i }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'oled-dark');
     await page.getByRole('tab', { name: 'Тарифи' }).click();
     await page.getByRole('button', { name: '600 кВт·год' }).click();
@@ -265,7 +265,7 @@ test.describe('v1.1 & v2.0 Features, Print Card, Official Sources & Adaptive The
       expect(currentHash).toBe(snapHash);
 
       await page.getByRole('tab', { name: 'Запаси' }).click();
-      await page.getByRole('button', { name: /Друкувати картку \(A4\)/i }).click();
+      await page.getByRole('button', { name: /Моя картка A4 з розрахунком/i }).click();
       await expect(
         page.getByText(/Вбудований перегляд месенджера зазвичай блокує діалог друку A4/i),
       ).toBeVisible();
@@ -282,7 +282,7 @@ test.describe('v1.1 & v2.0 Features, Print Card, Official Sources & Adaptive The
     // 1. Focused 60+ Family Card tucks edit controls under "Змінити налаштування" and keeps 5-min power-return timer accessible
     await page.getByRole('button', { name: 'Батькам 60+' }).click();
     await expect(page.getByText('Змінити налаштування')).toBeVisible();
-    await page.getByRole('button', { name: /Світло щойно дали — почати 5 хв/i }).click();
+    await page.getByRole('button', { name: /Світло щойно дали: почати 5 хв/i }).click();
     await expect(page.getByText(/Зачекайте ще 0[45]:/i)).toBeVisible();
 
     // 2. Switch to Engineer mode + Borehole pump preset + soft-start
@@ -311,5 +311,26 @@ test.describe('v1.1 & v2.0 Features, Print Card, Official Sources & Adaptive The
     await page.getByRole('tab', { name: /Звіт генератора/i }).click();
     await page.locator('#osbb-site-validator summary').click();
     await expect(page.getByText(/Предварительно|Попередньо в межах орієнтирів МВС № 67/i)).toBeVisible();
+  });
+
+  test('v5.3: 10s Undo toast restores preset state, #preset=room-cooling auto-opens, and /ru/guides/ folds ё -> е', async ({
+    page,
+  }) => {
+    await page.goto('/uk/', { waitUntil: 'networkidle' });
+    await expect(page.locator('#en-cap')).toHaveValue('512');
+
+    await page.goto('/uk/#preset=boiler-ups', { waitUntil: 'networkidle' });
+    await expect(page.locator('#en-cap')).toHaveValue('1024');
+    const undoBtn = page.getByRole('button', { name: /Скасувати/i });
+    await expect(undoBtn).toBeVisible();
+    await undoBtn.click();
+    await expect(page.locator('#en-cap')).toHaveValue('512');
+
+    await page.goto('/uk/#preset=room-cooling', { waitUntil: 'networkidle' });
+    await expect(page.locator('#room-cooling-section')).toHaveAttribute('open', '');
+
+    await page.goto('/ru/guides/', { waitUntil: 'domcontentloaded' });
+    await page.fill('#blog-search-input', 'котел');
+    await expect(page.locator('#blog-search-results article')).not.toHaveCount(0);
   });
 });

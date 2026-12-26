@@ -1,4 +1,5 @@
 ---
+import '../../../styles/blog.css';
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { categorySlugForCluster } from '../../../core/blog/categories.js';
@@ -44,6 +45,18 @@ const categoryPath = `/${lang}/guides/category/${categorySlug}/`;
 
 const datePublished = entry.data.datePublished ?? entry.data.lastReviewed ?? '2026-11-25';
 const dateModified = entry.data.dateModified ?? entry.data.lastReviewed ?? datePublished;
+
+const relatedGuides = (
+  await getCollection(
+    'guides',
+    (item) =>
+      item.data.locale === lang &&
+      item.data.slugKey !== entry.data.slugKey &&
+      ogClusterForGuide(item.data.slugKey) === ogCluster,
+  )
+)
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 3);
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -122,7 +135,7 @@ const jsonLd = {
 ---
 <BaseLayout
   dict={dict}
-  title={`${entry.data.title} — ${dict.siteName}`}
+  title={`${entry.data.title} | ${dict.siteName}`}
   description={entry.data.description}
   canonicalPath={canonicalPath}
   routeSuffix={routeSuffix}
@@ -149,6 +162,12 @@ const jsonLd = {
       </p>
       <h1 class="text-2xl font-bold sm:text-3xl">{entry.data.title}</h1>
       <p class="text-muted leading-relaxed">{entry.data.description}</p>
+      <p class="text-xs text-muted">
+        {dict.guidesLastReviewedLabel}:{' '}
+        <time datetime={dateModified} class="font-semibold tabular-nums">
+          {dateModified}
+        </time>
+      </p>
     </header>
 
     <aside class="alert-warn space-y-1" role="note" aria-label={dict.guidesSafetyHeading}>
@@ -156,7 +175,7 @@ const jsonLd = {
       <p class="text-sm leading-relaxed">{entry.data.safetyNotice}</p>
     </aside>
 
-    <div class="surface-card space-y-4 overflow-x-auto p-5 leading-relaxed [&_code]:rounded [&_code]:bg-[var(--bg-elevated)] [&_code]:px-1.5 [&_code]:py-0.5 [&_h2]:mt-6 [&_h2]:mb-2 [&_h2]:text-xl [&_h2]:font-bold [&_p]:my-2 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_table]:border-collapse [&_table]:text-sm [&_td]:border [&_td]:border-[var(--border-hairline)] [&_td]:p-2 [&_th]:border [&_th]:border-[var(--border-hairline)] [&_th]:bg-[var(--bg-elevated)] [&_th]:p-2 [&_th]:text-left [&_ul]:my-2 [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5">
+    <div class="surface-card blog-article-prose space-y-4 overflow-x-auto p-5 leading-relaxed">
       <Content />
     </div>
 
@@ -197,6 +216,26 @@ const jsonLd = {
         ← {dict.guidesAllCta}
       </a>
     </div>
+
+    {relatedGuides.length > 0 && (
+      <section class="surface-card space-y-2.5 p-5" aria-labelledby="related-guides-heading">
+        <h2 id="related-guides-heading" class="text-base font-bold">
+          {dict.guidesRelatedTitle}
+        </h2>
+        <ul class="space-y-2">
+          {relatedGuides.map((rel) => (
+            <li>
+              <a
+                href={`/${lang}/guides/${rel.data.slugKey}/`}
+                class="text-sm font-semibold text-[var(--accent-link)] no-underline hover:underline"
+              >
+                {rel.data.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
 
     <section class="surface-card flex flex-col gap-3 p-5" aria-labelledby="sources-heading">
       <h2 id="sources-heading" class="text-base font-bold">{dict.guidesSourcesTitle}</h2>

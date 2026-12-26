@@ -20,7 +20,7 @@ const lang = Astro.params.lang as Locale;
 const dict = getDictionary(lang);
 const canonicalPath = `/${lang}/privacy/`;
 
-const cacheListStr = `workbox-precache-*, ${CACHE_NAMES.locales}, ${CACHE_NAMES.guides}, ${CACHE_NAMES.guidesSvg}, ${CACHE_NAMES.staticPages}`;
+const cacheListStr = `workbox-precache-*, ${CACHE_NAMES.locales}, ${CACHE_NAMES.guides}, ${CACHE_NAMES.guidesSvg}, ${CACHE_NAMES.staticPages}, ${CACHE_NAMES.tabs}, ${CACHE_NAMES.osbb}`;
 
 const privacyLabels =
   lang === 'uk'
@@ -30,16 +30,17 @@ const privacyLabels =
           ['Відповідальна особа', `${MAINTAINER_NAME} (Іспанія / ЄС, некомерційне FOSS)`],
           ['Мета', 'Робота офлайн-симулятора в браузері; технічна доставка статичних файлів і захист від DDoS'],
           ['Правова підстава', 'Ст. 6(1)(f) GDPR (законний інтерес хостингу для безпеки); ст. 22.2 LSSI-CE (суворо необхідне локальне сховище)'],
-          ['Отримувачі', 'Cloudflare, Inc. (Cloudflare Workers Static Assets, DPA v6.4, EU–US DPF / EU SCCs)'],
-          ['Права', 'Доступ, виправлення, видалення, обмеження, заперечення (ст. 15–22, 21(4) GDPR), скарга до AEPD'],
+          ['Отримувачі', 'Cloudflare, Inc. (Cloudflare Workers Static Assets, DPA v6.4, EU-US DPF / EU SCCs)'],
+          ['Права', 'Доступ, виправлення, видалення, обмеження, заперечення (ст. 15-22, 21(4) GDPR), скарга до AEPD'],
         ],
         controller: 'Відповідальна особа (Контролер)',
         email: 'Контактний email з приватності',
         storageTitle: 'Суворо необхідні локальні інструменти (ст. 22.2 LSSI-CE):',
         storageItems: [
-          `${STORAGE_KEY} (localStorage) — налаштування калькулятора й тема; не передається на сервер`,
-          `${cacheListStr} (Cache Storage / Service Worker) — офлайн-доступ до PWA та гайдів`,
-          'Умовні захисні cookies Cloudflare (до 30 днів) — виставляються виключно при спрацюванні анти-DDoS / перевірки безпеки хостингу і не потребують згоди (ст. 22.2 LSSI-CE)',
+          `${STORAGE_KEY} (localStorage): налаштування калькулятора й тема; не передається на сервер`,
+          'energokompas:preload-reload-ts (sessionStorage): короткий анти-луп (30 с) при оновленні версії статичних чанків у браузері',
+          `${cacheListStr} (Cache Storage / Service Worker): офлайн-доступ до PWA та гайдів`,
+          'Умовні захисні cookies Cloudflare (до 30 днів): виставляються виключно при спрацюванні анти-DDoS / перевірки безпеки хостингу і не потребують згоди (ст. 22.2 LSSI-CE)',
           'Вхідна email-кореспонденція обробляється поштовим провайдером контролера без наскрізного шифрування звичайного email; зовнішні посилання (UNITED24, Червоний Хрест, держдомени) підпорядковуються політикам приватності відповідних сайтів',
         ],
         objectionHeading: 'Окреме право на заперечення (ст. 21(4) GDPR)',
@@ -53,16 +54,17 @@ const privacyLabels =
             ['Ответственное лицо', `${MAINTAINER_NAME} (Испания / ЕС, некоммерческое FOSS)`],
             ['Цель', 'Работа офлайн-симулятора в браузере; техническая доставка статики и защита от DDoS'],
             ['Правовое основание', 'Ст. 6(1)(f) GDPR (законный интерес хостинга для безопасности); ст. 22.2 LSSI-CE (строго необходимое локальное хранилище)'],
-            ['Получатели', 'Cloudflare, Inc. (Cloudflare Workers Static Assets, DPA v6.4, EU–US DPF / EU SCCs)'],
-            ['Права', 'Доступ, исправление, удаление, ограничение, возражение (ст. 15–22, 21(4) GDPR), жалоба в AEPD'],
+            ['Получатели', 'Cloudflare, Inc. (Cloudflare Workers Static Assets, DPA v6.4, EU-US DPF / EU SCCs)'],
+            ['Права', 'Доступ, исправление, удаление, ограничение, возражение (ст. 15-22, 21(4) GDPR), жалоба в AEPD'],
           ],
           controller: 'Ответственное лицо (Контролёр)',
           email: 'Контактный email по приватности',
           storageTitle: 'Строго необходимые локальные инструменты (ст. 22.2 LSSI-CE):',
           storageItems: [
-            `${STORAGE_KEY} (localStorage) — параметры калькулятора и тема; не передаётся на сервер`,
-            `${cacheListStr} (Cache Storage / Service Worker) — офлайн-доступ к PWA и гайдам`,
-            'Условные защитные cookies Cloudflare (до 30 дней) — выставляются исключительно при срабатывании анти-DDoS / проверки безопасности хостинга и не требуют согласия (ст. 22.2 LSSI-CE)',
+            `${STORAGE_KEY} (localStorage): параметры калькулятора и тема; не передаётся на сервер`,
+            'energokompas:preload-reload-ts (sessionStorage): короткий ограничитель (30 с) при обновлении статических чанков в браузере',
+            `${cacheListStr} (Cache Storage / Service Worker): офлайн-доступ к PWA и гайдам`,
+            'Условные защитные cookies Cloudflare (до 30 дней): выставляются исключительно при срабатывании анти-DDoS / проверки безопасности хостинга и не требуют согласия (ст. 22.2 LSSI-CE)',
             'Входящая email-корреспонденция обрабатывается почтовым провайдером контролёра без сквозного шифрования обычного email; внешние ссылки (UNITED24, Красный Крест, госдомены) подчиняются политикам приватности соответствующих сайтов',
           ],
           objectionHeading: 'Отдельное право на возражение (ст. 21(4) GDPR)',
@@ -75,16 +77,17 @@ const privacyLabels =
             ['Controller', `${MAINTAINER_NAME} (Spain / EU, non-commercial FOSS)`],
             ['Purpose', 'Client-side offline simulator operation; static asset delivery & DDoS mitigation'],
             ['Legal Basis', 'Art. 6(1)(f) GDPR (legitimate interest for static edge security); Art. 22.2 LSSI-CE (strictly necessary local storage)'],
-            ['Recipients', 'Cloudflare, Inc. (Cloudflare Workers Static Assets, DPA v6.4, EU–US DPF / EU SCCs)'],
-            ['Rights', 'Access, rectification, erasure, restriction, objection (Arts. 15–22, 21(4) GDPR), AEPD complaint'],
+            ['Recipients', 'Cloudflare, Inc. (Cloudflare Workers Static Assets, DPA v6.4, EU-US DPF / EU SCCs)'],
+            ['Rights', 'Access, rectification, erasure, restriction, objection (Arts. 15-22, 21(4) GDPR), AEPD complaint'],
           ],
           controller: 'Maintainer / Controller',
           email: 'Privacy Email',
           storageTitle: 'Strictly necessary local storage keys (Art. 22.2 LSSI-CE):',
           storageItems: [
-            `${STORAGE_KEY} (localStorage) — simulator inputs & theme preference; never leaves your device`,
-            `${cacheListStr} (Cache Storage / Service Worker) — offline PWA & guide caching`,
-            'Conditional Cloudflare security cookies (up to 30 days) — set solely when edge anti-DDoS / bot protection triggers, exempt from consent under Art. 22.2 LSSI-CE',
+            `${STORAGE_KEY} (localStorage): simulator inputs & theme preference; never leaves your device`,
+            'energokompas:preload-reload-ts (sessionStorage): 30 s cooldown against reload loops after an asset update',
+            `${cacheListStr} (Cache Storage / Service Worker): offline PWA & guide caching`,
+            'Conditional Cloudflare security cookies (up to 30 days): set solely when edge anti-DDoS / bot protection triggers, exempt from consent under Art. 22.2 LSSI-CE',
             'Incoming privacy emails are processed by the maintainer email provider (standard email lacks end-to-end encryption); external links (UNITED24, Red Cross, official gov domains) are governed by their own privacy policies',
           ],
           objectionHeading: 'Explicit Right to Object (Art. 21(4) GDPR)',
@@ -104,7 +107,7 @@ const jsonLd = {
 ---
 <BaseLayout
   dict={dict}
-  title={`${dict.privacyPageTitle} — ${dict.siteName}`}
+  title={`${dict.privacyPageTitle} | ${dict.siteName}`}
   description={dict.privacyMetaDesc}
   canonicalPath={canonicalPath}
   routeSuffix="/privacy/"

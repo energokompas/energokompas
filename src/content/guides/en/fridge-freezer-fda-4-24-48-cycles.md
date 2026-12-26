@@ -1,6 +1,6 @@
 ---
 title: "Fridge and Freezer Without Power: FDA/USDA 4 / 24 / 48 h Reference"
-description: "How long a closed fridge and freezer retain cold, why cyclic outages complicate resetting a timer, and what to discard after > 2 h above +4 °C."
+description: "How long a closed fridge and freezer retain cold, why cyclic outages complicate resetting a timer, and when the 1-hour > 32 °C summer rule applies."
 locale: "en"
 slugKey: "fridge-freezer-fda-4-24-48-cycles"
 evergreenOnly: true
@@ -8,22 +8,24 @@ brandNeutral: true
 safetyNotice: "Reference guide (AS IS). A stopwatch does not measure internal food temperature and excludes temperature-sensitive medications. Rely on an appliance thermometer (<= +4 °C) and 'when in doubt, throw it out'."
 calculatorHashPreset: "#preset=room-cooling"
 datePublished: "2026-12-08"
-dateModified: "2026-12-08"
+dateModified: "2026-12-26"
 sources:
-  - label: "USDA FSIS — Keep Your Food Safe During Emergencies"
+  - label: "USDA FSIS: Keep Your Food Safe During Emergencies"
     url: "https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/emergencies/keep-your-food-safe-during-emergencies"
-  - label: "Ministry of Health of Ukraine — Foodborne illness prevention"
+  - label: "Ministry of Health of Ukraine: Foodborne illness prevention"
     url: "https://moz.gov.ua"
 order: 11
 ---
 
-## Quick Answer
+## The 4 / 24 / 48 h Intervals and Summer > 32 °C Limit
 
 According to **FDA / USDA** reference intervals, an unopened refrigerator keeps food cold for up to **`4 hours`**, a half-full freezer up to **`24 hours`**, and a full freezer up to **`48 hours`**. Under cyclic outages, a brief `~2 h` grid-on window often **cannot re-chill food back to `<= +4 °C`**, so do not blindly reset the timer without a thermometer.
 
-## Discard vs Keep Reference (> 2 h above +4 °C)
+Note the **USDA hot-weather rule**: when room or ambient temperature around exposed perishables exceeds **`+32 °C` (`> 90 °F`)**, the safe window drops from `2 hours` to just **`1 hour`**.
 
-| Food Category | After > 2 h above `+4 °C` | Note |
+## Discard vs Keep Reference (> 2 h above +4 °C, or > 1 h at > +32 °C)
+
+| Food Category | After Window Exceeded Above `+4 °C` | Note |
 |---|---|---|
 | Raw meat, poultry, fish, seafood | **Discard** | Never taste-test or rely on odor |
 | Milk, yogurt, soft cheeses, cooked leftovers | **Discard** | Pathogens multiply without odor |

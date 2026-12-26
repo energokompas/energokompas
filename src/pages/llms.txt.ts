@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
+import { BLOG_CATEGORIES } from '../core/blog/categories.js';
 import { MAINTAINER_NAME, SITE_URL } from '../core/config/site.js';
 
 export const GET: APIRoute = async () => {
@@ -13,9 +14,13 @@ export const GET: APIRoute = async () => {
     )
     .join('\n');
 
+  const categoryLines = BLOG_CATEGORIES.map(
+    (c) => `- [${c.slug}](${SITE_URL}/uk/guides/category/${c.slug}/)`,
+  ).join('\n');
+
   const body = `# Домашній енергокомпас (Home Energy Compass)
 
-> 100% client-side, offline-first static PWA & evergreen educational simulator (v3.3, Apache-2.0, AS IS) for residents of Ukraine. Zero backend, zero telemetry, zero ads, zero OPSEC/geo data. Maintainer: ${MAINTAINER_NAME} (Spain / EU) · Repository: https://github.com/energokompas/energokompas
+> 100% client-side, offline-first static PWA & evergreen educational simulator (v5.3, Apache-2.0, AS IS) for residents of Ukraine. Zero backend, zero telemetry, zero ads, zero OPSEC/geo data. Maintainer: ${MAINTAINER_NAME} (Spain / EU) · Repository: https://github.com/energokompas/energokompas
 
 ## Interactive Simulator (Offline App Shell)
 - [Ukrainian (Primary)](${SITE_URL}/uk/)
@@ -28,11 +33,15 @@ export const GET: APIRoute = async () => {
 - [Russian A4 Print Pack](${SITE_URL}/ru/print-pack/)
 - [English A4 Print Pack](${SITE_URL}/en/print-pack/)
 
-## Evergreen Educational Guides Hub (0 KB JS)
+## Evergreen Educational Guides Hub (0 KB JS articles; symmetric Markdown mirrors at /{uk,ru,en}/guides/{slug}.md)
 - [Ukrainian Guides Index](${SITE_URL}/uk/guides/)
 - [Russian Guides Index](${SITE_URL}/ru/guides/)
 - [English Guides Index](${SITE_URL}/en/guides/)
 
+### Topic Categories (/uk/guides/category/{slug}/)
+${categoryLines}
+
+### Articles (30 guides x 3 locales = 90 HTML + 90 .md)
 ${guideLines}
 
 ## Legal, Safety & Security (0 KB JS)

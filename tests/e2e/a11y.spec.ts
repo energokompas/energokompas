@@ -24,7 +24,7 @@ test.describe('WCAG 2.1 AA / ДСТУ EN 301 549:2022 Accessibility (OLED Dark &
     }
 
     // 2. Toggle Soft Dark and check primary tabs again
-    await page.getByRole('button', { name: /OLED Темна/i }).click();
+    await page.getByRole('button', { name: /^Темна$/i }).click();
     const themeAttr = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
     expect(themeAttr).toBe('oled-dark');
 

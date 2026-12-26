@@ -50,8 +50,8 @@ test.describe('Section 1 — Header: single-row layout, language dropdown, 1-but
     await page.keyboard.press('Escape');
     await expect(langNav).toBeHidden();
 
-    // Exactly one theme control, >= 48x48, starts in Light even under OS dark, toggles data-theme
-    const themeBtn = page.getByRole('button', { name: /OLED Темна/ });
+    // Exactly one theme control, >= 48x48, starts in Light even under OS dark, toggles data-theme & aria-pressed
+    const themeBtn = page.getByRole('button', { name: /^Темна$/ });
     await expect(themeBtn).toHaveCount(1);
     const tbox = await themeBtn.boundingBox();
     expect(tbox!.width).toBeGreaterThanOrEqual(48);
@@ -59,14 +59,17 @@ test.describe('Section 1 — Header: single-row layout, language dropdown, 1-but
     expect(
       await page.evaluate(() => document.documentElement.getAttribute('data-theme')),
     ).toBeNull();
+    await expect(themeBtn).toHaveAttribute('aria-pressed', 'false');
     await themeBtn.click();
     expect(
       await page.evaluate(() => document.documentElement.getAttribute('data-theme')),
     ).toBe('oled-dark');
-    await page.getByRole('button', { name: /Світла контрастна/ }).click();
+    await expect(themeBtn).toHaveAttribute('aria-pressed', 'true');
+    await themeBtn.click();
     expect(
       await page.evaluate(() => document.documentElement.getAttribute('data-theme')),
     ).toBeNull();
+    await expect(themeBtn).toHaveAttribute('aria-pressed', 'false');
 
     // Desktop (>= 1024px) hides redundant BottleneckStrip and places A+ in TopBar + Water vital in Hero
     await expect(page.getByRole('region', { name: 'На скільки вистачить' })).toBeHidden();
@@ -101,10 +104,10 @@ test.describe('Section 1 — Header: single-row layout, language dropdown, 1-but
     expect(tablistBox!.y).toBeLessThan(asisBox!.y);
 
     // Section 4: Hero human hours+minutes readout (without decimal duplicate in Simple mode) + progress bars align horizontally
-    await expect(page.locator('section.hero-dashboard')).toContainText('12 год 30 хв – 15 год');
-    await expect(page.locator('section.hero-dashboard')).not.toContainText('12.50–15.03');
+    await expect(page.locator('section.hero-dashboard')).toContainText('12 год 30 хв - 15 год');
+    await expect(page.locator('section.hero-dashboard')).not.toContainText('12.50-15.03');
     await expect(
-      page.getByRole('button', { name: 'Показати інженерні розрахунки (5)' }),
+      page.getByRole('button', { name: 'Показати інженерні розрахунки (7)' }),
     ).toBeVisible();
     const progBoxes = await page.locator('section.hero-dashboard progress').evaluateAll((els) =>
       els.map((el) => el.getBoundingClientRect().y),
@@ -121,6 +124,7 @@ test.describe('Section 1 — Header: single-row layout, language dropdown, 1-but
 
     // Switch to Engineer mode and verify all 7 closed accordion chevrons align on the exact same right X coordinate
     await page.getByRole('button', { name: 'Інженер', exact: true }).click();
+    await expect(page.locator('details.accordion-card')).toHaveCount(7);
     const chevronXs = await page
       .locator('details.accordion-card > summary .accordion-chevron')
       .evaluateAll((els) => els.map((el) => (el as HTMLElement).offsetLeft));
@@ -170,7 +174,7 @@ test.describe('Section 1 — Header: single-row layout, language dropdown, 1-but
     await expect(tfTotal).toHaveValue('300');
     await page.getByRole('button', { name: /Бойлер гріє вночі/ }).click();
     await expect(page.locator('section[aria-labelledby="tariff-calc-heading"]')).toContainText(
-      'Ніч 23–07: 165',
+      'Ніч 23-07: 165',
     );
     const synPrice = page.locator('#syn-price');
     await synPrice.click();
@@ -222,7 +226,7 @@ test.describe('Section 1 — Header: single-row layout, language dropdown, 1-but
     expect(bb!.height).toBeGreaterThanOrEqual(48);
 
     await burger.click();
-    await expect(page.getByRole('button', { name: 'Закрити меню' })).toHaveAttribute(
+    await expect(header.getByRole('button', { name: 'Закрити меню' })).toHaveAttribute(
       'aria-expanded',
       'true',
     );
@@ -286,7 +290,7 @@ test.describe('Section 1 — Header: single-row layout, language dropdown, 1-but
     const lightScan = await new AxeBuilder({ page }).include('header').withTags(WCAG_TAGS).analyze();
     expect(lightScan.violations).toEqual([]);
 
-    await page.getByRole('button', { name: /OLED Темна/ }).click();
+    await page.getByRole('button', { name: /^Темна$/ }).click();
     const darkScan = await new AxeBuilder({ page }).include('header').withTags(WCAG_TAGS).analyze();
     expect(darkScan.violations).toEqual([]);
 

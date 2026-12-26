@@ -113,7 +113,7 @@ test.describe('Zero Network Egress, Hardened _headers, #preset= Scrub & Offline 
 
     await page.goto('/uk/', { waitUntil: 'networkidle' });
     const homeLd = await page.locator('script[type="application/ld+json"]').textContent();
-    expect(homeLd).toContain('"softwareVersion":"3.3"');
+    expect(homeLd).toContain('"softwareVersion":"5.3"');
     expect(homeLd).toContain('https://github.com/energokompas/energokompas');
 
     const secTxtResp = await request.get('/.well-known/security.txt');
@@ -174,9 +174,15 @@ test.describe('Zero Network Egress, Hardened _headers, #preset= Scrub & Offline 
     // Switch browser context to offline airplane mode (before visiting OSBB to verify cold precache!)
     await context.setOffline(true);
 
-    // Cold offline test: "Для ОСББ" must render offline without any prior online visit
+    // Cold offline test: "Для ОСББ" and secondary tabs ("Тарифи", "Запаси", Emergency Card) must render offline without any prior visit
     await page.getByRole('button', { name: 'Для ОСББ' }).click();
     await expect(page.getByText(/Калькулятор частки квартири/i)).toBeVisible();
+
+    await page.getByRole('tab', { name: 'Тарифи' }).click();
+    await expect(page.locator('#tf-total')).toBeVisible();
+    await page.getByRole('button', { name: 'Екстрена картка' }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.getByRole('button', { name: 'Повернутися до калькулятора' }).click();
 
     // Reload App Shell completely offline
     await page.reload({ waitUntil: 'domcontentloaded' });

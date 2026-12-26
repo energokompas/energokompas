@@ -251,13 +251,13 @@ export function estimateHybridGenStationCycle(
       ? Math.min(0.98, Math.max(0.6, input.stationInverterEff))
       : 0.88;
 
-  // Direct low-load operation has a realistic ~0.40–0.45 L/h idle floor on 2.5–3 kW units
+  // Direct low-load operation has a realistic ~0.40-0.45 L/h idle floor on 2.5-3 kW units
   const idleFloorLph = Math.max(0.35, ratedKw * 0.14);
   const directLph = Math.max(idleFloorLph, directLoadKw * 0.62);
   const directLitersPerKwh = directLph / directLoadKw;
   const directUahPerKwh = directLitersPerKwh * price;
 
-  // Hybrid fast charge at optimal loadPct, adjusted for station round-trip efficiency
+  // Hybrid fast bulk charge (0-80%) at optimal loadPct, adjusted for station round-trip efficiency
   const chargeGen = estimateGeneratorFuel({
     ratedKw,
     loadPct: input.chargeLoadPct,
@@ -273,12 +273,22 @@ export function estimateHybridGenStationCycle(
   const savingPct =
     directUahPerKwh > 0 ? ((directUahPerKwh - hybridUahPerKwh) / directUahPerKwh) * 100 : 0;
 
+  // Full 0-100% cycle accounts for ~15% lower generator load efficiency during the 80-100% CV taper phase
+  const CV_FULL_CYCLE_EFF = 0.85;
+  const full100CycleLitersPerKwh = hybridLitersPerKwh / CV_FULL_CYCLE_EFF;
+  const full100CycleUahPerKwh = full100CycleLitersPerKwh * price;
+  const full100SavingPct =
+    directUahPerKwh > 0 ? ((directUahPerKwh - full100CycleUahPerKwh) / directUahPerKwh) * 100 : 0;
+
   return {
     directLitersPerKwh,
     hybridLitersPerKwh,
     directUahPerKwh,
     hybridUahPerKwh,
     savingPct,
+    full100CycleLitersPerKwh,
+    full100CycleUahPerKwh,
+    full100SavingPct,
   };
 }
 

@@ -17,7 +17,7 @@ interface TopBarProps {
 }
 
 export function TopBar({ swNeedRefresh, onUpdateApp, onCheckSwUpdate }: TopBarProps) {
-  const { state, dispatch, dict, todayIso } = useApp();
+  const { state, dispatch, dict, todayIso, flushStorageNow } = useApp();
   const [isOffline, setIsOffline] = useState(false);
   const [cachedLocales, setCachedLocales] = useState<Record<Locale, boolean>>({
     uk: true,
@@ -28,6 +28,15 @@ export function TopBar({ swNeedRefresh, onUpdateApp, onCheckSwUpdate }: TopBarPr
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const langWrapRef = useRef<HTMLDivElement | null>(null);
+  const burgerBtnRef = useRef<HTMLButtonElement | null>(null);
+  const drawerCloseBtnRef = useRef<HTMLButtonElement | null>(null);
+
+  const closeMobileMenu = () => {
+    setMobileMenuOpen(false);
+    window.requestAnimationFrame(() => {
+      burgerBtnRef.current?.focus();
+    });
+  };
 
   const tariffExpired = isTariffExpired(todayIso);
   const needsUpdate = swNeedRefresh || tariffExpired;
@@ -64,12 +73,20 @@ export function TopBar({ swNeedRefresh, onUpdateApp, onCheckSwUpdate }: TopBarPr
     };
   }, [isOffline, langOpen, mobileMenuOpen]);
 
+  useEffect(() => {
+    if (mobileMenuOpen) {
+      drawerCloseBtnRef.current?.focus();
+    }
+  }, [mobileMenuOpen]);
+
   // Close popovers/drawers on Escape or outside click
   useEffect(() => {
     const onKeyDown = (ev: KeyboardEvent) => {
       if (ev.key === 'Escape') {
         setLangOpen(false);
-        setMobileMenuOpen(false);
+        if (mobileMenuOpen) {
+          closeMobileMenu();
+        }
       }
     };
     const onPointerDown = (ev: MouseEvent) => {
@@ -83,16 +100,23 @@ export function TopBar({ swNeedRefresh, onUpdateApp, onCheckSwUpdate }: TopBarPr
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('mousedown', onPointerDown);
     };
-  }, []);
+  }, [mobileMenuOpen]);
 
+  const isDark = state.theme === 'oled-dark';
   const toggleTheme = () => {
     dispatch({
       type: 'SET_THEME',
-      theme: state.theme === 'oled-dark' ? 'high-contrast-light' : 'oled-dark',
+      theme: isDark ? 'high-contrast-light' : 'oled-dark',
     });
   };
 
-  const nextThemeLabel = state.theme === 'oled-dark' ? dict.themeLight : dict.themeDark;
+  const handleJumpToFooterSettings = () => {
+    closeMobileMenu();
+    window.dispatchEvent(new CustomEvent('ek:open-footer-settings'));
+    window.requestAnimationFrame(() => {
+      document.getElementById('footer-settings-btn-slot')?.scrollIntoView({ behavior: 'smooth' });
+    });
+  };
 
   const handleStatusAction = () => {
     setLangOpen(false);
@@ -106,14 +130,6 @@ export function TopBar({ swNeedRefresh, onUpdateApp, onCheckSwUpdate }: TopBarPr
     }
     dispatch({ type: 'SET_TAB', tab: 'tariffs' });
     document.getElementById('main-content')?.scrollIntoView({ behavior: 'smooth' });
-  };
-
-  const handleJumpToFooterSettings = () => {
-    setMobileMenuOpen(false);
-    window.dispatchEvent(new CustomEvent('ek:open-footer-settings'));
-    window.requestAnimationFrame(() => {
-      document.getElementById('footer-settings-btn-slot')?.scrollIntoView({ behavior: 'smooth' });
-    });
   };
 
   const updateFullReason = swNeedRefresh
@@ -159,7 +175,7 @@ export function TopBar({ swNeedRefresh, onUpdateApp, onCheckSwUpdate }: TopBarPr
                       {swNeedRefresh ? dict.headerUpdateBadge : dict.headerStaleBadge}
                     </span>
                   </span>
-                  <span className="sr-only"> — {updateFullReason}</span>
+                  <span className="sr-only">: {updateFullReason}</span>
                 </button>
                 {isOffline && (
                   <span role="status" aria-live="polite" className="sr-only">
@@ -244,6 +260,7 @@ export function TopBar({ swNeedRefresh, onUpdateApp, onCheckSwUpdate }: TopBarPr
                         href={`/${loc}/`}
                         hrefLang={loc}
                         aria-current={active ? 'page' : undefined}
+                        onClick={flushStorageNow}
                         className={
                           active
                             ? 'header-popover-item header-popover-item-active'
@@ -280,16 +297,20 @@ export function TopBar({ swNeedRefresh, onUpdateApp, onCheckSwUpdate }: TopBarPr
               A+
             </button>
 
-            {/* Theme Toggle with Icon + Desktop Text Label (48x48px on mobile, labeled on >=640px) */}
+            {/* Theme Toggle with Icon + Label synced cleanly with aria-pressed */}
             <button
               type="button"
               onClick={toggleTheme}
-              aria-pressed={state.theme === 'oled-dark'}
-              aria-label={nextThemeLabel}
-              title={nextThemeLabel}
-              className="header-icon-btn px-0 sm:px-3"
+              aria-pressed={isDark}
+              aria-label={dict.themeDark}
+              title={isDark ? dict.themeLight : dict.themeDark}
+              className={
+                isDark
+                  ? 'header-icon-btn border-[var(--accent-primary)] bg-[var(--info-bg)] text-[var(--info-text)] px-0 sm:px-3'
+                  : 'header-icon-btn px-0 sm:px-3'
+              }
             >
-              {state.theme === 'oled-dark' ? (
+              {isDark ? (
                 <svg className="h-5 w-5 shrink-0" aria-hidden="true">
                   <use href="#ic-sun" />
                 </svg>
@@ -298,13 +319,15 @@ export function TopBar({ swNeedRefresh, onUpdateApp, onCheckSwUpdate }: TopBarPr
                   <use href="#ic-moon" />
                 </svg>
               )}
-              <span className="hidden text-xs font-semibold sm:inline">{nextThemeLabel}</span>
+              <span className="hidden text-xs font-semibold sm:inline">{dict.themeDark}</span>
             </button>
 
             {/* Mobile Burger Menu Button (< 768px, 48x48px) */}
             <button
+              ref={burgerBtnRef}
               type="button"
-              onClick={() => setMobileMenuOpen((o) => !o)}
+              onClick={() => (mobileMenuOpen ? closeMobileMenu() : setMobileMenuOpen(true))}
+              aria-haspopup="dialog"
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-nav-drawer"
               aria-label={mobileMenuOpen ? dict.menuCloseLabel : dict.menuOpenLabel}
@@ -318,84 +341,109 @@ export function TopBar({ swNeedRefresh, onUpdateApp, onCheckSwUpdate }: TopBarPr
         </div>
       </header>
 
-      {/* Mobile Burger Menu Drawer (< 768px) — Navigation + Languages + Page Links */}
+      {/* Mobile Burger Menu Overlay Dialog (< 768px): Navigation + Languages + Page Links */}
       {mobileMenuOpen && (
-        <section
-          id="mobile-nav-drawer"
-          aria-label={dict.menuOpenLabel}
-          className="border-b-2 border-[var(--accent-primary)] bg-[var(--bg-surface)] px-4 py-4 md:hidden"
+        <div
+          className="fixed inset-0 z-50 flex flex-col justify-start bg-black/55 md:hidden"
+          role="presentation"
+          onClick={(ev) => {
+            if (ev.target === ev.currentTarget) closeMobileMenu();
+          }}
         >
-          <div className="space-y-3">
-            <div className="space-y-1.5">
-              <div className="text-xs font-bold uppercase tracking-wider text-muted">
-                {dict.langLabel}
-              </div>
-              <nav aria-label={dict.langLabel} className="grid grid-cols-3 gap-1.5">
-                {SUPPORTED_LOCALES.map((loc) => {
-                  const active = loc === dict.locale;
-                  const available = !isOffline || active || cachedLocales[loc];
-                  if (!available) {
-                    return (
-                      <span
-                        key={loc}
-                        aria-disabled="true"
-                        className="segmented-item surface-elevated cursor-not-allowed flex-col py-1 text-[11px] opacity-55"
-                      >
-                        <span>{LOCALE_NATIVE_LABELS[loc]}</span>
-                        <span className="text-[9px] leading-tight text-muted">
-                          {dict.offlineLangUnavailable}
-                        </span>
-                      </span>
-                    );
-                  }
-                  return (
-                    <a
-                      key={loc}
-                      href={`/${loc}/`}
-                      hrefLang={loc}
-                      aria-current={active ? 'page' : undefined}
-                      className={
-                        active
-                          ? 'segmented-item segmented-item-active text-xs'
-                          : 'segmented-item surface-elevated text-xs'
-                      }
-                    >
-                      {LOCALE_NATIVE_LABELS[loc]}
-                    </a>
-                  );
-                })}
-              </nav>
-            </div>
-
-            <div className="flex flex-wrap gap-2 border-t border-[var(--border-hairline)] pt-3 text-sm">
-              <a href={`/${dict.locale}/guides/`} className="btn-secondary w-full justify-start text-xs">
-                <svg className="h-4 w-4 shrink-0 opacity-80" aria-hidden="true">
-                  <use href="#ic-book" />
-                </svg>
-                <span>{dict.navGuidesShort}</span>
-              </a>
-              <a href={`/${dict.locale}/print-pack/`} className="btn-secondary w-full text-xs">
-                {dict.navPrintPack}
-              </a>
-              <a href={`/${dict.locale}/about/`} className="btn-secondary flex-1 text-xs">
-                {dict.navAbout}
-              </a>
-              <a href={`/${dict.locale}/privacy/`} className="btn-secondary flex-1 text-xs">
-                {dict.navPrivacy}
-              </a>
+          <section
+            id="mobile-nav-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label={dict.menuOpenLabel}
+            className="max-h-[90vh] overflow-y-auto border-b-2 border-[var(--accent-primary)] bg-[var(--bg-surface)] px-4 py-4 shadow-xl"
+          >
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <span className="text-sm font-extrabold">{dict.siteName}</span>
               <button
+                ref={drawerCloseBtnRef}
                 type="button"
-                onClick={handleJumpToFooterSettings}
-                className="btn-secondary w-full text-xs"
+                onClick={closeMobileMenu}
+                aria-label={dict.menuCloseLabel}
+                className="header-icon-btn px-0"
               >
-                <svg className="h-4 w-4 shrink-0" aria-hidden="true">
-                  <use href="#ic-settings" />
+                <svg className="h-5 w-5" aria-hidden="true">
+                  <use href="#ic-close" />
                 </svg>
-                <span>{dict.settingsOpen}</span>
               </button>
             </div>
-          </div>
-        </section>
+            <div className="space-y-3">
+              <div className="space-y-1.5">
+                <div className="text-xs font-bold uppercase tracking-wider text-muted">
+                  {dict.langLabel}
+                </div>
+                <nav aria-label={dict.langLabel} className="grid grid-cols-3 gap-1.5">
+                  {SUPPORTED_LOCALES.map((loc) => {
+                    const active = loc === dict.locale;
+                    const available = !isOffline || active || cachedLocales[loc];
+                    if (!available) {
+                      return (
+                        <span
+                          key={loc}
+                          aria-disabled="true"
+                          className="segmented-item surface-elevated cursor-not-allowed flex-col py-1 text-[11px] opacity-55"
+                        >
+                          <span>{LOCALE_NATIVE_LABELS[loc]}</span>
+                          <span className="text-[9px] leading-tight text-muted">
+                            {dict.offlineLangUnavailable}
+                          </span>
+                        </span>
+                      );
+                    }
+                    return (
+                      <a
+                        key={loc}
+                        href={`/${loc}/`}
+                        hrefLang={loc}
+                        aria-current={active ? 'page' : undefined}
+                        onClick={flushStorageNow}
+                        className={
+                          active
+                            ? 'segmented-item segmented-item-active text-xs'
+                            : 'segmented-item surface-elevated text-xs'
+                        }
+                      >
+                        {LOCALE_NATIVE_LABELS[loc]}
+                      </a>
+                    );
+                  })}
+                </nav>
+              </div>
+
+              <div className="flex flex-wrap gap-2 border-t border-[var(--border-hairline)] pt-3 text-sm">
+                <a href={`/${dict.locale}/guides/`} className="btn-secondary w-full justify-start text-xs">
+                  <svg className="h-4 w-4 shrink-0 opacity-80" aria-hidden="true">
+                    <use href="#ic-book" />
+                  </svg>
+                  <span>{dict.navGuidesShort}</span>
+                </a>
+                <a href={`/${dict.locale}/print-pack/`} className="btn-secondary w-full text-xs">
+                  {dict.navPrintPack}
+                </a>
+                <a href={`/${dict.locale}/about/`} className="btn-secondary flex-1 text-xs">
+                  {dict.navAbout}
+                </a>
+                <a href={`/${dict.locale}/privacy/`} className="btn-secondary flex-1 text-xs">
+                  {dict.navPrivacy}
+                </a>
+                <button
+                  type="button"
+                  onClick={handleJumpToFooterSettings}
+                  className="btn-secondary w-full text-xs"
+                >
+                  <svg className="h-4 w-4 shrink-0" aria-hidden="true">
+                    <use href="#ic-settings" />
+                  </svg>
+                  <span>{dict.settingsOpen}</span>
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
       )}
     </>
   );

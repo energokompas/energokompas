@@ -100,6 +100,9 @@ export interface HybridGenStationResult {
   readonly directUahPerKwh: number;
   readonly hybridUahPerKwh: number;
   readonly savingPct: number;
+  readonly full100CycleLitersPerKwh: number;
+  readonly full100CycleUahPerKwh: number;
+  readonly full100SavingPct: number;
 }
 
 export interface BottleneckInput {

@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" role="img" aria-label="Pure sine wave vs prohibited DIY neutral-ground bonding">
-  <rect x="1" y="1" width="758" height="318" rx="14" fill="#0b1220" stroke="#334155" stroke-width="2"/>
-  <rect x="24" y="24" width="712" height="122" rx="10" fill="#240a0e" stroke="#f87171" stroke-width="2"/>
-  <text x="44" y="56" fill="#fecaca" font-family="system-ui,sans-serif" font-size="16" font-weight="700">NO: DIY N-PE jumper / male-to-male cord / modified sine</text>
-  <text x="44" y="88" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="14">Floating ~115 V + ~115 V → E01 / F28 / 501 · 230 V hazard on pipes!</text>
-  <text x="44" y="122" fill="#fca5a5" font-family="system-ui,sans-serif" font-size="14" font-weight="700">DSNS Rules: licensed electrician + transfer switch (ATS) only</text>
+  <rect x="1" y="1" width="758" height="318" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="24" y="24" width="712" height="122" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <text x="44" y="56" fill="#991b1b" font-family="system-ui,sans-serif" font-size="16" font-weight="700">NO: DIY N-PE jumper / male-to-male cord / modified sine</text>
+  <text x="44" y="88" fill="#0f172a" font-family="system-ui,sans-serif" font-size="14">Floating ~115 V + ~115 V -> E01 / F28 / 501 · 230 V hazard on pipes</text>
+  <text x="44" y="122" fill="#b91c1c" font-family="system-ui,sans-serif" font-size="14" font-weight="700">DSNS Rules: licensed electrician + transfer switch (ATS) only</text>
 
-  <rect x="24" y="168" width="712" height="128" rx="10" fill="#071f14" stroke="#4ade80" stroke-width="2"/>
-  <text x="44" y="200" fill="#bbf7d0" font-family="system-ui,sans-serif" font-size="16" font-weight="700">OK: Pure Sine Wave + Certified Pass-Through Neutral UPS / Isolation</text>
-  <path d="M44 252 Q 84 218, 124 252 T 204 252 T 284 252 T 364 252" fill="none" stroke="#4ade80" stroke-width="3"/>
-  <text x="396" y="256" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="14" font-weight="700">Clean 50 Hz sine + proper earth</text>
+  <rect x="24" y="168" width="712" height="128" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="44" y="200" fill="#166534" font-family="system-ui,sans-serif" font-size="16" font-weight="700">OK: Pure Sine Wave + Certified Pass-Through Neutral UPS / Isolation</text>
+  <path d="M44 252 Q 84 218, 124 252 T 204 252 T 284 252 T 364 252" fill="none" stroke="#16a34a" stroke-width="3"/>
+  <text x="396" y="256" fill="#0f172a" font-family="system-ui,sans-serif" font-size="14" font-weight="700">Clean 50 Hz sine + proper earth</text>
 </svg>

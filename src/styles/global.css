@@ -19,7 +19,7 @@
   --control-active-hover: #1e293b;
   --control-tint: rgba(15, 23, 42, 0.06);
 
-  /* 10% Brand Accent — reserved for Hero 12V highlight, primary CTA & Guides link */
+  /* 10% Brand Accent: reserved for Hero 12V highlight, primary CTA & Guides link */
   --accent-primary: #0369a1;
   --accent-primary-hover: #075985;
   --accent-on-primary: #ffffff;
@@ -60,7 +60,7 @@
   color-scheme: light;
 }
 
-/* v5.0 Optional Soft Dark (#121212 / #F1F5F9) — Apple/Wise 60/30/10 + Anti-Halation for 60+ */
+/* v5.0 Optional Soft Dark (#121212 / #F1F5F9): Apple/Wise 60/30/10 + Anti-Halation for 60+ */
 :root[data-theme="oled-dark"],
 :root:has(#css-theme-dark:checked) {
   --bg-page: #121212;
@@ -346,35 +346,8 @@
     font-weight: 800;
   }
 
-  /* Blog Sidebar Links */
-  .blog-sidebar-link {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    min-height: 48px;
-    padding: 0.5rem 0.75rem;
-    border-radius: 0.75rem;
-    border: 1px solid transparent;
-    color: var(--text-primary);
-    font-size: 0.875rem;
-    font-weight: 600;
-    text-decoration: none;
-    cursor: pointer;
-  }
 
-  .blog-sidebar-link:hover {
-    background-color: var(--bg-elevated);
-  }
-
-  .blog-sidebar-link-active {
-    background-color: var(--info-bg);
-    border-color: var(--accent-primary);
-    color: var(--info-text);
-    font-weight: 800;
-  }
-
-  /* Header buttons & popovers — WCAG 2.2 SC 1.4.11 (>= 3.0:1) tonal pills */
+  /* Header buttons & popovers: WCAG 2.2 SC 1.4.11 (>= 3.0:1) tonal pills */
   .header-icon-btn {
     display: inline-flex;
     align-items: center;
@@ -1466,21 +1439,5 @@
     padding: 8pt;
     font-size: 10.5pt !important;
     font-weight: 700;
-  }
-  .print-pack-page .no-print {
-    display: none !important;
-  }
-  .print-pack-sheet {
-    border: 2pt solid #000000 !important;
-    background: #ffffff !important;
-    color: #000000 !important;
-    padding: 12pt !important;
-    box-shadow: none !important;
-    page-break-inside: avoid;
-    break-inside: avoid;
-  }
-  .print-pack-sheet-2 {
-    break-before: page;
-    page-break-before: always;
   }
 }

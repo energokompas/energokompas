@@ -7,6 +7,8 @@ export const CACHE_NAMES = {
   guides: 'energokompas-guides-v1',
   staticPages: 'energokompas-static-v1',
   guidesSvg: 'energokompas-svg-v1',
+  tabs: 'energokompas-tabs-v1',
+  osbb: 'energokompas-osbb-v1',
 } as const;
 
 export const ALL_RUNTIME_CACHE_NAMES = [
@@ -14,4 +16,6 @@ export const ALL_RUNTIME_CACHE_NAMES = [
   CACHE_NAMES.guidesSvg,
   CACHE_NAMES.staticPages,
   CACHE_NAMES.locales,
+  CACHE_NAMES.tabs,
+  CACHE_NAMES.osbb,
 ] as const;

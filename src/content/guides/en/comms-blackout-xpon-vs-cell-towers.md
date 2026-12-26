@@ -10,21 +10,21 @@ calculatorHashPreset: "#preset=xpon-12v-dc"
 diagramSvg: "/guides-svg/comms-112-roaming.svg"
 diagramAlt: "Comparison of 12 V DC passive xPON fiber runtime versus cellular networks during blackouts"
 sources:
-  - label: "SSSCIP of Ukraine — Electronic Communications Resilience"
+  - label: "SSSCIP of Ukraine: Electronic Communications Resilience"
     url: "https://cip.gov.ua"
-  - label: "DSNS of Ukraine — Preparedness for Extended Outages"
+  - label: "DSNS of Ukraine: Preparedness for Extended Outages"
     url: "https://dsns.gov.ua"
 order: 17
 ---
 
-## Quick Answer
+## Why xPON Outlasts Cellular Towers
 
-During widespread power outages, thousands of users fall back onto cellular data simultaneously, saturating cell towers and draining their backup batteries rapidly. **Passive optical xPON** requires zero power in your hallway: only your home ONU and router need `12 V DC` (`~8–15 W`).
+During widespread power outages, thousands of users fall back onto cellular data simultaneously, saturating cell towers and draining their backup batteries rapidly. **Passive optical xPON** requires zero power in your hallway: only your home ONU and router need `12 V DC` (`~8-15 W`).
 
 | Link Type | Home Draw | Hallway Power Needed | Blackout Resilience |
 |---|---|---|---|
-| Passive fiber (`xPON`) | `~8–15 W` (`12 V DC`) | None (passive splitter) | High when provider headend has backup power |
-| `Ethernet (FTTB)` | `~8–15 W` + hallway switch | Full (requires building UPS) | Depends on hallway battery runtime |
+| Passive fiber (`xPON`) | `~8-15 W` (`12 V DC`) | None (passive splitter) | High when provider headend has backup power |
+| `Ethernet (FTTB)` | `~8-15 W` + hallway switch | Full (requires building UPS) | Depends on hallway battery runtime |
 | Cellular (`4G/LTE`) | Phone charging (`~5 W`) | None | Rapid congestion and throughput drop |
 
 ## Practical Power-Saving Tweaks

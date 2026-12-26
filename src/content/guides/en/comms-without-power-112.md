@@ -10,11 +10,11 @@ calculatorHashPreset: "#preset=xpon-12v-dc"
 diagramSvg: "/guides-svg/comms-112-roaming.svg"
 diagramAlt: "Step-by-step national roaming flow, smartphone battery saving, and 112 emergency call"
 sources:
-  - label: "SSCIP Ukraine — Official Portal (National Roaming & Connectivity)"
+  - label: "SSCIP Ukraine: Official Portal (National Roaming & Connectivity)"
     url: "https://cip.gov.ua"
-  - label: "MIA Ukraine — Single Emergency Number 112"
+  - label: "MIA Ukraine: Single Emergency Number 112"
     url: "https://mvs.gov.ua"
-  - label: "DSNS Ukraine — Emergency Rescue 101"
+  - label: "DSNS Ukraine: Emergency Rescue 101"
     url: "https://dsns.gov.ua"
 order: 5
 ---

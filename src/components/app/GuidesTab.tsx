@@ -170,7 +170,7 @@ export function GuidesTab() {
       {cacheState === 'done' && (
         <div className="flex items-center">
           <span role="status" aria-live="polite" className="status-pill-ok text-xs sm:text-sm">
-            ✓ {dict.guidesSavedOffline} ({cachedCount}/{guides.length})
+            {dict.guidesSavedOffline} ({cachedCount}/{guides.length})
           </span>
         </div>
       )}

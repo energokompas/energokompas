@@ -229,6 +229,9 @@ describe('Module C â€” Resources, Water, Bottleneck & .ics (Golden Contracts C1â
     expect(hybrid.directUahPerKwh).toBeGreaterThan(45);
     expect(hybrid.hybridUahPerKwh).toBeLessThan(hybrid.directUahPerKwh);
     expect(hybrid.savingPct).toBeGreaterThan(20);
+    expect(hybrid.full100CycleLitersPerKwh).toBeGreaterThan(hybrid.hybridLitersPerKwh);
+    expect(hybrid.full100CycleUahPerKwh).toBeGreaterThan(hybrid.hybridUahPerKwh);
+    expect(hybrid.full100SavingPct).toBeLessThan(hybrid.savingPct);
   });
 
   it('C8 (v3.1): evaluates 24-hour poured-water timer strictly deterministically without Date.now()', () => {

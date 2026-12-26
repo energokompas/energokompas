@@ -325,6 +325,8 @@ describe('Module A — Energy & Connectivity (Golden Contracts A1–A6)', () => 
       });
       // batteryDrawRealisticW = 4 + 12/0.93 = 16.903W -> 437.76 / 16.903 = 25.90h
       expect(Number(withIdle.dc.realisticHours!.toFixed(2))).toBe(25.9);
+      expect(withIdle.appliedCoeffs.dcIdleW).toBe(4);
+      expect(withIdle.appliedCoeffs.dcIdleWCons).toBeCloseTo(4.8, 2);
     });
 
     it('never inflates AGM capacity at low draw <= C20 (Peukert factor capped <= 1.0)', () => {

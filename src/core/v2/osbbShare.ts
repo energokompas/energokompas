@@ -28,6 +28,7 @@ export interface OsbbShareSuccess {
   readonly grantKop: number;
   readonly netBaseKop: number;
   readonly reservePctApplied: number;
+  readonly grossUpHighRisk: boolean;
   readonly reserveKop: number;
   readonly targetKop: number;
   readonly totalAreaM2: number;
@@ -89,6 +90,7 @@ export function calcOsbbShare(input: OsbbShareInput): OsbbShareResult {
   const fullBaseKop = equipKop + ancillaryKop;
   const deliveryMode: OsbbGrantDeliveryMode = input.grantDeliveryMode ?? 'upfront';
   const reservePctApplied = clampFinite(input.reservePct, 0, 50);
+  const grossUpHighRisk = input.reserveMode === 'grossup' && reservePctApplied > 25;
 
   const applyReserve = (baseKop: number) => {
     if (input.reserveMode === 'grossup') {
@@ -143,6 +145,7 @@ export function calcOsbbShare(input: OsbbShareInput): OsbbShareResult {
       grantKop,
       netBaseKop,
       reservePctApplied,
+      grossUpHighRisk,
       reserveKop,
       targetKop,
       totalAreaM2,
@@ -203,6 +206,7 @@ export function calcOsbbShare(input: OsbbShareInput): OsbbShareResult {
     grantKop,
     netBaseKop,
     reservePctApplied,
+    grossUpHighRisk,
     reserveKop,
     targetKop,
     totalAreaM2,

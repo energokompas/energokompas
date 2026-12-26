@@ -77,7 +77,7 @@ export interface TranslationDict {
   readonly importErrInvalidSchema: string;
   readonly dataClearedNotice: string;
 
-  // Module A — Energy
+  // Module A: Energy
   readonly whUnit: string;
   readonly minutesUnit: string;
   readonly forLoadPrefix: string;
@@ -210,7 +210,7 @@ export interface TranslationDict {
   readonly boilerItemNeutral: string;
   readonly boilerItemSurge: string;
 
-  // Module B — Tariffs
+  // Module B: Tariffs
   readonly billInputModeLabel: string;
   readonly billModeSimple: string;
   readonly billModeZones: string;
@@ -278,7 +278,7 @@ export interface TranslationDict {
   readonly uahPerKwhUnit: string;
   readonly kwhUnit: string;
 
-  // Module C — Resources
+  // Module C: Resources
   readonly inMonthsPrefix: string;
   readonly waterNormCaption: string;
   readonly waterScopeCaption: string;
@@ -655,7 +655,7 @@ export interface TranslationDict {
   readonly seniorCardAllModesBtn: string;
   readonly offlineLangUnavailable: string;
 
-  // Print Pack & About Card (StaticOnly, 0 KB JS)
+  // Print Pack & About Card (StaticOnly, zero client scripts)
   readonly aboutPrintPackTitle: string;
   readonly aboutPrintPackBody: string;
   readonly aboutPrintPackBtn: string;
@@ -716,6 +716,19 @@ export interface TranslationDict {
   readonly blogScenarioWater: string;
   readonly blogScenarioOsbb: string;
   readonly tariffsInputTitle: string;
+  readonly presetUndoBtn: string;
+  readonly presetAppliedToast: string;
+  readonly hydroRangeLabel: string;
+  readonly hybridCvNote: string;
+  readonly resContextGenLabel: string;
+  readonly resContextOsbbLabel: string;
+  readonly riskLowLabel: string;
+  readonly riskMediumLabel: string;
+  readonly riskHighLabel: string;
+  readonly guidesLastReviewedLabel: string;
+  readonly guidesRelatedTitle: string;
+  readonly blogNoscriptSearch: string;
+  readonly blogSearchResultsTitle: string;
 }
 
 export type StaticOnlyKeys =
@@ -808,7 +821,11 @@ export type StaticOnlyKeys =
   | 'blogScenario12v'
   | 'blogScenarioBoiler'
   | 'blogScenarioWater'
-  | 'blogScenarioOsbb';
+  | 'blogScenarioOsbb'
+  | 'guidesLastReviewedLabel'
+  | 'guidesRelatedTitle'
+  | 'blogNoscriptSearch'
+  | 'blogSearchResultsTitle';
 
 export type AppDict = Omit<TranslationDict, StaticOnlyKeys>;
 

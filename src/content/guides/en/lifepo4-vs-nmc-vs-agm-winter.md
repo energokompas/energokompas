@@ -10,16 +10,16 @@ calculatorHashPreset: "#preset=xpon-12v-dc"
 datePublished: "2026-12-08"
 dateModified: "2026-12-08"
 sources:
-  - label: "IEC — Battery storage and inverter safety standards"
+  - label: "IEC: Battery storage and inverter safety standards"
     url: "https://www.iec.ch"
-  - label: "DSNS Ukraine — Household electrical safety rules"
+  - label: "DSNS Ukraine: Household electrical safety rules"
     url: "https://dsns.gov.ua"
 order: 7
 ---
 
-## Quick Answer
+## Cold-Weather Charging Rules for LiFePO4, NMC, and AGM
 
-In winter, battery chemistry determines both usable energy and safe charging limits. **LiFePO4** must not be charged at `<= 0 °C`, requires reduced current (`0.1C–0.25C`) at `+1…+5 °C`, while **AGM** loses capacity under heavy inverter loads due to Peukert's law (`n = 1.20`) and risks electrolyte freezing around `-7…-10 °C` when discharged.
+In winter, battery chemistry determines both usable energy and safe charging limits. **LiFePO4** must not be charged at `<= 0 °C`, requires reduced current (`0.1C-0.25C`) at `+1…+5 °C`, while **AGM** loses capacity under heavy inverter loads due to Peukert's law (`n = 1.20`) and risks electrolyte freezing around `-7…-10 °C` when discharged.
 
 ## Winter Chemistry Comparison Table
 
@@ -39,4 +39,4 @@ Usable energy is estimated as `E_usable = capacityWh × DoD × SoH × kT(chemist
 
 - Keep your power station or battery indoors at `+10…+25 °C` and never block cooling vents.
 - If a battery was brought in from freezing air, let it warm above `+5 °C` before charging.
-- For off-season storage, monitor charge level periodically (`50–60%` for LiFePO4/NMC; keep AGM near `100%`).
+- For off-season storage, monitor charge level periodically (`50-60%` for LiFePO4/NMC; keep AGM near `100%`).

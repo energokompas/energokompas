@@ -10,9 +10,9 @@ calculatorHashPreset: "#preset=tariff-night-recharge"
 diagramSvg: "/guides-svg/arbitrage-vs-night-recharge.svg"
 diagramAlt: "Comparison between pure tariff arbitrage (−10.22 UAH/kWh net loss) and blackout night recharge (+2.45 UAH/kWh net saving)"
 sources:
-  - label: "NEURC (НКРЕКП) — official Ukrainian electricity tariff portal"
+  - label: "NEURC (НКРЕКП): official Ukrainian electricity tariff portal"
     url: "https://www.nerc.gov.ua"
-  - label: "Verkhovna Rada of Ukraine — official legislation database"
+  - label: "Verkhovna Rada of Ukraine: official legislation database"
     url: "https://zakon.rada.gov.ua"
 order: 3
 ---
@@ -31,4 +31,4 @@ Consider a reference `1024 Wh` station costing `25,000 UAH` with `3000` rated cy
 When a battery has **already been discharged during a power outage**, cycle wear is a sunk cost and recharging is unavoidable.
 
 - Restoring `1 kWh` of stored battery energy pulls `1 / 0.88 = 1.136 kWh` from the grid.
-- Scheduling that recharge during the `23:00–07:00` night window yields an approximate direct saving of **`(4.32 − 2.16) / 0.88 = +2.45 UAH`** per restored battery kWh with zero extra cycle wear.
+- Scheduling that recharge during the `23:00-07:00` night window yields an approximate direct saving of **`(4.32 − 2.16) / 0.88 = +2.45 UAH`** per restored battery kWh with zero extra cycle wear.

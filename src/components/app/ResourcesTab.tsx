@@ -60,16 +60,12 @@ export function ResourcesTab() {
         ? 'gen'
         : 'water',
   );
-  const [osbbOpen, setOsbbOpen] = useState(
-    lastPresetId === 'osbb-share' || lastPresetId === 'osbb-gen' || osbbFocusSeq > 0,
-  );
   useEffect(() => {
     setPrintSlot(document.getElementById('ek-print-root'));
     const onSubtabEvent = (ev: Event) => {
       const target = (ev as CustomEvent<ResourceSubtab>).detail;
       if (target === 'water' || target === 'gen' || target === 'osbb') {
         setResSubtab(target);
-        if (target === 'osbb') setOsbbOpen(true);
       }
     };
     window.addEventListener('ek:resources-subtab', onSubtabEvent);
@@ -77,7 +73,6 @@ export function ResourcesTab() {
   }, []);
   useEffect(() => {
     if (lastPresetId === 'osbb-share' || lastPresetId === 'osbb-gen') {
-      setOsbbOpen(true);
       setResSubtab('osbb');
     } else if (
       lastPresetId === 'room-cooling' ||
@@ -86,13 +81,11 @@ export function ResourcesTab() {
     ) {
       setResSubtab('gen');
     } else if (lastPresetId === 'family-60plus-care') {
-      setOsbbOpen(false);
       setResSubtab('water');
     }
   }, [lastPresetId]);
   useEffect(() => {
     if (osbbFocusSeq > 0) {
-      setOsbbOpen(true);
       setResSubtab('osbb');
       window.setTimeout(() => {
         document.getElementById('osbb-hub-section')?.scrollIntoView({
@@ -224,46 +217,85 @@ export function ResourcesTab() {
         <p className="text-base leading-relaxed text-muted">{dict.resourcesIntro}</p>
       </header>
 
-      {/* Unified 2-Column Desktop Split: Sub-tabs & inputs left, Sticky Hero Summary right */}
-      <div className="grid gap-6 lg:grid-cols-[1.22fr_0.98fr] lg:items-start">
-        <div className="order-1 lg:sticky lg:top-[84px] lg:order-2">
-          {/* Executive Hero Summary Dashboard — Instant Plain-Language Answer */}
-          <section className="hero-dashboard space-y-4" aria-labelledby="resources-hero-heading">
-            <h2
-              id="resources-hero-heading"
-              className="text-sm font-bold uppercase tracking-wider text-muted"
-            >
-              {dict.summaryHeroTitle}
-            </h2>
+      {/* Context-aware layout: 2 columns for Water / Generator, clean full-width for OSBB */}
+      <div
+        className={
+          resSubtab === 'osbb'
+            ? 'grid gap-6'
+            : 'grid gap-6 lg:grid-cols-[1.22fr_0.98fr] lg:items-start'
+        }
+      >
+        {resSubtab !== 'osbb' && (
+          <div className="order-1 lg:sticky lg:top-[84px] lg:order-2">
+            {/* Executive Hero Summary Dashboard: Instant Context-Aware Answer */}
+            <section className="hero-dashboard space-y-4" aria-labelledby="resources-hero-heading">
+              <h2
+                id="resources-hero-heading"
+                className="text-sm font-bold uppercase tracking-wider text-muted"
+              >
+                {resSubtab === 'gen' ? dict.resContextGenLabel : dict.summaryHeroTitle}
+              </h2>
 
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="metric-hero-accent flex flex-col justify-between gap-1.5">
-                <div className="text-xs font-bold text-[var(--accent-primary)]">
-                  {dict.waterReserveDaysLabel}
+              {resSubtab === 'gen' ? (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="metric-hero-accent flex flex-col justify-between gap-1.5">
+                    <div className="text-xs font-bold text-[var(--accent-primary)]">
+                      {dict.genBurnRateLabel}
+                    </div>
+                    <div className="text-2xl font-extrabold text-[var(--accent-primary)] tabular-nums">
+                      ~{genFuelCalc.uahPerHour.toFixed(0)} {dict.uahUnit}/{dict.bottleneckUnitHours}
+                    </div>
+                    <div className="text-xs text-muted tabular-nums">
+                      ~{genFuelCalc.litersPerHour.toFixed(2)} {dict.litersUnit}/
+                      {dict.bottleneckUnitHours}
+                    </div>
+                  </div>
+                  <div className="metric-hero flex flex-col justify-between gap-1.5">
+                    <div className="text-xs font-semibold text-muted">
+                      {dict.genTankLitersLabel}
+                    </div>
+                    <div className="text-2xl font-extrabold tabular-nums">
+                      {genFuelCalc.hoursPerTank.toFixed(1)} {dict.bottleneckUnitHours}
+                    </div>
+                  </div>
+                  <div className="metric-hero flex flex-col justify-between gap-1.5 sm:col-span-2">
+                    <div className="text-xs font-semibold text-muted">{dict.fuelRotateByLabel}</div>
+                    <div className="text-xl font-extrabold tabular-nums">
+                      {formatHumanIsoDate(fuelGen.rotateByDateIso, dict.locale)}
+                    </div>
+                  </div>
                 </div>
-                <div className="text-2xl font-extrabold text-[var(--accent-primary)] tabular-nums">
-                  {water.activeReserveDays !== null
-                    ? `${water.activeReserveDays.toFixed(1)} ${dict.bottleneckUnitDays}`
-                    : '—'}
-                </div>
-              </div>
+              ) : (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="metric-hero-accent flex flex-col justify-between gap-1.5">
+                    <div className="text-xs font-bold text-[var(--accent-primary)]">
+                      {dict.waterReserveDaysLabel}
+                    </div>
+                    <div className="text-2xl font-extrabold text-[var(--accent-primary)] tabular-nums">
+                      {water.activeReserveDays !== null
+                        ? `${water.activeReserveDays.toFixed(1)} ${dict.bottleneckUnitDays}`
+                        : '-'}
+                    </div>
+                  </div>
 
-              <div className="metric-hero flex flex-col justify-between gap-1.5">
-                <div className="text-xs font-semibold text-muted">{dict.waterDailyNeedLabel}</div>
-                <div className="text-2xl font-extrabold tabular-nums">
-                  {water.activeDailyL.toFixed(1)} {dict.litersPerDayUnit}
-                </div>
-              </div>
+                  <div className="metric-hero flex flex-col justify-between gap-1.5">
+                    <div className="text-xs font-semibold text-muted">{dict.waterDailyNeedLabel}</div>
+                    <div className="text-2xl font-extrabold tabular-nums">
+                      {water.activeDailyL.toFixed(1)} {dict.litersPerDayUnit}
+                    </div>
+                  </div>
 
-              <div className="metric-hero flex flex-col justify-between gap-1.5 sm:col-span-2">
-                <div className="text-xs font-semibold text-muted">{dict.storageNextCheckLabel}</div>
-                <div className="text-xl font-extrabold tabular-nums">
-                  {humanCheckDate} · {storage.projectedSocPct.toFixed(0)}%
+                  <div className="metric-hero flex flex-col justify-between gap-1.5 sm:col-span-2">
+                    <div className="text-xs font-semibold text-muted">{dict.storageNextCheckLabel}</div>
+                    <div className="text-xl font-extrabold tabular-nums">
+                      {humanCheckDate} · {storage.projectedSocPct.toFixed(0)}%
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
-          </section>
-        </div>
+              )}
+            </section>
+          </div>
+        )}
 
         <div className="order-2 min-w-0 space-y-5 lg:order-1">
           {/* 3 Sub-Tabs inside Resources to avoid vertical scrolling ribbon */}
@@ -299,10 +331,7 @@ export function ResourcesTab() {
             <button
               type="button"
               aria-pressed={resSubtab === 'osbb'}
-              onClick={() => {
-                setResSubtab('osbb');
-                setOsbbOpen(true);
-              }}
+              onClick={() => setResSubtab('osbb')}
               className={
                 resSubtab === 'osbb'
                   ? 'segmented-item segmented-item-active px-2.5 text-xs sm:px-4 sm:text-sm'
@@ -630,7 +659,7 @@ export function ResourcesTab() {
             <div className="text-xl font-extrabold text-[var(--accent-primary)] tabular-nums">
               {water.activeReserveDays !== null
                 ? `${water.activeReserveDays.toFixed(1)} ${dict.bottleneckUnitDays}`
-                : '—'}
+                : '-'}
             </div>
           </div>
         </div>
@@ -668,7 +697,7 @@ export function ResourcesTab() {
         </div>
       </section>
 
-      {/* 3. Static DSNS / MIA Order No. 1417 §2.11 Memo (Tier 1 Life Threat — NEVER collapsed) */}
+      {/* 3. Static DSNS / MIA Order No. 1417 §2.11 Memo (Tier 1 Life Threat: NEVER collapsed) */}
       <AlertBanner
         tier="danger"
         badge={dict.alertBadgeDanger}
@@ -827,16 +856,16 @@ export function ResourcesTab() {
             onClick={async () => {
               const acTxt =
                 autonomy.ac.conservativeHours !== null && autonomy.ac.realisticHours !== null
-                  ? `${autonomy.ac.conservativeHours.toFixed(1)}–${autonomy.ac.realisticHours.toFixed(1)} ${dict.bottleneckUnitHours}`
-                  : '—';
+                  ? `${autonomy.ac.conservativeHours.toFixed(1)}-${autonomy.ac.realisticHours.toFixed(1)} ${dict.bottleneckUnitHours}`
+                  : '-';
               const dcTxt =
                 autonomy.dc.conservativeHours !== null && autonomy.dc.realisticHours !== null
-                  ? `${autonomy.dc.conservativeHours.toFixed(1)}–${autonomy.dc.realisticHours.toFixed(1)} ${dict.bottleneckUnitHours}`
-                  : '—';
+                  ? `${autonomy.dc.conservativeHours.toFixed(1)}-${autonomy.dc.realisticHours.toFixed(1)} ${dict.bottleneckUnitHours}`
+                  : '-';
               const waterTxt =
                 water.drinkingDays !== null
                   ? `${water.safeDrinkingStockL.toFixed(1)} ${dict.litersUnit} (~${water.drinkingDays.toFixed(1)} ${dict.bottleneckUnitDays})`
-                  : '—';
+                  : '-';
               const memo = [
                 `${dict.siteName}`,
                 `${dict.acRuntimeLabel}: ${acTxt}`,
@@ -894,14 +923,14 @@ export function ResourcesTab() {
               <p>
                 <strong>{dict.acRuntimeLabel}:</strong>{' '}
                 {autonomy.ac.conservativeHours !== null && autonomy.ac.realisticHours !== null
-                  ? `${autonomy.ac.conservativeHours.toFixed(1)}–${autonomy.ac.realisticHours.toFixed(1)} ${dict.bottleneckUnitHours}`
-                  : '—'}
+                  ? `${autonomy.ac.conservativeHours.toFixed(1)}-${autonomy.ac.realisticHours.toFixed(1)} ${dict.bottleneckUnitHours}`
+                  : '-'}
               </p>
               <p>
                 <strong>{dict.dcRuntimeLabel}:</strong>{' '}
                 {autonomy.dc.conservativeHours !== null && autonomy.dc.realisticHours !== null
-                  ? `${autonomy.dc.conservativeHours.toFixed(1)}–${autonomy.dc.realisticHours.toFixed(1)} ${dict.bottleneckUnitHours}`
-                  : '—'}
+                  ? `${autonomy.dc.conservativeHours.toFixed(1)}-${autonomy.dc.realisticHours.toFixed(1)} ${dict.bottleneckUnitHours}`
+                  : '-'}
               </p>
               <p>
                 <strong>{dict.waterSafeDrinkingLabel}:</strong>{' '}
@@ -909,7 +938,7 @@ export function ResourcesTab() {
                 {dict.litersUnit},{' '}
                 {water.drinkingDays !== null
                   ? `≈${water.drinkingDays.toFixed(1)} ${dict.bottleneckUnitDays}`
-                  : '—'}
+                  : '-'}
                 )
               </p>
               <p className="text-sm">
@@ -988,7 +1017,7 @@ export function ResourcesTab() {
             <div className="font-bold tabular-nums">
               {storage.targetSocRangePct[0] === storage.targetSocRangePct[1]
                 ? `${storage.targetSocRangePct[0]}% (min ${storage.minSafeSocPct}%)`
-                : `${storage.targetSocRangePct[0]}–${storage.targetSocRangePct[1]}%`}
+                : `${storage.targetSocRangePct[0]}-${storage.targetSocRangePct[1]}%`}
             </div>
           </div>
           <div className="surface-elevated p-3">
@@ -1104,7 +1133,7 @@ export function ResourcesTab() {
         {dict.resGroupGenFuel}
       </h2>
 
-      {/* 6–7b: Generator/E10, FIFO & Room Cooling */}
+      {/* 6-7b: Generator/E10, FIFO & Room Cooling */}
       <div className="space-y-4">
       {/* 6 (v2.0): E10 Fuel Rotation & Generator Engine Hours */}
       <details className="surface-card overflow-hidden">
@@ -1196,7 +1225,14 @@ export function ResourcesTab() {
                           : 'status-pill-ok text-xs'
                     }
                   >
-                    {e10Cons.storageWindowDays[0]}–{e10Cons.storageWindowDays[1]} d ({e10Cons.phaseRisk})
+                    {e10Cons.storageWindowDays[0]}-{e10Cons.storageWindowDays[1]}{' '}
+                    {dict.bottleneckUnitDays} (
+                    {e10Cons.phaseRisk === 'HIGH'
+                      ? dict.riskHighLabel
+                      : e10Cons.phaseRisk === 'MEDIUM'
+                        ? dict.riskMediumLabel
+                        : dict.riskLowLabel}
+                    )
                   </span>
                 </div>
                 <label className="tap-target inline-flex cursor-pointer items-center gap-2 text-xs">
@@ -1325,7 +1361,7 @@ export function ResourcesTab() {
               {dict.genBurnRateLabel}: {genFuelCalc.litersPerHour.toFixed(2)}{' '}
               {dict.litersUnit}/{dict.bottleneckUnitHours} ·{' '}
               {genFuelCalc.hoursPerTank.toFixed(1)} {dict.bottleneckUnitHours} ·{' '}
-              {genFuelCalc.uahPerKwh !== null ? genFuelCalc.uahPerKwh.toFixed(1) : '—'}{' '}
+              {genFuelCalc.uahPerKwh !== null ? genFuelCalc.uahPerKwh.toFixed(1) : '-'}{' '}
               {dict.uahPerKwhUnit}
             </div>
             {genFuelCalc.exceedsGarage40L && (
@@ -1378,10 +1414,18 @@ export function ResourcesTab() {
                 <div className="text-xs tabular-nums">
                   <div className="text-muted">{dict.hybridSavingLabel}</div>
                   <strong className="text-[var(--accent-primary)]">
-                    {hybridCycle.savingPct > 0 ? `−${hybridCycle.savingPct.toFixed(0)}%` : '0%'}
+                    {hybridCycle.savingPct > 0 ? `-${hybridCycle.savingPct.toFixed(0)}%` : '0%'}
                   </strong>
                 </div>
               </div>
+              <p className="text-[11px] text-muted tabular-nums">
+                {dict.hybridCvNote}: ~{hybridCycle.full100CycleUahPerKwh.toFixed(1)}{' '}
+                {dict.uahPerKwhUnit} (
+                {hybridCycle.full100SavingPct > 0
+                  ? `-${hybridCycle.full100SavingPct.toFixed(0)}%`
+                  : '0%'}
+                )
+              </p>
             </div>
 
             <div className="border-t border-[var(--border-hairline)] pt-3 space-y-2">
@@ -1502,7 +1546,7 @@ export function ResourcesTab() {
       <ResourcesFifoSection />
 
       {/* 7b (v2.1B-D): Winter Room Cooling Estimator (+5°C / 0°C) */}
-      <ResourcesRoomCoolingSection />
+      <ResourcesRoomCoolingSection forceOpen={lastPresetId === 'room-cooling'} />
 
       {/* 7b-2 (v3.2): Dew Point & ISO 13788 Mold-Risk Calculator */}
       {(() => {
@@ -1673,10 +1717,14 @@ export function ResourcesTab() {
                 />
               </div>
             </div>
-            <div className="metric-hero-accent text-sm font-bold tabular-nums">
+            <div className="metric-hero-accent space-y-1 text-sm font-bold tabular-nums">
               <div className="text-xs font-normal text-muted">{dict.hydroUsableLabel}</div>
               <div>
                 {hydro.usableL.toFixed(1)} {dict.litersUnit} ({hydro.usablePct.toFixed(1)}%)
+              </div>
+              <div className="text-xs font-normal text-muted">
+                {dict.hydroRangeLabel}: {hydro.minUsableAtCutInL.toFixed(1)}-
+                {hydro.maxTotalDrainL.toFixed(1)} {dict.litersUnit}
               </div>
             </div>
             {hydro.prechargeStatus === 'LOW_PRESSURE_RISK' && (
@@ -1696,38 +1744,22 @@ export function ResourcesTab() {
         </div>
       )}
 
-      {/* 7c (v2.5): Unified Lazy OSBB Hub (inside For HOA sub-tab) */}
+      {/* 7c (v2.5): Unified Lazy OSBB Hub (inside For HOA sub-tab, full-width without extra wrapper) */}
       {resSubtab === 'osbb' && (
-        <details
-          id="osbb-hub-section"
-          className="surface-card overflow-hidden"
-          open={osbbOpen}
-          onToggle={(ev) => setOsbbOpen(ev.currentTarget.open)}
-        >
-          <summary className="accordion-summary">
-            <div className="min-w-0 flex-1 space-y-0.5">
-              <div className="font-bold leading-snug">{dict.osbbTitle}</div>
-              <div className="truncate text-xs text-muted">{dict.osbbSubtitle}</div>
-            </div>
-            <span className="accordion-chevron" aria-hidden="true">▾</span>
-          </summary>
-          <div className="accordion-body">
-            {osbbOpen && (
-              <Suspense
-                fallback={
-                  <div className="min-h-[96px] space-y-2 p-4 text-xs text-muted" role="status" aria-live="polite">
-                    <div className="h-4 w-44 rounded bg-[var(--bg-elevated)]" aria-hidden="true" />
-                    <p>{dict.loadingSectionLabel}</p>
-                  </div>
-                }
-              >
-                <OsbbToolsHub
-                  initialSubTab={lastPresetId === 'osbb-gen' ? 'gen' : 'share'}
-                />
-              </Suspense>
-            )}
-          </div>
-        </details>
+        <section id="osbb-hub-section" className="space-y-4" aria-label={dict.resContextOsbbLabel}>
+          <Suspense
+            fallback={
+              <div className="surface-card min-h-[96px] space-y-2 p-4 text-xs text-muted" role="status" aria-live="polite">
+                <div className="h-4 w-44 rounded bg-[var(--bg-elevated)]" aria-hidden="true" />
+                <p>{dict.loadingSectionLabel}</p>
+              </div>
+            }
+          >
+            <OsbbToolsHub
+              initialSubTab={lastPresetId === 'osbb-gen' ? 'gen' : 'share'}
+            />
+          </Suspense>
+        </section>
       )}
 
       {resSubtab === 'water' && (
@@ -1745,7 +1777,7 @@ export function ResourcesTab() {
               target="_blank"
               rel="noopener noreferrer nofollow"
             >
-              Наказ МВС № 1417 — Правила пожежної безпеки (zakon.rada.gov.ua){' '}
+              Наказ МВС № 1417: Правила пожежної безпеки (zakon.rada.gov.ua){' '}
               <span aria-hidden="true">↗</span>
             </a>
           </li>

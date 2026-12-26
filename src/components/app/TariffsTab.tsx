@@ -122,7 +122,7 @@ export function TariffsTab() {
       {/* 2-Column Desktop Split: Step 1 left, Sticky Hero Summary right */}
       <div className="grid gap-6 lg:grid-cols-[1.22fr_0.98fr] lg:items-start">
         <div className="order-1 lg:sticky lg:top-[84px] lg:order-2">
-          {/* Executive Hero Summary Dashboard — Instant Plain-Language Answer */}
+          {/* Executive Hero Summary Dashboard: Instant Plain-Language Answer */}
           <section className="hero-dashboard space-y-4" aria-labelledby="tariffs-hero-heading">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2

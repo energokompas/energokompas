@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" role="img" aria-label="Сравнение времени работы роутера: розетка 230 В против прямого 12 В DC">
-  <rect x="1" y="1" width="758" height="318" rx="14" fill="#0b1220" stroke="#334155" stroke-width="2"/>
-  <rect x="24" y="24" width="712" height="122" rx="10" fill="#171f2e" stroke="#f87171" stroke-width="2"/>
-  <text x="44" y="54" fill="#fecaca" font-family="system-ui,sans-serif" font-size="16" font-weight="700">Через розетку 230 В AC (инвертор включён): 512 Вт·ч → 12 Вт роутер</text>
-  <text x="44" y="82" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="14">Отбор от батареи = 15 Вт (холостой ход) + 12 Вт / 0.85 = 29.12 Вт</text>
-  <rect x="44" y="98" width="260" height="28" rx="6" fill="#ef4444"/>
-  <text x="316" y="117" fill="#ffffff" font-family="system-ui,sans-serif" font-size="15" font-weight="700">12.50 – 15.03 ч (с запасом – обычно)</text>
+  <rect x="1" y="1" width="758" height="318" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="24" y="24" width="712" height="122" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <text x="44" y="54" fill="#991b1b" font-family="system-ui,sans-serif" font-size="16" font-weight="700">Через розетку 230 В AC (инвертор включён): 512 Вт·ч -> 12 Вт роутер</text>
+  <text x="44" y="82" fill="#0f172a" font-family="system-ui,sans-serif" font-size="14">Отбор от батареи = 15 Вт (холостой ход) + 12 Вт / 0.85 = 29.12 Вт</text>
+  <rect x="44" y="98" width="260" height="28" rx="6" fill="#dc2626"/>
+  <text x="316" y="117" fill="#991b1b" font-family="system-ui,sans-serif" font-size="15" font-weight="700">12.50 - 15.03 ч (с запасом / обычно)</text>
 
-  <rect x="24" y="168" width="712" height="128" rx="10" fill="#071f14" stroke="#4ade80" stroke-width="2"/>
-  <text x="44" y="198" fill="#bbf7d0" font-family="system-ui,sans-serif" font-size="16" font-weight="700">Напрямую 12 В DC (инвертор выключен): 512 Вт·ч → 12 Вт роутер + ONU</text>
-  <text x="44" y="226" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="14">Отбор от батареи = 0 Вт (без инвертора) + 12 Вт / 0.93 = 12.90 Вт</text>
-  <rect x="44" y="242" width="510" height="28" rx="6" fill="#22c55e"/>
-  <text x="566" y="261" fill="#bbf7d0" font-family="system-ui,sans-serif" font-size="15" font-weight="700">33.93 ч (+125.7%)</text>
+  <rect x="24" y="168" width="712" height="128" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="44" y="198" fill="#166534" font-family="system-ui,sans-serif" font-size="16" font-weight="700">Напрямую 12 В DC (инвертор выключен): 512 Вт·ч -> 12 Вт роутер + ONU</text>
+  <text x="44" y="226" fill="#0f172a" font-family="system-ui,sans-serif" font-size="14">Отбор от батареи = 0 Вт (без инвертора) + 12 Вт / 0.93 = 12.90 Вт</text>
+  <rect x="44" y="242" width="510" height="28" rx="6" fill="#16a34a"/>
+  <text x="566" y="261" fill="#15803d" font-family="system-ui,sans-serif" font-size="15" font-weight="700">33.93 ч (+125.7%)</text>
 </svg>

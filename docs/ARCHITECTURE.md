@@ -1,15 +1,15 @@
-# «Домашній енергокомпас» — Software Architecture Specification v5.2
+# «Домашній енергокомпас» — Software Architecture Specification v5.3
 
 ---
 
 ## 1. Architectural Principles
 
 1. **100% Static, Zero-Backend Edge Delivery:** Astro 7 (`output: 'static'`, NO `@astrojs/cloudflare` adapter) deployed purely as static files on **Cloudflare Workers Static Assets** (`https://energokompas.org`).
-2. **Minimal Hydration Island:** React 19 (`@astrojs/react`) mounts with `client:load` **exclusively** on the calculator App Shell (`/[lang]/index.astro`). All compliance pages (`/[lang]/privacy/`, `/[lang]/about/`, `/[lang]/print-pack/`, `/404.html`, `/`) and all evergreen blog articles, categories, and pagination pages (`/[lang]/guides/[slug]/`, `/[lang]/guides/category/[cluster]/`, `/[lang]/guides/page/[page]/`) ship **strictly `0 KB JS`** (zero `<script>` tags, zero bundled JS). The `/[lang]/guides/` blog index permits strictly ONE passive same-origin `/guides-search.js` (`<= 4 KB`, `defer`, zero React, zero `?q=`).
+2. **Minimal Hydration Island:** React 19 (`@astrojs/react`) mounts with `client:load` **exclusively** on the calculator App Shell (`/[lang]/index.astro`). All compliance pages (`/[lang]/privacy/`, `/[lang]/about/`, `/[lang]/print-pack/`, `/404.html`, `/`) and all evergreen blog articles, categories, and pagination pages (`/[lang]/guides/[slug]/`, `/[lang]/guides/category/[cluster]/`, `/[lang]/guides/page/[page]/`) ship **strictly `0 KB JS`** (zero `<script>` tags, zero bundled JS). The `/[lang]/guides/` blog index permits strictly ONE passive same-origin `/guides-search.js` (`<= 4 KB`, `defer`, `ё -> е` folding, zero React, zero `?q=`).
 3. **Pure Math Core Isolation:** `src/core/` has ZERO dependencies on React, Astro, DOM, `window`, `localStorage`, or system clock. Every function is pure, deterministic, and unit-tested under Vitest.
-4. **Zero Third-Party Runtime Bloat:** No Redux/Zustand, no `i18next`, no `dayjs`/`date-fns`, no icon packages, no web fonts. System font stack (`system-ui`, `tabular-nums`), native React `useReducer` + Context, flat typed TypeScript i18n dictionaries, inline SVG sprite (`<= 2 KB`).
-5. **Two-Theme Adaptive Visual System:** Default **High-Contrast Light (`#f4f5f7`)** across every route + manual **Soft Dark (`#121212` / `#F1F5F9`)** toggle (CSS-only `:root:has(#css-theme-dark:checked)` on Zero-JS static pages), no guide count badges in UI/navigation.
-6. **Hard Offline & Size Discipline:** Total Workbox App Shell `precache` strictly **`<= 200 KB gzip`** (target `<= 150 KB gzip`, `v5.2`: `190.67 KB gzip`). Blog guides, `.md` mirrors, print packs, and search index are excluded from initial `precache` and cached on demand via `StaleWhileRevalidate` + 1-click «Зберегти всі гайди офлайн».
+4. **Zero Third-Party Runtime Bloat:** No Redux/Zustand, no `i18next`, no `dayjs`/`date-fns`, no icon packages, no web fonts. System font stack (`system-ui`, `tabular-nums`), native React `useReducer` + Context, flat typed TypeScript i18n dictionaries, inline SVG sprite (`<= 2 KB`), true `role="dialog" aria-modal="true"` overlays (`EmergencyCardDialog`, `#mobile-nav-drawer`), and sticky `10s` Undo toast on `#preset=` / `#s=`.
+5. **Two-Theme Adaptive Visual System:** Default **High-Contrast Light (`#f4f5f7`)** across every route + manual **Soft Dark (`#121212` / `#F1F5F9`)** toggle (CSS-only `:root:has(#css-theme-dark:checked)` on Zero-JS static pages, `aria-pressed` synced in `TopBar`), no guide count badges in UI/navigation.
+6. **Hard Offline & Size Discipline:** Total Workbox App Shell `precache` strictly **`<= 200 KB gzip`** (target `<= 150 KB gzip`, `v5.3`: **`~148.6 KB gzip`** across `11` entries by lazy-loading `EnergyEngineerSections`, `EmergencyCardDialog`, secondary tabs, `v2.*`, and splitting `src/styles/blog.css`). Secondary chunks and `/osbb` warm via `CacheFirst` runtime caches on `navigator.serviceWorker.ready`. Blog guides, `.md` mirrors, print packs, and search index remain excluded from initial `precache` and cached via `StaleWhileRevalidate` + 1-click «Зберегти всі гайди офлайн».
 
 ---
 
@@ -308,17 +308,19 @@ export interface AppStateV1 {
 
 - **Registration Mode:** `skipWaiting: false`, registered directly inside `AppShell.tsx` (`navigator.serviceWorker.register('/sw.js')` + `SKIP_WAITING` message) so all static compliance/blog pages stay `0 KB JS` while SW scope `/` covers the entire origin.
 - **Manifest:** Static `public/manifest.webmanifest`, `display: 'standalone'`, `theme_color: '#f4f5f7'`, `background_color: '#f4f5f7'`, local icons only.
-- **Cache Registry (`src/core/config/caches.ts`):** `energokompas-guides-v1`, `energokompas-svg-v1`, `energokompas-static-v1`, `energokompas-locales-v1`.
-- **Precache Manifest (App Shell + Core Ukrainian OSBB):**
+- **Cache Registry (`src/core/config/caches.ts`):** `energokompas-tabs-v1`, `energokompas-osbb-v1`, `energokompas-guides-v1`, `energokompas-svg-v1`, `energokompas-static-v1`, `energokompas-locales-v1`.
+- **Precache Manifest (Core Ukrainian App Shell Only, `<= 150 KB gzip`):**
   - Generated by `scripts/generate-sw.mjs` using `workbox-build` (`generateSW`, `sourcemap: false`).
-  - Included: `/`, `404`, `uk/`, core `_astro/*.{js,css}` chunks including `OsbbToolsHub` and active `uk` OSBB dictionary (so the top-level «Для ОСББ» button works 100% offline from cold start), `favicon.svg`, `icons/*`, `manifest.webmanifest`.
-  - **Explicitly Excluded (`globIgnores`):** `ru/index.html`, `en/index.html`, `guides-search.js`, `**/guides/**`, `guides-svg/**`, `og/**`, `privacy/**`, `about/**`, `_astro/ru.*.js`, `_astro/en.*.js`.
-  - **Hard Gzip Budget:** Total gzipped size of ALL precached assets **`<= 200 KB`** (engineering target **`<= 150 KB`**).
-- **Runtime Caching (`runtimeCaching` — `StaleWhileRevalidate`):**
-  - `energokompas-locales-v1`: `/ru/`, `/en/`, `_astro/ru.*.js`, `_astro/en.*.js` (`maxEntries: 16`).
-  - `energokompas-guides-v1`: `/{uk,ru,en}/guides/*`, `/{uk,ru,en}/guides-meta.json`, `/guides-search.js` (`maxEntries: 160`, cached via «Зберегти всі гайди офлайн»).
-  - `energokompas-static-v1`: `/{uk,ru,en}/{privacy,about}/` (`maxEntries: 20`).
-  - `energokompas-svg-v1`: `/guides-svg/*.svg` (`maxEntries: 60`).
+  - Included: `/`, `404`, `uk/`, core `_astro/*.{js,css}` chunks for the primary `Energy` screen, `favicon.svg`, `icons/*`, `manifest.webmanifest`.
+  - **Explicitly Excluded (`globIgnores`):** `ru/index.html`, `en/index.html`, `guides-search.js`, `**/guides/**`, `guides-svg/**`, `og/**`, `privacy/**`, `about/**`, `print-pack/**`, `_astro/ru.*.js`, `_astro/en.*.js`, `_astro/EnergyEngineerSections.*.js`, `_astro/EmergencyCardDialog.*.js`, `_astro/TariffsTab.*.js`, `_astro/ResourcesTab.*.js`, `_astro/GuidesTab.*.js`, `_astro/OsbbToolsHub.*.js`, `_astro/v2.*.js`, `_astro/programs.*.js`, `_astro/printTarget.*.js`, `_astro/blog.*.css` (all warmed via `CacheFirst` / `StaleWhileRevalidate` runtime caches).
+  - **Hard Gzip Budget:** Total gzipped size of ALL precached assets **`<= 200 KB`** (soft engineering target **`<= 150 KB`**, verified `< 150 KB` in `v5.3`).
+- **Runtime Caching (`runtimeCaching`):**
+  - `energokompas-tabs-v1` (`CacheFirst`): secondary App Shell React/core/v2 chunks (`maxEntries: 32`).
+  - `energokompas-osbb-v1` (`CacheFirst`): lazy `OsbbToolsHub` chunks (`maxEntries: 12`).
+  - `energokompas-locales-v1` (`StaleWhileRevalidate`): `/ru/`, `/en/`, `_astro/ru.*.js`, `_astro/en.*.js`, `_astro/blog.*.css` (`maxEntries: 16`).
+  - `energokompas-guides-v1` (`StaleWhileRevalidate`): `/{uk,ru,en}/guides/*`, `/{uk,ru,en}/guides-meta.json`, `/guides-search.js` (`maxEntries: 160`, cached via «Зберегти всі гайди офлайн»).
+  - `energokompas-static-v1` (`StaleWhileRevalidate`): `/{uk,ru,en}/{privacy,about,print-pack}/` (`maxEntries: 20`).
+  - `energokompas-svg-v1` (`StaleWhileRevalidate`): `/guides-svg/*.svg` (`maxEntries: 60`).
 
 - **Headers Security Hardening (`v3.2`):** `public/_headers` enforces `Strict-Transport-Security: max-age=31536000; includeSubDomains` (deployed after verifying `www -> apex` `301` redirect) and `Cross-Origin-Resource-Policy: cross-origin` scoped to `/og/*` and `/icons/*`.
 - **Focused Senior Mode (`v3.2` «Картка від родини»):** Selecting «Батькам 60+» or opening a `#s=v1/...` parent snapshot presents 3 oversized read-only bottleneck tiles, «Екстрена картка», 24h water timer, and 5-minute power-return timer while tucking editing controls behind a deliberate «Змінити налаштування» toggle.
@@ -348,6 +350,8 @@ Executed immediately after `astro build`:
 5. **External Link `nofollow` & Interactive `cursor: pointer` Standard (`v4.0`):**
    - `[EXT-LINK-NOFOLLOW]` in `scripts/postbuild-csp-and-budget.mjs` and `scripts/lint-guides.mjs` verifies that every external `<a href="https://...">` includes `rel="noopener noreferrer nofollow"` (preserving domain PageRank while keeping `JSON-LD` `citation` attribution).
    - `src/styles/global.css` organizes base tokens/rules inside `@layer base` and component classes inside `@layer components` with a 3-tier tonal surface hierarchy and global `cursor: pointer` on all links, tabs, buttons, `summary`, `label[for]`, `select`, checkboxes, radios, and sliders.
+
+6. **Natural Editorial Hygiene Gate (`v5.3`):** `[NO-LONG-DASH]`, `[NO-EMOJI]`, `[I18N-HYGIENE]`, and `[NO-AI-HEADINGS]` in `scripts/lint-guides.mjs` forbid em-dashes, en-dashes, emojis/decorative glyphs, generic template H2s, and raw ASCII operators/jargon in `src/` and `public/`.
 
 ---
 

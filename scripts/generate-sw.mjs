@@ -44,11 +44,23 @@ const { count, size, warnings } = await generateSW({
     'print-pack/**',
     '**/*.md',
     'guides-search.js',
-    // Lazy non-default locale shells & dicts (ru/en) are runtime-cached on demand; OsbbToolsHub & uk stay precached for cold offline ОСББ
+    // Lazy non-default locale shells, secondary tabs, OSBB tools, and blog CSS are runtime-cached on demand
     '_astro/AppShellRu.*.js',
     '_astro/AppShellEn.*.js',
     '_astro/ru.*.js',
     '_astro/en.*.js',
+    '_astro/uk.*.js',
+    '_astro/TariffsTab.*.js',
+    '_astro/ResourcesTab.*.js',
+    '_astro/GuidesTab.*.js',
+    '_astro/OsbbToolsHub.*.js',
+    '_astro/EnergyEngineerSections.*.js',
+    '_astro/EmergencyCardDialog.*.js',
+    '_astro/v2.*.js',
+    '_astro/programs.*.js',
+    '_astro/printTarget.*.js',
+    '_astro/blog.*.css',
+    '_astro/index.*.css',
     'sw.js',
     'workbox-*.js',
     '_headers',
@@ -107,8 +119,37 @@ const { count, size, warnings } = await generateSW({
     {
       urlPattern: ({ url, sameOrigin }) =>
         sameOrigin &&
+        /^\/_astro\/(?:OsbbToolsHub|uk)\..*\.js$/.test(url.pathname),
+      handler: 'CacheFirst',
+      options: {
+        cacheName: 'energokompas-osbb-v1',
+        expiration: {
+          maxEntries: 16,
+          maxAgeSeconds: 60 * 60 * 24 * 90,
+        },
+      },
+    },
+    {
+      urlPattern: ({ url, sameOrigin }) =>
+        sameOrigin &&
+        /^\/_astro\/(?:TariffsTab|ResourcesTab|GuidesTab|EnergyEngineerSections|EmergencyCardDialog|v2|programs|printTarget)\..*\.js$/.test(
+          url.pathname,
+        ),
+      handler: 'CacheFirst',
+      options: {
+        cacheName: 'energokompas-tabs-v1',
+        expiration: {
+          maxEntries: 24,
+          maxAgeSeconds: 60 * 60 * 24 * 90,
+        },
+      },
+    },
+    {
+      urlPattern: ({ url, sameOrigin }) =>
+        sameOrigin &&
         (/^\/(uk|ru|en)\/(guides\/.*|guides-meta\.json)$/.test(url.pathname) ||
-          url.pathname === '/guides-search.js'),
+          url.pathname === '/guides-search.js' ||
+          /^\/_astro\/(?:blog|index)\..*\.css$/.test(url.pathname)),
       handler: 'StaleWhileRevalidate',
       options: {
         cacheName: 'energokompas-guides-v1',

@@ -20,21 +20,21 @@ const SITE_LABELS = {
 const CLUSTERS = {
   osbb: {
     accent: '#38bdf8',
-    uk: { tag: 'ОСББ · Будинок', title: 'Резервне живлення будинку та фінансування', sub: 'СвітлоДім, єОпора, 0–5–7%, шумові норми МОЗ № 463, прозорий кошторис на мешканця.' },
-    ru: { tag: 'ОСМД · Дом', title: 'Резервное питание дома и финансирование', sub: 'СвітлоДім, єОпора, 0–5–7%, шумовые нормы МОЗ № 463 и прозрачная смета на квартиру.' },
-    en: { tag: 'HOA · Building', title: 'Apartment Building Backup Power & Grants', sub: 'SvitloDim, eOpora, 0–5–7% loans, MOH Order No. 463 noise limits & transparent shares.' },
+    uk: { tag: 'ОСББ · Будинок', title: 'Резервне живлення будинку та фінансування', sub: 'СвітлоДім, єОпора, 0-5-7%, шумові норми МОЗ № 463, прозорий кошторис на мешканця.' },
+    ru: { tag: 'ОСМД · Дом', title: 'Резервное питание дома и финансирование', sub: 'СвітлоДім, єОпора, 0-5-7%, шумовые нормы МОЗ № 463 и прозрачная смета на квартиру.' },
+    en: { tag: 'HOA · Building', title: 'Apartment Building Backup Power & Grants', sub: 'SvitloDim, eOpora, 0-5-7% loans, MOH Order No. 463 noise limits & transparent shares.' },
   },
   boiler: {
     accent: '#fb923c',
-    uk: { tag: 'Котел · 230V · Реле', title: 'Газовий котел, ДБЖ/EPS та захист після світла', sub: 'Чиста синусоїда, фазозалежність, реле 185–245 В, пауза 5 хв і заборона занулення ДСНС.' },
-    ru: { tag: 'Котёл · 230V · Реле', title: 'Газовый котёл, ИБП/EPS и защита после света', sub: 'Чистый синус, фазозависимость, реле 185–245 В, пауза 5 мин и запрет самодельного зануления.' },
-    en: { tag: 'Boiler · UPS · Relay', title: 'Gas Boiler, UPS/EPS & Power-Return Safety', sub: 'Pure sine wave, neutral/earth rules, 185–245 V relay thresholds & 5-minute startup delay.' },
+    uk: { tag: 'Котел · 230V · Реле', title: 'Газовий котел, ДБЖ/EPS та захист після світла', sub: 'Чиста синусоїда, фазозалежність, реле 185-245 В, пауза 5 хв і заборона занулення ДСНС.' },
+    ru: { tag: 'Котёл · 230V · Реле', title: 'Газовый котёл, ИБП/EPS и защита после света', sub: 'Чистый синус, фазозависимость, реле 185-245 В, пауза 5 мин и запрет самодельного зануления.' },
+    en: { tag: 'Boiler · UPS · Relay', title: 'Gas Boiler, UPS/EPS & Power-Return Safety', sub: 'Pure sine wave, neutral/earth rules, 185-245 V relay thresholds & 5-minute startup delay.' },
   },
   water: {
     accent: '#22d3ee',
-    uk: { tag: 'Вода · Тепло · Холод', title: 'Вода 24 год, гідроакумулятор, холод і труби', sub: 'КМУ № 261, бар’єр 24 год ДСанПіН, Бойль–Маріотт для свердловини, FDA 4/24/48 і точка роси.' },
-    ru: { tag: 'Вода · Тепло · Холод', title: 'Вода 24 ч, гидроаккумулятор, холод и трубы', sub: 'КМУ № 261, барьер 24 ч ДСанПиН, Бойль–Мариотт для скважины, FDA 4/24/48 и точка росы.' },
-    en: { tag: 'Water · Cold · Pipes', title: '24h Water Barrier, Well Tank, Fridge & Frost', sub: 'CMU No. 261, DSanPiN 24h limit, Boyle–Mariotte well reserve, FDA 4/24/48h & dew point.' },
+    uk: { tag: 'Вода · Тепло · Холод', title: 'Вода 24 год, гідроакумулятор, холод і труби', sub: 'КМУ № 261, бар’єр 24 год ДСанПіН, Бойль-Маріотт для свердловини, FDA 4/24/48 і точка роси.' },
+    ru: { tag: 'Вода · Тепло · Холод', title: 'Вода 24 ч, гидроаккумулятор, холод и трубы', sub: 'КМУ № 261, барьер 24 ч ДСанПиН, Бойль-Мариотт для скважины, FDA 4/24/48 и точка росы.' },
+    en: { tag: 'Water · Cold · Pipes', title: '24h Water Barrier, Well Tank, Fridge & Frost', sub: 'CMU No. 261, DSanPiN 24h limit, Boyle-Mariotte well reserve, FDA 4/24/48h & dew point.' },
   },
   tariff: {
     accent: '#a78bfa',

@@ -1,9 +1,19 @@
+import { useEffect, useState } from 'react';
 import { estimateRoomCoolingHours, type BuildingEnvelopeType } from '../../core/v2/index.js';
 import { NumericInput } from './NumericInput.js';
 import { useApp } from './stateContext.js';
 
-export function ResourcesRoomCoolingSection() {
+export function ResourcesRoomCoolingSection({
+  forceOpen = false,
+}: {
+  readonly forceOpen?: boolean;
+}) {
   const { state, dispatch, dict } = useApp();
+  const [open, setOpen] = useState(forceOpen);
+
+  useEffect(() => {
+    if (forceOpen) setOpen(true);
+  }, [forceOpen]);
 
   const roomCooling = estimateRoomCoolingHours({
     buildingType: state.v2.roomBuildingType,
@@ -35,11 +45,16 @@ export function ResourcesRoomCoolingSection() {
   const y5 = toY(5);
   const tableHrs = [0, 12, 24, 36, 48];
   const descSummary = roomCooling.hoursTo5C
-    ? `${dict.roomTimeTo5CLabel}: ${roomCooling.hoursTo5C.minHours.toFixed(0)}–${roomCooling.hoursTo5C.maxHours.toFixed(0)} ${dict.bottleneckUnitHours}. ${dict.roomRangeNote} ${roomCooling.asymptoticTempC.toFixed(1)} °C`
+    ? `${dict.roomTimeTo5CLabel}: ${roomCooling.hoursTo5C.minHours.toFixed(0)}-${roomCooling.hoursTo5C.maxHours.toFixed(0)} ${dict.bottleneckUnitHours}. ${dict.roomRangeNote} ${roomCooling.asymptoticTempC.toFixed(1)} °C`
     : `${dict.roomNoFreezeLabel}. ${dict.roomRangeNote} ${roomCooling.asymptoticTempC.toFixed(1)} °C`;
 
   return (
-    <details className="surface-card overflow-hidden">
+    <details
+      id="room-cooling-section"
+      className="surface-card overflow-hidden"
+      open={open}
+      onToggle={(ev) => setOpen(ev.currentTarget.open)}
+    >
       <summary className="accordion-summary">
         <div className="min-w-0 flex-1 space-y-0.5">
           <div className="font-bold leading-snug">{dict.roomCoolingTitle}</div>
@@ -139,7 +154,7 @@ export function ResourcesRoomCoolingSection() {
             <div className="text-xs text-muted">{dict.roomTimeTo5CLabel}</div>
             <div className="text-lg font-extrabold tabular-nums">
               {roomCooling.hoursTo5C
-                ? `${roomCooling.hoursTo5C.minHours.toFixed(1)}–${roomCooling.hoursTo5C.maxHours.toFixed(1)} ${dict.bottleneckUnitHours}`
+                ? `${roomCooling.hoursTo5C.minHours.toFixed(1)}-${roomCooling.hoursTo5C.maxHours.toFixed(1)} ${dict.bottleneckUnitHours}`
                 : dict.roomNoFreezeLabel}
             </div>
           </div>
@@ -147,7 +162,7 @@ export function ResourcesRoomCoolingSection() {
             <div className="text-xs text-muted">{dict.roomTimeTo0CLabel}</div>
             <div className="text-lg font-extrabold tabular-nums">
               {roomCooling.hoursTo0C
-                ? `${roomCooling.hoursTo0C.minHours.toFixed(1)}–${roomCooling.hoursTo0C.maxHours.toFixed(1)} ${dict.bottleneckUnitHours}`
+                ? `${roomCooling.hoursTo0C.minHours.toFixed(1)}-${roomCooling.hoursTo0C.maxHours.toFixed(1)} ${dict.bottleneckUnitHours}`
                 : dict.roomNoFreezeLabel}
             </div>
           </div>

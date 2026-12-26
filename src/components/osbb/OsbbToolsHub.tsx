@@ -523,6 +523,12 @@ export default function OsbbToolsHub({
                 {osbbDict.surplusNotePrefix} +{fmtUahFromKop(shareRes.surplusKop, 2)} {osbbDict.uahUnit}
               </div>
 
+              {shareRes.grossUpHighRisk && (
+                <AlertBanner tier="warn" badge={appDict.alertBadgeWarn} role="status">
+                  {osbbDict.grossUpHighRiskWarn}
+                </AlertBanner>
+              )}
+
               {shareRes.grantDeliveryMode === 'post_credit_compensation' && shareRes.grantKop > 0 && (
                 <div className="alert-warn space-y-1 text-xs tabular-nums" role="status">
                   <div>

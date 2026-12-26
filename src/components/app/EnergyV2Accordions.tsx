@@ -1,15 +1,25 @@
 import { evaluatePowerbankPdCompatibility } from '../../core/energy/index.js';
-import type { calculate24hAbstractPlan } from '../../core/v2/index.js';
+import { calculate24hAbstractPlan } from '../../core/v2/index.js';
 import { NumericInput } from './NumericInput.js';
 import { SmartAccordion } from './SmartAccordion.js';
 import { useApp } from './stateContext.js';
 
 export function EnergyV2Accordions({
-  plan24,
+  usableWh,
+  effectiveChargeW,
 }: {
-  readonly plan24: ReturnType<typeof calculate24hAbstractPlan>;
+  readonly usableWh: number;
+  readonly effectiveChargeW: number;
 }) {
   const { state, dispatch, dict } = useApp();
+
+  const plan24 = calculate24hAbstractPlan({
+    offSlots: state.v2.abstractOffSlots,
+    usableWh,
+    offLoadDrawW: state.energy.erbDrawW,
+    chargePerHourWh: effectiveChargeW,
+    startSocPct: 100,
+  });
 
   const pdCheck = evaluatePowerbankPdCompatibility({
     powerbankMah: state.v2.pdMah,

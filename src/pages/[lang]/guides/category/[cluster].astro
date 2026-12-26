@@ -60,8 +60,8 @@ const jsonLd = {
     {
       '@type': 'CollectionPage',
       '@id': `${SITE_URL}${canonicalPath}#collection`,
-      name: `${categoryTitle} — ${dict.guidesTitle}`,
-      description: dict.guidesHubSubtitle,
+      name: `${categoryTitle} | ${dict.guidesTitle}`,
+      description: dict.guidesSubtitle,
       inLanguage: dict.htmlLang,
       url: `${SITE_URL}${canonicalPath}`,
       license: 'https://www.apache.org/licenses/LICENSE-2.0',
@@ -89,8 +89,8 @@ const jsonLd = {
 
 <BaseLayout
   dict={dict}
-  title={`${categoryTitle} — ${dict.guidesTitle} — ${dict.siteName}`}
-  description={dict.guidesHubSubtitle}
+  title={`${categoryTitle} | ${dict.guidesTitle} | ${dict.siteName}`}
+  description={dict.guidesSubtitle}
   canonicalPath={canonicalPath}
   routeSuffix={routeSuffix}
   ogImagePath={`/og/${ogCluster}-${lang}.png`}
@@ -102,7 +102,7 @@ const jsonLd = {
     dict={dict}
     lang={lang}
     headingTitle={categoryTitle}
-    headingSubtitle={dict.guidesHubSubtitle}
+    headingSubtitle={dict.guidesSubtitle}
     activeCategory={categorySlug}
     guides={entries}
     currentPage={1}
