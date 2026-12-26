@@ -729,6 +729,9 @@ export interface TranslationDict {
   readonly guidesRelatedTitle: string;
   readonly blogNoscriptSearch: string;
   readonly blogSearchResultsTitle: string;
+  readonly genBurnCostShortLabel: string;
+  readonly genHoursPerTankLabel: string;
+  readonly tapWaterTimerZeroVolHint: string;
 }
 
 export type StaticOnlyKeys =

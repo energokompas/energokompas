@@ -231,16 +231,16 @@ export function TariffsTab() {
               <input
                 type="range"
                 min={50}
-                max={1500}
+                max={2500}
                 step={10}
-                value={Math.min(1500, Math.max(50, bills.totalKwh))}
+                value={Math.min(2500, Math.max(50, bills.totalKwh))}
                 aria-label={`${dict.totalBillKwhLabel} slider`}
                 onChange={(ev) => applyTotalWithShare(Number(ev.target.value), t.nightSharePct)}
                 className="ek-slider"
               />
               <div className="flex justify-between text-[11px] text-muted tabular-nums">
                 <span>50</span>
-                <span>1500 {dict.kwhUnit}</span>
+                <span>2500 {dict.kwhUnit}</span>
               </div>
             </div>
 
@@ -792,7 +792,8 @@ export function TariffsTab() {
                 {dict.veteranExpiredNote}
               </p>
             ) : (
-              veteranStatus === 'expiring_soon' && (
+              veteranStatus === 'expiring_soon' &&
+              (matchedPreset?.supportsVeteranDiscount || effectiveVetUah > 0) && (
                 <p className="mt-1 mb-0 text-[11px] text-[var(--warn-title)]">
                   {dict.programExpiringSoonNote}
                 </p>

@@ -58,7 +58,7 @@ export function ResourcesRoomCoolingSection({
       <summary className="accordion-summary">
         <div className="min-w-0 flex-1 space-y-0.5">
           <div className="font-bold leading-snug">{dict.roomCoolingTitle}</div>
-          <div className="truncate text-xs text-muted">{dict.roomCoolingSubtitle}</div>
+          <div className="text-xs leading-snug text-muted">{dict.roomCoolingSubtitle}</div>
         </div>
         <span className="accordion-chevron" aria-hidden="true">
           ▾
@@ -241,8 +241,7 @@ export function ResourcesRoomCoolingSection({
               const x = 36 + (h / 48) * 268;
               return (
                 <text key={h} x={x} y="102" fontSize="9" textAnchor="middle" fill="var(--text-muted)">
-                  {h}
-                  {dict.bottleneckUnitHours}
+                  {h} {dict.bottleneckUnitHours}
                 </text>
               );
             })}

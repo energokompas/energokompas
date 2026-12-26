@@ -333,4 +333,25 @@ test.describe('v1.1 & v2.0 Features, Print Card, Official Sources & Adaptive The
     await page.fill('#blog-search-input', 'котел');
     await expect(page.locator('#blog-search-results article')).not.toHaveCount(0);
   });
+
+  test('v5.3.1: sliders cover 5000 Wh / 2500 kWh, Resources Hero labels clarified, EN Emergency Card uses 1549 STRUM', async ({
+    page,
+  }) => {
+    await page.goto('/uk/', { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: 'Інженер', exact: true }).click();
+    await expect(page.getByRole('slider', { name: /Ємність на корпусі/ })).toHaveAttribute('max', '5000');
+
+    await page.getByRole('tab', { name: 'Тарифи' }).click();
+    await expect(page.getByRole('slider').first()).toHaveAttribute('max', '2500');
+    await page.getByRole('button', { name: /YASNO 1ф Оптим/i }).click();
+    await expect(page.getByText(/строк дії програми завершується/i)).toHaveCount(0);
+
+    await page.getByRole('tab', { name: 'Запаси' }).click();
+    await page.getByRole('button', { name: 'Генератор і дім' }).click();
+    await expect(page.getByText('Час роботи на 1 баку')).toBeVisible();
+
+    await page.goto('/en/', { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: /Emergency Card/i }).click();
+    await expect(page.getByRole('dialog').getByText(/1549 "STRUM"/)).toBeVisible();
+  });
 });

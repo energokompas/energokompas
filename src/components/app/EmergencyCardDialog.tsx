@@ -109,7 +109,9 @@ export function EmergencyCardDialog({ onClose }: EmergencyCardDialogProps) {
           <div className="text-xl font-extrabold tracking-wide tabular-nums sm:text-2xl">
             101 · 102 · 103 · 104 · 112
           </div>
-          <div className="text-xs font-semibold">1549 «СТРУМ» · {dict.powerReturnTitle}</div>
+          <div className="text-xs font-semibold">
+            {dict.locale === 'en' ? '1549 "STRUM"' : '1549 «СТРУМ»'} · {dict.powerReturnTitle}
+          </div>
         </div>
         {state.v2.electricStoveOnly && (
           <AlertBanner tier="warn" badge={dict.alertBadgeWarn} title={dict.electricStoveTitle}>

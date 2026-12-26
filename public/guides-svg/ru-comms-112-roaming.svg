@@ -1,21 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" role="img" aria-label="Национальный роуминг и экстренный вызов 112 при отключении">
   <rect x="1" y="1" width="758" height="318" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
   <rect x="24" y="24" width="218" height="140" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="2"/>
-  <text x="38" y="56" fill="#0369a1" font-family="system-ui,sans-serif" font-size="14.5" font-weight="700">1. Настройки -> SIM</text>
-  <text x="38" y="88" fill="#0f172a" font-family="system-ui,sans-serif" font-size="12.5">Автовыбор сети: ВЫКЛ</text>
-  <text x="38" y="114" fill="#0f172a" font-family="system-ui,sans-serif" font-size="12.5">Выберите другую сеть UA</text>
+  <text x="36" y="56" fill="#0369a1" font-family="system-ui,sans-serif" font-size="15" font-weight="700">1. Настройки → SIM</text>
+  <text x="36" y="88" fill="#0f172a" font-family="system-ui,sans-serif" font-size="13.5">Автовыбор сети: ВЫКЛ</text>
+  <text x="36" y="114" fill="#0f172a" font-family="system-ui,sans-serif" font-size="13.5">Выберите другую сеть UA</text>
 
   <rect x="271" y="24" width="218" height="140" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="2"/>
-  <text x="285" y="56" fill="#0369a1" font-family="system-ui,sans-serif" font-size="14.5" font-weight="700">2. Экономия заряда</text>
-  <text x="285" y="88" fill="#0f172a" font-family="system-ui,sans-serif" font-size="12">Мин. яркость + экономия</text>
-  <text x="285" y="114" fill="#0f172a" font-family="system-ui,sans-serif" font-size="12">SMS легче звонка</text>
+  <text x="283" y="56" fill="#0369a1" font-family="system-ui,sans-serif" font-size="15" font-weight="700">2. Экономия заряда</text>
+  <text x="283" y="88" fill="#0f172a" font-family="system-ui,sans-serif" font-size="13">Мин. яркость + экономия</text>
+  <text x="283" y="114" fill="#0f172a" font-family="system-ui,sans-serif" font-size="13">SMS легче звонка</text>
 
   <rect x="518" y="24" width="218" height="140" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
-  <text x="532" y="56" fill="#166534" font-family="system-ui,sans-serif" font-size="14.5" font-weight="700">3. Экстренный 112</text>
-  <text x="532" y="88" fill="#0f172a" font-family="system-ui,sans-serif" font-size="12">Работает через любую вышку</text>
-  <text x="532" y="114" fill="#0f172a" font-family="system-ui,sans-serif" font-size="12">112 / 101 / 102 / 103 / 104</text>
+  <text x="530" y="56" fill="#166534" font-family="system-ui,sans-serif" font-size="15" font-weight="700">3. Экстренный 112</text>
+  <text x="530" y="88" fill="#0f172a" font-family="system-ui,sans-serif" font-size="13">Работает через любую вышку</text>
+  <text x="530" y="114" fill="#0f172a" font-family="system-ui,sans-serif" font-size="13">112 / 101 / 102 / 103 / 104</text>
 
   <rect x="24" y="186" width="712" height="106" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
-  <text x="44" y="226" fill="#0f172a" font-family="system-ui,sans-serif" font-size="14.5" font-weight="700">Совет: верните «Автоматический выбор сети» после появления питания</text>
-  <text x="44" y="258" fill="#475569" font-family="system-ui,sans-serif" font-size="12.5">Без замены SIM · Тариф без доплат · 10 с «Авиарежима» обновляют регистрацию</text>
+  <text x="44" y="226" fill="#0f172a" font-family="system-ui,sans-serif" font-size="15" font-weight="700">Совет: верните «Автоматический выбор сети» после появления питания</text>
+  <text x="44" y="258" fill="#475569" font-family="system-ui,sans-serif" font-size="13.5">Без замены SIM · Тариф без доплат · 10 с «Авиарежима» обновляют регистрацию</text>
 </svg>

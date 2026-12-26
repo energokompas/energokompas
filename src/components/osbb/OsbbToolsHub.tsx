@@ -179,7 +179,11 @@ export default function OsbbToolsHub({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label={osbbDict.hubTitle}>
+      <div
+        className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap [&>*:nth-child(3)]:col-span-2 sm:[&>*:nth-child(3)]:col-span-1"
+        role="tablist"
+        aria-label={osbbDict.hubTitle}
+      >
         <button
           type="button"
           role="tab"
@@ -981,7 +985,7 @@ export default function OsbbToolsHub({
       {/* Subtab 3: OSBB Rough Backup Planner (moved from EnergyTab) */}
       {subTab === 'planner' && (
         <div className="space-y-4">
-          <h3 className="text-base font-bold">{osbbDict.plannerTitle}</h3>
+          <p className="text-xs font-medium text-muted">{osbbDict.plannerSubtitle}</p>
           <div className="grid gap-3 sm:grid-cols-3">
             <div>
               <label htmlFor="osbb-heat" className="mb-1 block text-xs font-semibold text-muted">

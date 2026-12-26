@@ -582,9 +582,9 @@ export function EnergyTab({
               <input
                 type="range"
                 min={100}
-                max={3000}
+                max={5000}
                 step={10}
-                value={Math.min(3000, Math.max(100, e.capacityWh))}
+                value={Math.min(5000, Math.max(100, e.capacityWh))}
                 aria-label={`${dict.capacityWhLabel} slider`}
                 onChange={(ev) =>
                   dispatch({ type: 'PATCH_ENERGY', patch: { capacityWh: Number(ev.target.value) } })
@@ -593,7 +593,7 @@ export function EnergyTab({
               />
               <div className="flex justify-between text-[11px] text-muted tabular-nums">
                 <span>100</span>
-                <span>3000 {whUnit}</span>
+                <span>5000 {whUnit}</span>
               </div>
             </div>
             <p className="field-hint">{dict.capacityHint}</p>

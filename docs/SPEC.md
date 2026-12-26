@@ -1,7 +1,7 @@
-# «Домашній енергокомпас» (Home Energy Compass) — Product & Mathematical Specification v5.3
+# «Домашній енергокомпас» (Home Energy Compass) — Product & Mathematical Specification v5.3.1
 
-- **Status:** Live Release Specification (`v1.0–v5.3` Production Baseline; original Milestone 0 math contracts & Red Zone rules intact)
-- **Version:** `5.3.0` (package version `1.0.1`)
+- **Status:** Live Release Specification (`v1.0–v5.3.1` Production Baseline; original Milestone 0 math contracts & Red Zone rules intact)
+- **Version:** `5.3.1` (package version `1.0.1`)
 - **License:** Apache-2.0 (`AS IS`, strictly non-commercial FOSS)
 - **Primary Language:** Ukrainian (`uk`); supported locales: `uk`, `ru`, `en`
 - **Themes:** High-Contrast Light (`#f4f5f7`) default everywhere + optional manual Soft Dark (`#121212` / `#F1F5F9`) toggle
@@ -16,7 +16,7 @@
 
 **«Домашній енергокомпас»** is a 100% client-side, offline-first Progressive Web App (PWA) and evergreen educational blog/guide hub for residents of Ukraine. It functions strictly as a **reference and educational simulator («Довідково-навчальний симулятор», AS IS)** with zero backend, zero telemetry, zero external network egress, and zero brand/commercial bias.
 
-### 1.1 Historical MVP v1.0 Scope (Extended in `v2.0–v5.3` via `§5.1–§5.12` & Magazine Blog)
+### 1.1 Historical MVP v1.0 Scope (Extended in `v2.0–v5.3.1` via `§5.1–§5.12` & Magazine Blog)
 1. **Module A — Energy & Connectivity (`src/core/energy/`)**:
    - Portable power station / battery usable energy (`DoD`, `SoH`, piecewise-linear temperature derating `kT`, cold-charge lockout).
    - Powerbank capacity conversion (`mAh @ 3.7V -> Wh`).
@@ -39,7 +39,7 @@
    - Pure RFC 5545 `.ics` reminder generator (`\r\n`, deterministic `UID`, escaping, `<= 75` UTF-8 octet line folding).
    - Static DSNS & MIA Order No. 1417 (§§2.11, 2.14, 5.7) + MIA Order No. 67 (27.01.2026) safety memo (portable gas canisters, generators, & fuel).
    - Additional implemented Green Zone modules in `§5.1–§5.11`: generator fuel & E10 conservation, abstract 24h schedule planner, non-medical FIFO food stock, FDA/USDA `4/24/48` fridge/freezer timer, room cooling + ISO 13788 dew-point mold check, hydroaccumulator usable volume, 5-min power-return timer, and lazy **OSBB Hub** (`calcOsbbShare`, `calcOsbbGenCost`, `estimateOsbbBackupNeeds`, `validateOsbbGeneratorSite`).
-4. **Evergreen Magazine Blog (`v1.0 → v5.3`, `src/content/guides/{uk,ru,en}/`, `src/core/blog/categories.ts`)**:
+4. **Evergreen Magazine Blog (`v1.0 → v5.3.1`, `src/content/guides/{uk,ru,en}/`, `src/core/blog/categories.ts`)**:
    - **30 slugs × 3 locales = `90` `0 KB JS` article HTML pages + `90` clean `.md` mirrors** (`max-w-3xl` readable measure, light-themed `/guides-svg/*.svg` diagrams placed below prose, visible `lastReviewed` date, 3 same-cluster related links, `JSON-LD` `@graph` with `Article`, `BreadcrumbList`, `FAQPage`, and `citation`).
    - **Magazine Index `/[lang]/guides/`:** Featured article + 2-column grid + sticky sidebar (`6` latest guides) + passive `<= 4 KB` same-origin `/guides-search.js` offline search (with `ё -> е` normalization and `<noscript>` fallback; `0` `?q=` URL queries, `0` React), **`21` static category pages** (`/[lang]/guides/category/[cluster]/`, `7` clusters × `3` locales, `0 KB JS`), and **`6` static pagination pages** (`/[lang]/guides/page/[2,3]/`, `0 KB JS`, `12` items per page). Zero guide count badges anywhere in nav/UI.
    - Standalone A4 duplex print guide `/[lang]/print-pack/` (`0 KB JS`, `WebPage` `JSON-LD`) + `#preset=...` calculator deep links (`history.replaceState` cleanup, `10s` Undo toast, `#preset=room-cooling` auto-open).

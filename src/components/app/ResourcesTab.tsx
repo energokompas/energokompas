@@ -240,7 +240,7 @@ export function ResourcesTab() {
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="metric-hero-accent flex flex-col justify-between gap-1.5">
                     <div className="text-xs font-bold text-[var(--accent-primary)]">
-                      {dict.genBurnRateLabel}
+                      {dict.genBurnCostShortLabel}
                     </div>
                     <div className="text-2xl font-extrabold text-[var(--accent-primary)] tabular-nums">
                       ~{genFuelCalc.uahPerHour.toFixed(0)} {dict.uahUnit}/{dict.bottleneckUnitHours}
@@ -252,7 +252,7 @@ export function ResourcesTab() {
                   </div>
                   <div className="metric-hero flex flex-col justify-between gap-1.5">
                     <div className="text-xs font-semibold text-muted">
-                      {dict.genTankLitersLabel}
+                      {dict.genHoursPerTankLabel}
                     </div>
                     <div className="text-2xl font-extrabold tabular-nums">
                       {genFuelCalc.hoursPerTank.toFixed(1)} {dict.bottleneckUnitHours}
@@ -588,6 +588,11 @@ export function ResourcesTab() {
           ) : (
             <p className="text-xs font-semibold text-[var(--ok-text)] tabular-nums">
               {dict.tapWaterTimerFresh.replace('{h}', tapWaterTimer.remainingHours.toFixed(1))}
+            </p>
+          )}
+          {tapWaterTimer.active && r.tapDrinkingL === 0 && (
+            <p className="text-xs font-medium text-[var(--warn-title)]">
+              {dict.tapWaterTimerZeroVolHint}
             </p>
           )}
           <p className="text-xs leading-relaxed text-muted">
@@ -1657,7 +1662,7 @@ export function ResourcesTab() {
         return (
           <section id="hydro-section" className="surface-card space-y-3 p-5" aria-label={dict.hydroTitle}>
             <h3 className="text-base font-bold">{dict.hydroTitle}</h3>
-            <div className="grid gap-3 sm:grid-cols-4">
+            <div className="grid items-end gap-3 sm:grid-cols-4">
               <div>
                 <label htmlFor="hy-tank" className="mb-1 block text-xs font-semibold text-muted">
                   {dict.hydroTankLabel}

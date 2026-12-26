@@ -339,9 +339,17 @@ test.describe('Section 1 — Header: single-row layout, language dropdown, 1-but
     await expect(updateBtn).toBeVisible();
     await expect(updateBtn).toContainText('Доступне оновлення');
 
+    // Tablet 768px keeps brand legible (>80px) without overlap and uses compact "Оновити"
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await expect(updateBtn.locator('span.lg\\:hidden')).toHaveText('Оновити');
+    const brandBox = await page.locator('header a').first().boundingBox();
+    const firstNavBox = await page.locator('header nav a').first().boundingBox();
+    expect(brandBox!.width).toBeGreaterThan(80);
+    expect(brandBox!.x + brandBox!.width).toBeLessThanOrEqual(firstNavBox!.x + 1);
+
     // Mobile 375px shows concise "Оновити"
     await page.setViewportSize({ width: 375, height: 812 });
-    await expect(updateBtn.locator('span.sm\\:hidden')).toHaveText('Оновити');
+    await expect(updateBtn.locator('span.lg\\:hidden')).toHaveText('Оновити');
 
     await updateBtn.click();
     expect(

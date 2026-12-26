@@ -662,6 +662,10 @@ export const ukApp: AppDict = {
   riskLowLabel: 'низький',
   riskMediumLabel: 'середній',
   riskHighLabel: 'високий',
+  genBurnCostShortLabel: 'Витрата пального',
+  genHoursPerTankLabel: 'Час роботи на 1 баку',
+  tapWaterTimerZeroVolHint:
+    'Зараз у розрахунку вказано 0 л питної води з крана, тому таймер працює незалежно від калькулятора обсягу.',
 };
 
 export const ukStatic: Pick<TranslationDict, StaticOnlyKeys> = {

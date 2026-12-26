@@ -3,12 +3,12 @@
  * Shared across AppShell, GuidesTab, FooterSettings, privacy notice, and SW generation.
  */
 export const CACHE_NAMES = {
-  locales: 'energokompas-locales-v1',
-  guides: 'energokompas-guides-v1',
-  staticPages: 'energokompas-static-v1',
-  guidesSvg: 'energokompas-svg-v1',
-  tabs: 'energokompas-tabs-v1',
-  osbb: 'energokompas-osbb-v1',
+  locales: 'energokompas-locales-v2',
+  guides: 'energokompas-guides-v2',
+  staticPages: 'energokompas-static-v2',
+  guidesSvg: 'energokompas-svg-v2',
+  tabs: 'energokompas-tabs-v2',
+  osbb: 'energokompas-osbb-v2',
 } as const;
 
 export const ALL_RUNTIME_CACHE_NAMES = [

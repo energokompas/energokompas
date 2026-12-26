@@ -561,7 +561,7 @@ export const ruApp: AppDict = {
     'Локальное хранилище недоступно или переполнено (возможно, режим инкогнито): данные действуют только до закрытия вкладки.',
   storageEstimatedLabel: 'Занято офлайн-хранилищем',
   loadingSectionLabel: 'Загрузка раздела…',
-  tapWaterTimerTitle: 'Таймер налитой воды (24 ч, ГСанПиН)',
+  tapWaterTimerTitle: 'Таймер налитой воды (24 ч, ДСанПиН)',
   tapWaterTimerStartBtn: 'Отметить: только что налил воду',
   tapWaterTimerResetBtn: 'Сбросить таймер',
   tapWaterTimerIdle: 'Нажмите кнопку в момент набора питьевой воды из крана или бювета.',
@@ -569,7 +569,7 @@ export const ruApp: AppDict = {
   tapWaterTimerWarn: 'Внимание: прошло {elapsed} ч, осталось ~{h} ч. Замените или прокипятите.',
   tapWaterTimerExpired: 'Срок 24 ч истёк ({elapsed} ч). Не пейте сырой: используйте как техническую или замените.',
   tapWaterTimerConditionsHint:
-    'Условия по ГСанПиН: чистая закрытая тара, +5…+20 °C, тень (без солнца), не доливайте свежую воду в старую, при сомнениях прокипятите.',
+    'Условия по ДСанПиН: чистая закрытая тара, +5…+20 °C, тень (без солнца), не доливайте свежую воду в старую, при сомнениях прокипятите.',
   simplePresetGroupLabel: 'Быстрый старт (типовые системы):',
   simplePresetRouterPhone: 'Свет + роутер + телефон (~300 Вт·ч)',
   simplePresetFridgeBoiler: 'Котёл + холодильник (~1000 Вт·ч)',
@@ -662,6 +662,10 @@ export const ruApp: AppDict = {
   riskLowLabel: 'низкий',
   riskMediumLabel: 'средний',
   riskHighLabel: 'высокий',
+  genBurnCostShortLabel: 'Расход топлива',
+  genHoursPerTankLabel: 'Время работы на 1 баке',
+  tapWaterTimerZeroVolHint:
+    'Сейчас в расчёте указано 0 л питьевой воды из крана, поэтому таймер работает независимо от калькулятора объёма.',
 };
 
 export const ruStatic: Pick<TranslationDict, StaticOnlyKeys> = {

@@ -4,6 +4,7 @@
  * Keeps App Shell precache minimal (uk/ + core chunks) and isolates runtime caches.
  */
 
+import fs from 'node:fs';
 import path from 'node:path';
 import { generateSW } from 'workbox-build';
 
@@ -56,6 +57,7 @@ const { count, size, warnings } = await generateSW({
     '_astro/OsbbToolsHub.*.js',
     '_astro/EnergyEngineerSections.*.js',
     '_astro/EmergencyCardDialog.*.js',
+    '_astro/FooterSettings.*.js',
     '_astro/v2.*.js',
     '_astro/programs.*.js',
     '_astro/printTarget.*.js',
@@ -92,7 +94,7 @@ const { count, size, warnings } = await generateSW({
         sameOrigin && /^\/icons\/icon-(?:maskable-)?512\.png$/.test(url.pathname),
       handler: 'CacheFirst',
       options: {
-        cacheName: 'energokompas-static-v1',
+        cacheName: 'energokompas-static-v2',
         expiration: {
           maxEntries: 8,
           maxAgeSeconds: 60 * 60 * 24 * 90,
@@ -106,7 +108,7 @@ const { count, size, warnings } = await generateSW({
           /^\/_astro\/(AppShellRu|AppShellEn|ru|en)\..*\.js$/.test(url.pathname)),
       handler: 'StaleWhileRevalidate',
       options: {
-        cacheName: 'energokompas-locales-v1',
+        cacheName: 'energokompas-locales-v2',
         expiration: {
           maxEntries: 32,
           maxAgeSeconds: 60 * 60 * 24 * 90,
@@ -122,7 +124,7 @@ const { count, size, warnings } = await generateSW({
         /^\/_astro\/(?:OsbbToolsHub|uk)\..*\.js$/.test(url.pathname),
       handler: 'CacheFirst',
       options: {
-        cacheName: 'energokompas-osbb-v1',
+        cacheName: 'energokompas-osbb-v2',
         expiration: {
           maxEntries: 16,
           maxAgeSeconds: 60 * 60 * 24 * 90,
@@ -137,7 +139,7 @@ const { count, size, warnings } = await generateSW({
         ),
       handler: 'CacheFirst',
       options: {
-        cacheName: 'energokompas-tabs-v1',
+        cacheName: 'energokompas-tabs-v2',
         expiration: {
           maxEntries: 24,
           maxAgeSeconds: 60 * 60 * 24 * 90,
@@ -152,7 +154,7 @@ const { count, size, warnings } = await generateSW({
           /^\/_astro\/(?:blog|index)\..*\.css$/.test(url.pathname)),
       handler: 'StaleWhileRevalidate',
       options: {
-        cacheName: 'energokompas-guides-v1',
+        cacheName: 'energokompas-guides-v2',
         expiration: {
           maxEntries: 160,
           maxAgeSeconds: 60 * 60 * 24 * 90,
@@ -164,7 +166,7 @@ const { count, size, warnings } = await generateSW({
         sameOrigin && /^\/(uk|ru|en)\/(privacy|about|print-pack)\/.*$/.test(url.pathname),
       handler: 'StaleWhileRevalidate',
       options: {
-        cacheName: 'energokompas-static-v1',
+        cacheName: 'energokompas-static-v2',
         expiration: {
           maxEntries: 20,
           maxAgeSeconds: 60 * 60 * 24 * 90,
@@ -176,7 +178,7 @@ const { count, size, warnings } = await generateSW({
         sameOrigin && /^\/guides-svg\/.*\.svg$/.test(url.pathname),
       handler: 'StaleWhileRevalidate',
       options: {
-        cacheName: 'energokompas-svg-v1',
+        cacheName: 'energokompas-svg-v2',
         expiration: {
           maxEntries: 60,
           maxAgeSeconds: 60 * 60 * 24 * 90,
@@ -189,6 +191,13 @@ const { count, size, warnings } = await generateSW({
 for (const w of warnings) {
   console.warn(`⚠ [workbox-build] ${w}`);
 }
+
+// Purge superseded v1 runtime caches upon SW activation so upgrading clients receive consistent HTML + chunks
+fs.appendFileSync(
+  path.join(DIST, 'sw.js'),
+  '\nself.addEventListener("activate",(e)=>{e.waitUntil(caches.keys().then((ks)=>Promise.all(ks.filter((k)=>/^energokompas-.*-v1$/.test(k)).map((k)=>caches.delete(k)))));});\n',
+  'utf8',
+);
 
 console.log(
   `✓ workbox-build generated dist/sw.js (${count} precache entries, ${(size / 1024).toFixed(2)} KiB uncompressed).`,

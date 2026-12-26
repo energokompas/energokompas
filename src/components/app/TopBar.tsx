@@ -144,7 +144,7 @@ export function TopBar({ swNeedRefresh, onUpdateApp, onCheckSwUpdate }: TopBarPr
           <div className="flex min-w-0 items-center gap-1 sm:gap-2">
             <a
               href={`/${dict.locale}/`}
-              className={`tap-target inline-flex min-w-0 items-center font-bold tracking-tight text-[var(--text-primary)] no-underline sm:gap-2 ${needsUpdate ? 'gap-1' : 'gap-1 sm:gap-1.5'}`}
+              className={`tap-target inline-flex min-w-0 shrink items-center font-bold tracking-tight text-[var(--text-primary)] no-underline sm:gap-2 ${needsUpdate ? 'gap-1' : 'gap-1 sm:gap-1.5'}`}
             >
               <span
                 className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-primary)] text-[var(--accent-on-primary)] sm:h-7 sm:w-7"
@@ -154,7 +154,7 @@ export function TopBar({ swNeedRefresh, onUpdateApp, onCheckSwUpdate }: TopBarPr
                 </svg>
               </span>
               <span
-                className={`truncate font-bold tracking-tight sm:text-base sm:font-extrabold ${needsUpdate ? 'text-[11.5px] min-[390px]:text-[12px]' : 'text-[12px] min-[390px]:text-[13px]'}`}
+                className={`truncate font-bold tracking-tight lg:text-base lg:font-extrabold ${needsUpdate ? 'text-[11px] min-[390px]:text-[12px] md:text-[13px]' : 'text-[12px] min-[390px]:text-[13px] md:text-sm'}`}
               >
                 {dict.siteName}
               </span>
@@ -166,12 +166,12 @@ export function TopBar({ swNeedRefresh, onUpdateApp, onCheckSwUpdate }: TopBarPr
                   type="button"
                   onClick={handleStatusAction}
                   title={updateFullReason}
-                  className="header-status-btn"
+                  className="header-status-btn shrink-0"
                 >
                   <span className="status-pill-update">
                     <span className="status-dot-stale" aria-hidden="true" />
-                    <span className="sm:hidden">{dict.headerUpdateShort}</span>
-                    <span className="hidden sm:inline">
+                    <span className="lg:hidden">{dict.headerUpdateShort}</span>
+                    <span className="hidden lg:inline">
                       {swNeedRefresh ? dict.headerUpdateBadge : dict.headerStaleBadge}
                     </span>
                   </span>
@@ -306,8 +306,8 @@ export function TopBar({ swNeedRefresh, onUpdateApp, onCheckSwUpdate }: TopBarPr
               title={isDark ? dict.themeLight : dict.themeDark}
               className={
                 isDark
-                  ? 'header-icon-btn border-[var(--accent-primary)] bg-[var(--info-bg)] text-[var(--info-text)] px-0 sm:px-3'
-                  : 'header-icon-btn px-0 sm:px-3'
+                  ? 'header-icon-btn border-[var(--accent-primary)] bg-[var(--info-bg)] text-[var(--info-text)] px-0 lg:px-3'
+                  : 'header-icon-btn px-0 lg:px-3'
               }
             >
               {isDark ? (
@@ -319,7 +319,7 @@ export function TopBar({ swNeedRefresh, onUpdateApp, onCheckSwUpdate }: TopBarPr
                   <use href="#ic-moon" />
                 </svg>
               )}
-              <span className="hidden text-xs font-semibold sm:inline">{dict.themeDark}</span>
+              <span className="hidden text-xs font-semibold lg:inline">{dict.themeDark}</span>
             </button>
 
             {/* Mobile Burger Menu Button (< 768px, 48x48px) */}

@@ -661,6 +661,10 @@ export const enApp: AppDict = {
   riskLowLabel: 'low',
   riskMediumLabel: 'medium',
   riskHighLabel: 'high',
+  genBurnCostShortLabel: 'Fuel burn cost',
+  genHoursPerTankLabel: 'Runtime per 1 tank',
+  tapWaterTimerZeroVolHint:
+    'Tap drinking water is currently set to 0 L, so this timer runs independently of the volume calculator.',
 };
 
 export const enStatic: Pick<TranslationDict, StaticOnlyKeys> = {

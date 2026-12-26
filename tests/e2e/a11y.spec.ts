@@ -99,6 +99,25 @@ test.describe('WCAG 2.1 AA / ДСТУ EN 301 549:2022 Accessibility (OLED Dark &
     const scanAPlus = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
     expect(scanAPlus.violations).toEqual([]);
 
+    // Verify narrow 320x568 with A+ active: equal BottleneckStrip pill heights, spanned 3rd tab (2+1), zero overflow
+    await page.setViewportSize({ width: 320, height: 568 });
+    const pillBoxes = await page
+      .getByRole('region', { name: 'На скільки вистачить' })
+      .locator('.bottleneck-pill')
+      .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height));
+    expect(pillBoxes).toHaveLength(3);
+    expect(Math.max(...pillBoxes) - Math.min(...pillBoxes)).toBeLessThanOrEqual(2);
+
+    const primaryTabs = page.getByRole('tablist', { name: 'Домашній енергокомпас' }).getByRole('tab');
+    const tab1Box = await primaryTabs.nth(0).boundingBox();
+    const tab3Box = await primaryTabs.nth(2).boundingBox();
+    expect(tab3Box!.width).toBeGreaterThan(tab1Box!.width * 1.5);
+
+    const overflow320APlus = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    );
+    expect(overflow320APlus).toBe(false);
+
     // Reset A+ and verify narrow 320px viewport still reflows cleanly without horizontal overflow
     await fontBtn.click();
     await page.setViewportSize({ width: 320, height: 640 });

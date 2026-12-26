@@ -16,7 +16,6 @@ import { encodeSnapshotHash } from '../../core/state/index.js';
 import { AlertBanner } from './AlertBanner.js';
 import { BottleneckStrip } from './BottleneckStrip.js';
 import { EnergyTab } from './EnergyTab.js';
-import { FooterSettings } from './FooterSettings.js';
 import { detectInAppWebView } from './inAppWebView.js';
 import { AppProvider, useApp } from './stateContext.js';
 import { TopBar } from './TopBar.js';
@@ -63,6 +62,9 @@ const ResourcesTab = lazy(() =>
 const GuidesTab = lazy(() => import('./GuidesTab.js').then((m) => ({ default: m.GuidesTab })));
 const EmergencyCardDialog = lazy(() =>
   import('./EmergencyCardDialog.js').then((m) => ({ default: m.EmergencyCardDialog })),
+);
+const FooterSettings = lazy(() =>
+  import('./FooterSettings.js').then((m) => ({ default: m.FooterSettings })),
 );
 
 interface AppShellProps {
@@ -184,6 +186,7 @@ function AppShellInner() {
           void import('./ResourcesTab.js').catch(() => {});
           void import('./GuidesTab.js').catch(() => {});
           void import('./EmergencyCardDialog.js').catch(() => {});
+          void import('./FooterSettings.js').catch(() => {});
           void import('../osbb/OsbbToolsHub.js').catch(() => {});
           if (dict.locale === 'ru') void import('../../core/i18n/osbb/ru.js').catch(() => {});
           else if (dict.locale === 'en') void import('../../core/i18n/osbb/en.js').catch(() => {});
@@ -630,7 +633,9 @@ function AppShellInner() {
               </TabErrorBoundary>
             </>
         </main>
-        <FooterSettings />
+        <Suspense fallback={null}>
+          <FooterSettings />
+        </Suspense>
       </div>
       <div id="ek-print-root" />
     </div>

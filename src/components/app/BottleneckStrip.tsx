@@ -144,7 +144,7 @@ export function BottleneckStrip() {
                       <span className="hidden sm:inline">:</span>
                     </span>
                   </span>
-                  <span className="inline-flex items-center gap-1 text-xs font-extrabold sm:text-sm">
+                  <span className="inline-flex items-center gap-1 whitespace-nowrap text-xs font-extrabold sm:text-sm">
                     {isLimiting && <span className="status-dot-warn" aria-hidden="true" />}
                     <span>{item.value}</span>
                   </span>
