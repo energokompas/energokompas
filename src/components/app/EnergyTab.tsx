@@ -196,7 +196,7 @@ export function EnergyTab({
 
       <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-start">
         {/* Right sticky column on desktop: Instant Hero KPI & Parents 60+ card */}
-        <div className="order-1 space-y-4 lg:sticky lg:top-[84px] lg:order-2">
+        <div className="order-1 min-w-0 space-y-4 lg:sticky lg:top-[84px] lg:order-2">
           {isParentsScenario && (
             <section className="surface-card flex flex-wrap items-center justify-between gap-2 border-2 border-[var(--accent-primary)] p-4">
               <strong className="text-sm font-extrabold">{dict.familyProfileTitle}</strong>
@@ -247,7 +247,7 @@ export function EnergyTab({
               <div className="metric-hero flex flex-col justify-between gap-2.5">
                 <div className="space-y-1">
                   <div className="text-xs font-semibold text-muted">{dict.acRuntimeLabel}</div>
-                  <div className="whitespace-nowrap text-xl font-extrabold leading-tight tracking-tight tabular-nums sm:text-2xl">
+                  <div className="text-xl font-extrabold leading-tight tracking-tight tabular-nums sm:whitespace-nowrap sm:text-2xl">
                     {autonomy.ac.conservativeHours !== null && autonomy.ac.realisticHours !== null
                       ? `${autonomy.ac.conservativeHours.toFixed(1)} - ${autonomy.ac.realisticHours.toFixed(1)} ${dict.bottleneckUnitHours}`
                       : '-'}
@@ -292,7 +292,7 @@ export function EnergyTab({
                       </span>
                     )}
                   </div>
-                  <div className="whitespace-nowrap text-xl font-extrabold leading-tight tracking-tight text-[var(--accent-primary)] tabular-nums sm:text-2xl">
+                  <div className="text-xl font-extrabold leading-tight tracking-tight text-[var(--accent-primary)] tabular-nums sm:whitespace-nowrap sm:text-2xl">
                     {autonomy.dc.conservativeHours !== null && autonomy.dc.realisticHours !== null
                       ? `${autonomy.dc.conservativeHours.toFixed(1)} - ${autonomy.dc.realisticHours.toFixed(1)} ${dict.bottleneckUnitHours}`
                       : '-'}
@@ -382,7 +382,7 @@ export function EnergyTab({
                 <button
                   type="button"
                   onClick={() => scrollSmoothTo('acdc-heading', 'en-acload')}
-                  className="btn-secondary whitespace-nowrap px-2 py-2 text-[11px] xl:text-xs"
+                  className="btn-secondary px-2 py-2 text-[11px] xl:text-xs"
                 >
                   {dict.jumpChangeLoad}
                 </button>
@@ -392,7 +392,7 @@ export function EnergyTab({
                     setOpenInvSeq((n) => n + 1);
                     window.setTimeout(() => scrollSmoothTo('acc-inverter'), 40);
                   }}
-                  className="btn-secondary whitespace-nowrap px-2 py-2 text-[11px] xl:text-xs"
+                  className="btn-secondary px-2 py-2 text-[11px] xl:text-xs"
                 >
                   {dict.jumpCheckFridge}
                 </button>
@@ -402,7 +402,7 @@ export function EnergyTab({
                     setOpenCableSeq((n) => n + 1);
                     window.setTimeout(() => scrollSmoothTo('acc-cable'), 40);
                   }}
-                  className="btn-secondary whitespace-nowrap px-2 py-2 text-[11px] xl:text-xs"
+                  className="btn-secondary px-2 py-2 text-[11px] xl:text-xs"
                 >
                   {dict.jumpCheckCable}
                 </button>
@@ -442,10 +442,10 @@ export function EnergyTab({
         </div>
 
         {/* Left column on desktop: Step 1 & Step 2 inputs */}
-        <div className="order-2 space-y-5 lg:order-1">
+        <div className="order-2 min-w-0 space-y-5 lg:order-1">
           {/* Step 1 & Step 2: Collapsed under explicit edit toggle when Focused Family Card (60+) is active */}
           <details
-            className="space-y-6"
+            className="min-w-0 space-y-6"
             open={!seniorFocused || seniorEditOpen}
             onToggle={(ev) => {
               if (seniorFocused) setSeniorEditOpen(ev.currentTarget.open);
@@ -808,7 +808,7 @@ export function EnergyTab({
         </div>
 
         <div className="grid items-start gap-5 sm:grid-cols-2">
-          <div className="space-y-2">
+          <div className="min-w-0 space-y-2">
             <label htmlFor="en-acload" className="block text-sm font-semibold">
               {dict.acLoadLabel}
             </label>
@@ -842,14 +842,14 @@ export function EnergyTab({
               <button
                 type="button"
                 onClick={() => dispatch({ type: 'PATCH_ENERGY', patch: { acLoadW: e.acLoadW + 10 } })}
-                className="btn-chip px-2.5 text-xs whitespace-nowrap"
+                className="btn-chip px-2 text-xs leading-snug"
               >
                 {dict.loadBuilderLedChip}
               </button>
               <button
                 type="button"
                 onClick={() => dispatch({ type: 'PATCH_ENERGY', patch: { acLoadW: e.acLoadW + 45 } })}
-                className="btn-chip px-2.5 text-xs whitespace-nowrap"
+                className="btn-chip px-2 text-xs leading-snug"
               >
                 {dict.loadBuilderLaptopChip}
               </button>
@@ -858,14 +858,14 @@ export function EnergyTab({
                 onClick={() =>
                   dispatch({ type: 'PATCH_ENERGY', patch: { acLoadW: e.acLoadW + 120 } })
                 }
-                className="btn-chip px-2.5 text-xs whitespace-nowrap"
+                className="btn-chip px-2 text-xs leading-snug"
               >
                 {dict.loadBuilderBoilerChip}
               </button>
               <button
                 type="button"
                 onClick={() => dispatch({ type: 'PATCH_ENERGY', patch: { acLoadW: 0 } })}
-                className="btn-chip px-2.5 text-xs whitespace-nowrap"
+                className="btn-chip px-2 text-xs leading-snug"
               >
                 {dict.loadBuilderClearChip}
               </button>

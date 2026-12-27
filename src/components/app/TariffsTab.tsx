@@ -217,8 +217,8 @@ export function TariffsTab() {
                     onClick={() => applyTotalWithShare(presetTotal, t.nightSharePct)}
                     className={
                       bills.totalKwh === presetTotal
-                        ? 'btn-chip btn-chip-active whitespace-nowrap px-2 text-xs'
-                        : 'btn-chip whitespace-nowrap px-2 text-xs'
+                        ? 'btn-chip btn-chip-active px-2 text-xs sm:whitespace-nowrap'
+                        : 'btn-chip px-2 text-xs sm:whitespace-nowrap'
                     }
                   >
                     {presetTotal} {dict.kwhUnit}
