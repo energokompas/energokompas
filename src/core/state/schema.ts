@@ -23,12 +23,26 @@ import type {
   FuelType,
   OsbbFuelInputMode,
   OsbbGenCostInput,
+  OsbbGeneratorSiteInput,
   OsbbGrantDeliveryMode,
   OsbbMaintMode,
   OsbbShareInput,
   SolarCloudCover,
   SolarSeason,
 } from '../v2/index.js';
+
+export const STATE_BOUNDS = {
+  capacityWh: [10, 100_000] as const,
+  dod: [0.1, 1.0] as const,
+  soh: [0.3, 1.0] as const,
+  acEff: [0.5, 1.0] as const,
+  acLoadW: [0, 20_000] as const,
+  onHoursSnap: [0, 24] as const,
+  offHoursSnap: [0, 24] as const,
+  adultsSnap: [0, 20] as const,
+  childrenSnap: [0, 20] as const,
+  ambientTempC: [-30, 55] as const,
+} as const;
 
 export type Locale = 'uk' | 'ru' | 'en';
 export type ThemeMode = 'oled-dark' | 'high-contrast-light';
@@ -158,6 +172,7 @@ export interface AppStateV1 {
     solarSunHoursWindow: number;
     osbbShare?: OsbbShareInput;
     osbbGen?: OsbbGenCostInput;
+    osbbSite?: OsbbGeneratorSiteInput;
     solarVocStcV: number;
     solarMpptMaxV: number;
     solarColdTempC: number;
@@ -582,12 +597,22 @@ export function importAppStateJson(raw: string, fallbackDateIso = '2026-11-25'):
         ['LiFePO4', 'NMC', 'AGM'] as const,
         def.energy.chemistry,
       ),
-      capacityWh: clampNum(rawE['capacityWh'], def.energy.capacityWh, 10, 50_000),
-      dod: clampNum(rawE['dod'], def.energy.dod, 0.1, 1.0),
-      soh: clampNum(rawE['soh'], def.energy.soh, 0.5, 1.0),
+      capacityWh: clampNum(
+        rawE['capacityWh'],
+        def.energy.capacityWh,
+        STATE_BOUNDS.capacityWh[0],
+        STATE_BOUNDS.capacityWh[1],
+      ),
+      dod: clampNum(rawE['dod'], def.energy.dod, STATE_BOUNDS.dod[0], STATE_BOUNDS.dod[1]),
+      soh: clampNum(rawE['soh'], def.energy.soh, STATE_BOUNDS.soh[0], STATE_BOUNDS.soh[1]),
       tempC: clampNum(rawE['tempC'], def.energy.tempC, -30, 50),
       hasSelfHeating: pickBool(rawE['hasSelfHeating'], def.energy.hasSelfHeating),
-      acEff: clampNum(rawE['acEff'], def.energy.acEff, 0.65, 0.98),
+      acEff: clampNum(
+        rawE['acEff'],
+        def.energy.acEff,
+        STATE_BOUNDS.acEff[0],
+        STATE_BOUNDS.acEff[1],
+      ),
       dcEff: clampNum(rawE['dcEff'], def.energy.dcEff, 0.75, 0.99),
       idleW: clampNum(rawE['idleW'], def.energy.idleW, 0, 200),
       dcIdleW: clampNum(rawE['dcIdleW'], def.energy.dcIdleW, 0, 30),
@@ -596,7 +621,12 @@ export function importAppStateJson(raw: string, fallbackDateIso = '2026-11-25'):
       powerbankCellV: clampNum(rawE['powerbankCellV'], def.energy.powerbankCellV, 3.2, 3.85),
       powerbankEff: clampNum(rawE['powerbankEff'], def.energy.powerbankEff, 0.65, 0.95),
       powerbankSoh: clampNum(rawE['powerbankSoh'], def.energy.powerbankSoh, 0.5, 1.0),
-      acLoadW: clampNum(rawE['acLoadW'], def.energy.acLoadW, 1, 10_000),
+      acLoadW: clampNum(
+        rawE['acLoadW'],
+        def.energy.acLoadW,
+        STATE_BOUNDS.acLoadW[0],
+        STATE_BOUNDS.acLoadW[1],
+      ),
       xponLoadW: clampNum(rawE['xponLoadW'], def.energy.xponLoadW, 1, 200),
       inverterContinuousW: clampNum(
         rawE['inverterContinuousW'],
@@ -745,7 +775,12 @@ export function importAppStateJson(raw: string, fallbackDateIso = '2026-11-25'):
       childrenAndNursing: Math.floor(
         clampNum(rawR['childrenAndNursing'], def.resources.childrenAndNursing, 0, 50),
       ),
-      ambientTempC: clampNum(rawR['ambientTempC'], def.resources.ambientTempC, -20, 55),
+      ambientTempC: clampNum(
+        rawR['ambientTempC'],
+        def.resources.ambientTempC,
+        STATE_BOUNDS.ambientTempC[0],
+        STATE_BOUNDS.ambientTempC[1],
+      ),
       sealedBottledL: clampNum(rawR['sealedBottledL'], def.resources.sealedBottledL, 0, 10_000),
       tapDrinkingL: clampNum(rawR['tapDrinkingL'], def.resources.tapDrinkingL, 0, 10_000),
       tapWaterAgeHours: clampNum(
@@ -864,6 +899,18 @@ export function importAppStateJson(raw: string, fallbackDateIso = '2026-11-25'):
             unitsCount: Math.floor(clampNum(rawV2['osbbGen']['unitsCount'], 100, 1, 10_000)),
           }
         : def.v2.osbbGen,
+      osbbSite: isRecord(rawV2['osbbSite'])
+        ? {
+            groupTotalLiters: clampNum(rawV2['osbbSite']['groupTotalLiters'], 60, 0, 500),
+            spacingBetweenGensM: clampNum(rawV2['osbbSite']['spacingBetweenGensM'], 1.5, 0, 20),
+            distanceToWindowsDoorsM: clampNum(rawV2['osbbSite']['distanceToWindowsDoorsM'], 12, 0, 50),
+            distanceToGarageStoreM: clampNum(rawV2['osbbSite']['distanceToGarageStoreM'], 8, 0, 50),
+            garageFuelL: clampNum(rawV2['osbbSite']['garageFuelL'], 30, 0, 500),
+            garageOilKg: clampNum(rawV2['osbbSite']['garageOilKg'], 5, 0, 100),
+            dayDbA: clampNum(rawV2['osbbSite']['dayDbA'], 38, 20, 110),
+            nightDbA: clampNum(rawV2['osbbSite']['nightDbA'], 28, 20, 110),
+          }
+        : def.v2.osbbSite,
       solarVocStcV: clampNum(rawV2['solarVocStcV'], def.v2.solarVocStcV ?? 24, 5, 200),
       solarMpptMaxV: clampNum(rawV2['solarMpptMaxV'], def.v2.solarMpptMaxV ?? 50, 10, 500),
       solarColdTempC: clampNum(rawV2['solarColdTempC'], def.v2.solarColdTempC ?? -15, -40, 40),

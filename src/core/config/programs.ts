@@ -21,7 +21,9 @@ export const TIMED_PROGRAMS: Record<TimedProgramId, TimedProgramEntry> = {
   },
   svitlodim_2026_deadline: {
     id: 'svitlodim_2026_deadline',
-    validUntilIso: '2026-12-29',
+    // CMU No. 1612 (19.12.2026) closed 2026 tranche reporting on 29.12.2026;
+    // base CMU No. 106 (28.01.2026) runs up to 2 years of martial law into 2027.
+    validUntilIso: '2027-12-31',
   },
 };
 

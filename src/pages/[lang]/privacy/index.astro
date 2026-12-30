@@ -20,7 +20,7 @@ const lang = Astro.params.lang as Locale;
 const dict = getDictionary(lang);
 const canonicalPath = `/${lang}/privacy/`;
 
-const cacheListStr = `workbox-precache-*, ${CACHE_NAMES.locales}, ${CACHE_NAMES.guides}, ${CACHE_NAMES.guidesSvg}, ${CACHE_NAMES.staticPages}, ${CACHE_NAMES.tabs}, ${CACHE_NAMES.osbb}`;
+const cacheListStr = `workbox-precache-v2-*, ${CACHE_NAMES.locales}, ${CACHE_NAMES.guides}, ${CACHE_NAMES.guidesSvg}, ${CACHE_NAMES.staticPages}, ${CACHE_NAMES.tabs}, ${CACHE_NAMES.osbb}`;
 
 const privacyLabels =
   lang === 'uk'
@@ -38,6 +38,7 @@ const privacyLabels =
         storageTitle: 'Суворо необхідні локальні інструменти (ст. 22.2 LSSI-CE):',
         storageItems: [
           `${STORAGE_KEY} (localStorage): налаштування калькулятора й тема; не передається на сервер`,
+          'energokompas:ios-itp-dismissed:v1 (localStorage): позначка приховування підказки Safari на iOS про 7-денне очищення кешу',
           'energokompas:preload-reload-ts (sessionStorage): короткий анти-луп (30 с) при оновленні версії статичних чанків у браузері',
           `${cacheListStr} (Cache Storage / Service Worker): офлайн-доступ до PWA та гайдів`,
           'Умовні захисні cookies Cloudflare (до 30 днів): виставляються виключно при спрацюванні анти-DDoS / перевірки безпеки хостингу і не потребують згоди (ст. 22.2 LSSI-CE)',
@@ -62,6 +63,7 @@ const privacyLabels =
           storageTitle: 'Строго необходимые локальные инструменты (ст. 22.2 LSSI-CE):',
           storageItems: [
             `${STORAGE_KEY} (localStorage): параметры калькулятора и тема; не передаётся на сервер`,
+            'energokompas:ios-itp-dismissed:v1 (localStorage): отметка скрытия подсказки Safari на iOS о 7-дневной очистке кэша',
             'energokompas:preload-reload-ts (sessionStorage): короткий ограничитель (30 с) при обновлении статических чанков в браузере',
             `${cacheListStr} (Cache Storage / Service Worker): офлайн-доступ к PWA и гайдам`,
             'Условные защитные cookies Cloudflare (до 30 дней): выставляются исключительно при срабатывании анти-DDoS / проверки безопасности хостинга и не требуют согласия (ст. 22.2 LSSI-CE)',
@@ -85,6 +87,7 @@ const privacyLabels =
           storageTitle: 'Strictly necessary local storage keys (Art. 22.2 LSSI-CE):',
           storageItems: [
             `${STORAGE_KEY} (localStorage): simulator inputs & theme preference; never leaves your device`,
+            'energokompas:ios-itp-dismissed:v1 (localStorage): dismissal flag for the iOS Safari 7-day ITP cache notice',
             'energokompas:preload-reload-ts (sessionStorage): 30 s cooldown against reload loops after an asset update',
             `${cacheListStr} (Cache Storage / Service Worker): offline PWA & guide caching`,
             'Conditional Cloudflare security cookies (up to 30 days): set solely when edge anti-DDoS / bot protection triggers, exempt from consent under Art. 22.2 LSSI-CE',

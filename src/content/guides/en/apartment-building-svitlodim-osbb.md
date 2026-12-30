@@ -10,7 +10,7 @@ calculatorHashPreset: "#preset=osbb-share"
 diagramSvg: "/guides-svg/one-warm-room.svg"
 diagramAlt: "Apartment building critical backup priorities: heat substation, water pumps, and stairwell lighting"
 datePublished: "2026-12-08"
-dateModified: "2026-12-26"
+dateModified: "2026-12-30"
 sources:
   - label: "MIA of Ukraine: Generator Safety Rules (Order No. 67)"
     url: "https://mvs.gov.ua"
@@ -19,8 +19,8 @@ sources:
 faq:
   - q: "Do ground-floor apartments and non-residential units also contribute to HOA backup power costs?"
     a: "Yes. Under Civil Code Art. 382 and HOA Law Art. 20, common property upkeep applies to every co-owner proportionally to floor area per general assembly decision."
-  - q: "What is the 2026 SvitloDim fund utilization and Diia reporting deadline?"
-    a: "Under CMU Resolution No. 1612 of 19.12.2026, the final 2026 cutoff for spending funds, returning unused balances, and filing in Diia is 29.12.2026 (if shorter individual 45-calendar / 30-business day timers do not lapse earlier), with a 2027 continuation announced."
+  - q: "How does SvitloDim operate across 2026 and 2027?"
+    a: "Under CMU Resolution No. 1612 of 19.12.2026, spending and Diia reporting for the 2026 tranche closed on 29.12.2026 (alongside individual 45-calendar / 30-business day limits), while Diia intake and funding continue in 2027 under CMU Resolution No. 106."
 order: 16
 ---
 
@@ -37,4 +37,4 @@ To keep a multi-story residential building habitable during extended outages, bu
 
 ## Practical Steps for Residents
 
-Before purchasing shared backup hardware, an HOA should measure pump surge currents with a licensed engineer and verify fuel storage limits under **MIA Order No. 67 (27.01.2026)** (`<= 100 L` total fuel per generator group). Under the **"SvitloDim"** program (CMU No. 106 as amended by CMU Resolution No. 1612 of `19.12.2026`), the final 2026 deadline for spending funds, returning unused balances, and submitting the Diia report is **`29.12.2026`** (individual `45`-calendar-day purchase and `30`-business-day reporting limits are not extended if they expire earlier; the framework term of Resolution No. 106 runs for up to `2` years of martial law with an announced **`2027`** extension).
+Before purchasing shared backup hardware, an HOA should measure pump surge currents with a licensed engineer and verify fuel storage limits under **MIA Order No. 67 (27.01.2026)** (`<= 100 L` total fuel per generator group). Under the **"SvitloDim"** program (CMU No. 106 as amended by CMU Resolution No. 1612 of `19.12.2026`), fund utilization and Diia reporting for the 2026 tranche closed on **`29.12.2026`** (individual `45`-calendar-day purchase and `30`-business-day reporting limits are not extended if they expire earlier), while new Diia applications and financing continue into **`2027`** under the `2`-year martial-law mandate of Resolution No. 106.

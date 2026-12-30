@@ -22,6 +22,7 @@ interface Props {
   allowScripts?: boolean;
   showStaticHeader?: boolean;
   hideFooterHumanitarian?: boolean;
+  noindex?: boolean;
 }
 
 const {
@@ -40,6 +41,7 @@ const {
   allowScripts = false,
   showStaticHeader = true,
   hideFooterHumanitarian = false,
+  noindex = false,
 } = Astro.props;
 
 const canonicalUrl = `${SITE_URL}${canonicalPath}`;
@@ -48,8 +50,9 @@ const isGuidesRoute = routeSuffix.startsWith('/guides');
 const isPrintPackRoute = routeSuffix === '/print-pack/';
 const isHomeRoute = routeSuffix === '/';
 const antiFoucScript = allowScripts
-  ? `try{var s=localStorage.getItem('${STORAGE_KEY}');if(s){if(s.indexOf('"oled-dark"')!==-1){document.documentElement.setAttribute('data-theme','oled-dark');}if(s.indexOf('"fontScale":"lg"')!==-1){document.documentElement.setAttribute('data-font-scale','lg');}}}catch(e){}`
+  ? `try{var s=localStorage.getItem('${STORAGE_KEY}');if(s){if(s.indexOf('"theme":"oled-dark"')!==-1){document.documentElement.setAttribute('data-theme','oled-dark');}if(s.indexOf('"fontScale":"lg"')!==-1){document.documentElement.setAttribute('data-font-scale','lg');}}}catch(e){}`
   : null;
+const serializedJsonLd = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : null;
 ---
 <!doctype html>
 <html lang={dict.htmlLang}>
@@ -62,16 +65,22 @@ const antiFoucScript = allowScripts
     <meta name="referrer" content="no-referrer" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="canonical" href={canonicalUrl} />
-    {prevHref && <link rel="prev" href={`${SITE_URL}${prevHref}`} />}
-    {nextHref && <link rel="next" href={`${SITE_URL}${nextHref}`} />}
-    <link rel="describedby" href="/llms.txt" type="text/markdown" />
-    {mdAlternateHref && <link rel="alternate" type="text/markdown" href={mdAlternateHref} />}
+    {noindex ? (
+      <meta name="robots" content="noindex, nofollow" />
+    ) : (
+      <>
+        <link rel="canonical" href={canonicalUrl} />
+        {prevHref && <link rel="prev" href={`${SITE_URL}${prevHref}`} />}
+        {nextHref && <link rel="next" href={`${SITE_URL}${nextHref}`} />}
+        <link rel="describedby" href="/llms.txt" type="text/markdown" />
+        {mdAlternateHref && <link rel="alternate" type="text/markdown" href={mdAlternateHref} />}
 
-    {SUPPORTED_LOCALES.map((loc) => (
-      <link rel="alternate" hreflang={loc} href={`${SITE_URL}/${loc}${routeSuffix}`} />
-    ))}
-    <link rel="alternate" hreflang="x-default" href={`${SITE_URL}/uk${routeSuffix}`} />
+        {SUPPORTED_LOCALES.map((loc) => (
+          <link rel="alternate" hreflang={loc} href={`${SITE_URL}/${loc}${routeSuffix}`} />
+        ))}
+        <link rel="alternate" hreflang="x-default" href={`${SITE_URL}/uk${routeSuffix}`} />
+      </>
+    )}
 
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={title} />
@@ -87,7 +96,7 @@ const antiFoucScript = allowScripts
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
 
-    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    {serializedJsonLd && <script type="application/ld+json" set:html={serializedJsonLd} />}
     {antiFoucScript && <script is:inline set:html={antiFoucScript} />}
   </head>
   <body class="flex min-h-screen flex-col">

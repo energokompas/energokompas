@@ -66,10 +66,11 @@ describe('State Hardening, JSON Import Security & #preset= Validation', () => {
         chemistry: 'NUCLEAR',
         capacityWh: 999_999_999,
         dod: -5,
-        soh: 50,
+        soh: 0.1,
         tempC: -999,
         acEff: 0.01,
         dcEff: 99,
+        acLoadW: -25,
       },
       resources: {
         adults: -10,
@@ -83,12 +84,13 @@ describe('State Hardening, JSON Import Security & #preset= Validation', () => {
     if (res.ok) {
       expect(res.state.theme).toBe('high-contrast-light');
       expect(res.state.energy.chemistry).toBe('LiFePO4');
-      expect(res.state.energy.capacityWh).toBe(50_000);
+      expect(res.state.energy.capacityWh).toBe(100_000);
       expect(res.state.energy.dod).toBe(0.1);
-      expect(res.state.energy.soh).toBe(1.0);
+      expect(res.state.energy.soh).toBe(0.3);
       expect(res.state.energy.tempC).toBe(-30);
-      expect(res.state.energy.acEff).toBe(0.65);
+      expect(res.state.energy.acEff).toBe(0.5);
       expect(res.state.energy.dcEff).toBe(0.99);
+      expect(res.state.energy.acLoadW).toBe(0);
       expect(res.state.resources.adults).toBe(0);
       expect(res.state.resources.tapWaterAgeHours).toBe(720);
       expect(res.state.resources.storageStartDateIso).toBe('2026-11-25');
@@ -215,10 +217,10 @@ describe('v2.3 Numeric-Only Stateless #s= Snapshot Hash', () => {
   });
 
   it('v2.6: computes active, expiring_soon, and expired program statuses in programs.ts', () => {
-    expect(getProgramExpiryStatus('svitlodim_2026_deadline', '2026-12-01')).toBe('active');
-    expect(getProgramExpiryStatus('svitlodim_2026_deadline', '2026-12-18')).toBe('expiring_soon');
-    expect(getProgramExpiryStatus('svitlodim_2026_deadline', '2026-12-29')).toBe('expiring_soon');
-    expect(getProgramExpiryStatus('svitlodim_2026_deadline', '2026-12-30')).toBe('expired');
+    expect(getProgramExpiryStatus('svitlodim_2026_deadline', '2026-12-30')).toBe('active');
+    expect(getProgramExpiryStatus('svitlodim_2026_deadline', '2027-06-15')).toBe('active');
+    expect(getProgramExpiryStatus('svitlodim_2026_deadline', '2027-12-20')).toBe('expiring_soon');
+    expect(getProgramExpiryStatus('svitlodim_2026_deadline', '2028-01-01')).toBe('expired');
 
     expect(getProgramExpiryStatus('dtek_veteran_discount', '2026-12-11')).toBe('active');
     expect(getProgramExpiryStatus('dtek_veteran_discount', '2026-12-20')).toBe('expiring_soon');
@@ -317,5 +319,49 @@ describe('v2.3 Numeric-Only Stateless #s= Snapshot Hash', () => {
     expect(decoded?.resources.ambientTempC).toBe(-10);
     // Active local poured-water timer is preserved when applying a #s= snapshot
     expect(decoded?.resources.tapWaterFilledAtMs).toBe(1765965600000);
+  });
+
+  it('v5.3.2: preserves acLoadW = 0 and sanitizes persisted osbbSite fields', () => {
+    const def = createDefaultAppState('2026-12-30');
+    def.energy.acLoadW = 0;
+    def.v2.osbbSite = {
+      groupTotalLiters: 90,
+      spacingBetweenGensM: 1.8,
+      distanceToWindowsDoorsM: 14,
+      distanceToGarageStoreM: 9,
+      garageFuelL: 25,
+      garageOilKg: 4,
+      dayDbA: 37,
+      nightDbA: 27,
+    };
+
+    const roundTrip = importAppStateJson(exportAppStateJson(def), '2026-12-30');
+    expect(roundTrip.ok).toBe(true);
+    if (roundTrip.ok) {
+      expect(roundTrip.state.energy.acLoadW).toBe(0);
+      expect(roundTrip.state.v2.osbbSite).toEqual(def.v2.osbbSite);
+    }
+
+    const clamped = importAppStateJson(
+      JSON.stringify({
+        schemaVersion: 1,
+        v2: {
+          osbbSite: {
+            groupTotalLiters: 9999,
+            spacingBetweenGensM: -2,
+            dayDbA: 5,
+            nightDbA: 200,
+          },
+        },
+      }),
+      '2026-12-30',
+    );
+    expect(clamped.ok).toBe(true);
+    if (clamped.ok) {
+      expect(clamped.state.v2.osbbSite?.groupTotalLiters).toBe(500);
+      expect(clamped.state.v2.osbbSite?.spacingBetweenGensM).toBe(0);
+      expect(clamped.state.v2.osbbSite?.dayDbA).toBe(20);
+      expect(clamped.state.v2.osbbSite?.nightDbA).toBe(110);
+    }
   });
 });

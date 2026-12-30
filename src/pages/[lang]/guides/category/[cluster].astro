@@ -47,6 +47,25 @@ function clusterLabel(cluster: OgCluster): string {
 }
 
 const categoryTitle = clusterLabel(ogCluster);
+function clusterDescription(cluster: OgCluster): string {
+  switch (cluster) {
+    case 'osbb':
+      return dict.clusterOsbbDesc;
+    case 'boiler':
+      return dict.clusterBoilerDesc;
+    case 'water':
+      return dict.clusterWaterDesc;
+    case 'tariff':
+      return dict.clusterTariffDesc;
+    case '60plus':
+      return dict.cluster60plusDesc;
+    case 'generator':
+      return dict.clusterGeneratorDesc;
+    case 'solar':
+      return dict.clusterSolarDesc;
+  }
+}
+const categoryDesc = clusterDescription(ogCluster);
 const entries = (await getCollection('guides', (entry) => entry.data.locale === lang))
   .filter((e) => ogClusterForGuide(e.data.slugKey) === ogCluster)
   .sort((a, b) => a.data.order - b.data.order);
@@ -61,7 +80,7 @@ const jsonLd = {
       '@type': 'CollectionPage',
       '@id': `${SITE_URL}${canonicalPath}#collection`,
       name: `${categoryTitle} | ${dict.guidesTitle}`,
-      description: dict.guidesSubtitle,
+      description: categoryDesc,
       inLanguage: dict.htmlLang,
       url: `${SITE_URL}${canonicalPath}`,
       license: 'https://www.apache.org/licenses/LICENSE-2.0',
@@ -89,8 +108,8 @@ const jsonLd = {
 
 <BaseLayout
   dict={dict}
-  title={`${categoryTitle} | ${dict.guidesTitle} | ${dict.siteName}`}
-  description={dict.guidesSubtitle}
+  title={`${categoryTitle} | ${dict.siteName}`}
+  description={categoryDesc}
   canonicalPath={canonicalPath}
   routeSuffix={routeSuffix}
   ogImagePath={`/og/${ogCluster}-${lang}.png`}
@@ -102,7 +121,7 @@ const jsonLd = {
     dict={dict}
     lang={lang}
     headingTitle={categoryTitle}
-    headingSubtitle={dict.guidesSubtitle}
+    headingSubtitle={categoryDesc}
     activeCategory={categorySlug}
     guides={entries}
     currentPage={1}

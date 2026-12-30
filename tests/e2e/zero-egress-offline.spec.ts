@@ -113,7 +113,7 @@ test.describe('Zero Network Egress, Hardened _headers, #preset= Scrub & Offline 
 
     await page.goto('/uk/', { waitUntil: 'networkidle' });
     const homeLd = await page.locator('script[type="application/ld+json"]').textContent();
-    expect(homeLd).toContain('"softwareVersion":"5.3"');
+    expect(homeLd).toContain('"softwareVersion":"5.3.2"');
     expect(homeLd).toContain('https://github.com/energokompas/energokompas');
 
     const secTxtResp = await request.get('/.well-known/security.txt');
@@ -210,6 +210,14 @@ test.describe('Zero Network Egress, Hardened _headers, #preset= Scrub & Offline 
 
     await page.goto('/uk/guides/12v-dc-vs-230v-ac-xpon/', { waitUntil: 'domcontentloaded' });
     await expect(page.getByRole('heading', { level: 1 })).toContainText('12V DC');
+    // Verify blog stylesheet (_astro/blog.*.css) was cached by Save Offline and applied cleanly offline
+    const blogCssAppliedOffline = await page.evaluate(() => {
+      const h2 = document.querySelector('.blog-article-prose h2');
+      return h2
+        ? getComputedStyle(h2).fontSize === '20px' && parseFloat(getComputedStyle(h2).marginTop) >= 24
+        : false;
+    });
+    expect(blogCssAppliedOffline).toBe(true);
 
     await context.setOffline(false);
 

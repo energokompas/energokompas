@@ -21,7 +21,6 @@ export const enApp: AppDict = {
   tabEnergy: 'Energy',
   tabTariffs: 'Tariffs',
   tabResources: 'Reserves',
-  tabGuides: 'Guides',
   bottleneckTitle: 'Estimated autonomy',
   bottleneckElectricity: 'Power',
   bottleneckConnectivity: 'Internet',
@@ -43,7 +42,6 @@ export const enApp: AppDict = {
   headerUpdateShort: 'Update',
   headerUpdateBadge: 'Update available',
   headerStaleBadge: 'Stale data · Update',
-  presetAppliedBanner: 'Educational guide preset applied locally in your browser.',
   settingsTitle: 'Settings & local data',
   settingsStorageNote:
     'All settings stay strictly on this device and are never transmitted.',
@@ -412,13 +410,9 @@ export const enApp: AppDict = {
   solarCloudPartly: 'Partly cloudy',
   solarCloudOvercast: 'Overcast',
   solarYieldRangeLabel: 'Approx. daily DC yield',
-  guidesTitle: 'Practical Guides & Safety Memos',
-  guidesSubtitle:
-    'Visual explainers on 12 V router power, cable checks, and night tariffs. Save them below to read anytime offline.',
   guidesSaveOfflineBtn: 'Save all guides offline',
   guidesSavingOffline: 'Caching guides…',
   guidesSavedOffline: 'Guides cached for offline access',
-  guidesOpenCta: 'Read guide',
   dsnsTitle: 'PROHIBITED (DSNS Electrical Safety Rules)',
   dsnsBody:
     'Male-to-male ("suicide") cords are prohibited: lethal electric shock and fire hazard.\nDIY neutral-to-ground bonding is strictly prohibited.\nConnecting backup power to a 230 V household panel requires a licensed electrician and proper transfer switch / ATS.\nNever cover a power station or inverter or obstruct cooling vents.\nDo NOT rely on this simulator for life-support medical devices.',
@@ -504,8 +498,6 @@ export const enApp: AppDict = {
   pdRouterWLabel: 'Router (W)',
   pdOkLabel: 'Compatible',
   pdNoLabel: 'Not compatible',
-  osbbTitle: 'HOA (OSBB) Rough Daily Backup Estimator',
-  osbbSubtitle: 'Rough daily energy for heating/water pumps, stairwell LED, and comms',
   hybridTitle: 'Hybrid Cycle: Generator + Power Station',
   hybridDirectLoadLabel: 'Low direct household load (W)',
   hybridDirectCostLabel: 'Direct from generator',
@@ -587,7 +579,6 @@ export const enApp: AppDict = {
   webViewPrintBlockedHint:
     'Messenger in-app browsers usually block the A4 print dialog: tap ⋮ and "Open in browser" (Chrome / Safari), or copy the setup link below.',
   fridgeQrCaption: 'Recalculate offline: energokompas.org',
-  resMoreToolsAccordionTitle: 'More tools (generator, fuel, FIFO pantry, room cooling)',
   powerReturnTimerBtn: 'Power just returned: start 5 min',
   powerReturnTimerReset: 'Reset 5 min',
   powerReturnTimerActive: 'Wait {mm}:{ss} more before switching boiler / fridge back on',
@@ -641,7 +632,6 @@ export const enApp: AppDict = {
     '1) Electric heating recorded in your DSO distribution point passport; 2) Or municipal certificate for non-gasified buildings without district heating; 3) Plugging in portable space heaters WITHOUT official project registration does NOT qualify.',
   seniorCardEditBtn: 'Edit settings',
   seniorCardDoneBtn: 'Collapse settings',
-  seniorCardAllModesBtn: 'All modes (Apartment / HOA / Engineer)',
   offlineLangUnavailable: 'unavailable offline',
   navGuidesShort: 'Guides',
   navPrintPack: 'Print A4',
@@ -673,6 +663,16 @@ export const enStatic: Pick<TranslationDict, StaticOnlyKeys> = {
   siteTagline: 'Offline simulator for backup power autonomy, electricity tariffs & household reserves',
   skipToContent: 'Skip to main content',
   themeLabel: 'Theme',
+  tabGuides: 'Guides',
+  presetAppliedBanner: 'Educational guide preset applied locally in your browser.',
+  osbbTitle: 'HOA (OSBB) Rough Daily Backup Estimator',
+  osbbSubtitle: 'Rough daily energy for heating/water pumps, stairwell LED, and comms',
+  resMoreToolsAccordionTitle: 'More tools (generator, fuel, FIFO pantry, room cooling)',
+  seniorCardAllModesBtn: 'All modes (Apartment / HOA / Engineer)',
+  guidesTitle: 'Practical Guides & Safety Memos',
+  guidesSubtitle:
+    'Visual explainers on 12 V router power, cable checks, and night tariffs. Save them below to read anytime offline.',
+  guidesOpenCta: 'Read guide',
   guidesCalcPresetCta: 'Open example in calculator',
   guidesBackToApp: 'Back to calculator',
   guidesSourcesTitle: 'Sources & references',
@@ -787,6 +787,21 @@ export const enStatic: Pick<TranslationDict, StaticOnlyKeys> = {
   blogNoscriptSearch:
     'Live keyword search uses JavaScript; with JS disabled, browse every article via categories and pages below.',
   blogSearchResultsTitle: 'Search results',
+  clusterOsbbDesc:
+    'HOA guides covering unit share formulas, SvitloDim, ITC No. 4429 tax rules, hourly generator OPEX, and MIA No. 67 site limits.',
+  clusterBoilerDesc:
+    'Practical references on gas boiler pure sine backup, floating neutral ignition checks, pump surge math, UPS transfer speed, and voltage relays.',
+  clusterWaterDesc:
+    'Drinking water reserve math (CMU No. 261 & 24h DSanPiN barrier), FDA 4/24/48 food safety, hydroaccumulators, and pipe frost protection.',
+  clusterTariffDesc:
+    'CMU No. 1245 residential tariffs, 2.64 UAH electric heating allowance, winter LiFePO4/NMC/AGM battery physics, and 12V DC xPON backup.',
+  cluster60plusDesc:
+    'Blackout readiness for 60+ parents, offline emergency calling (national roaming and 112), printable A4 fridge cards, and burner safety.',
+  clusterGeneratorDesc:
+    'Safe generator placement and noise rules (MIA Orders No. 67/1417 and MOH No. 463), E10 petrol rotation, and spring engine conservation.',
+  clusterSolarDesc:
+    'Winter solar charging expectations, Energy Recovery Balance (ERB%), and Ukraine active consumer (Net Billing) mechanics explained.',
+  footerNavLabel: 'Footer navigation',
 };
 
 export const en: TranslationDict = {

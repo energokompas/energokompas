@@ -54,14 +54,6 @@ export default function OsbbToolsHub({
   const [fallbackPreview, setFallbackPreview] = useState<string | null>(null);
   const [transferredNote, setTransferredNote] = useState(false);
   const [printBlockedReason, setPrintBlockedReason] = useState<PrintBlockedReason | null>(null);
-  const [siteGroupL, setSiteGroupL] = useState(60);
-  const [siteSpacingM, setSiteSpacingM] = useState(1.5);
-  const [siteWinM, setSiteWinM] = useState(12);
-  const [siteGarM, setSiteGarM] = useState(8);
-  const [siteGarFuelL, setSiteGarFuelL] = useState(30);
-  const [siteGarOilKg, setSiteGarOilKg] = useState(5);
-  const [siteDayDb, setSiteDayDb] = useState(38);
-  const [siteNightDb, setSiteNightDb] = useState(28);
 
   useEffect(() => {
     let cancelled = false;
@@ -149,18 +141,27 @@ export default function OsbbToolsHub({
     outageHoursPerDay: plannerState.hours,
   });
 
+  const siteState = state.v2.osbbSite ?? {
+    groupTotalLiters: 60,
+    spacingBetweenGensM: 1.5,
+    distanceToWindowsDoorsM: 12,
+    distanceToGarageStoreM: 8,
+    garageFuelL: 30,
+    garageOilKg: 5,
+    dayDbA: 38,
+    nightDbA: 28,
+  };
+
+  const patchSite = (patch: Partial<typeof siteState>) => {
+    dispatch({
+      type: 'PATCH_V2',
+      patch: { osbbSite: { ...siteState, ...patch } },
+    });
+  };
+
   const shareRes = calcOsbbShare(shareState);
   const genRes = calcOsbbGenCost(genState);
-  const siteCheck = validateOsbbGeneratorSite({
-    groupTotalLiters: siteGroupL,
-    spacingBetweenGensM: siteSpacingM,
-    distanceToWindowsDoorsM: siteWinM,
-    distanceToGarageStoreM: siteGarM,
-    garageFuelL: siteGarFuelL,
-    garageOilKg: siteGarOilKg,
-    dayDbA: siteDayDb,
-    nightDbA: siteNightDb,
-  });
+  const siteCheck = validateOsbbGeneratorSite(siteState);
 
   if (!osbbDict) return null;
 
@@ -903,35 +904,35 @@ export default function OsbbToolsHub({
                   <div className="grid gap-2 sm:grid-cols-4">
                     <div>
                       <label htmlFor="site-grp" className="mb-1 block text-xs text-muted">{osbbDict.genSiteGroupLLabel}</label>
-                      <NumericInput id="site-grp" min={0} max={500} step={5} value={siteGroupL} onChange={setSiteGroupL} />
+                      <NumericInput id="site-grp" min={0} max={500} step={5} value={siteState.groupTotalLiters} onChange={(groupTotalLiters) => patchSite({ groupTotalLiters })} />
                     </div>
                     <div>
                       <label htmlFor="site-spc" className="mb-1 block text-xs text-muted">{osbbDict.genSiteSpacingLabel}</label>
-                      <NumericInput id="site-spc" min={0} max={20} step={0.1} value={siteSpacingM} onChange={setSiteSpacingM} />
+                      <NumericInput id="site-spc" min={0} max={20} step={0.1} value={siteState.spacingBetweenGensM} onChange={(spacingBetweenGensM) => patchSite({ spacingBetweenGensM })} />
                     </div>
                     <div>
                       <label htmlFor="site-win" className="mb-1 block text-xs text-muted">{osbbDict.genSiteWinDistLabel}</label>
-                      <NumericInput id="site-win" min={0} max={50} step={0.5} value={siteWinM} onChange={setSiteWinM} />
+                      <NumericInput id="site-win" min={0} max={50} step={0.5} value={siteState.distanceToWindowsDoorsM} onChange={(distanceToWindowsDoorsM) => patchSite({ distanceToWindowsDoorsM })} />
                     </div>
                     <div>
                       <label htmlFor="site-gar" className="mb-1 block text-xs text-muted">{osbbDict.genSiteGarDistLabel}</label>
-                      <NumericInput id="site-gar" min={0} max={50} step={0.5} value={siteGarM} onChange={setSiteGarM} />
+                      <NumericInput id="site-gar" min={0} max={50} step={0.5} value={siteState.distanceToGarageStoreM} onChange={(distanceToGarageStoreM) => patchSite({ distanceToGarageStoreM })} />
                     </div>
                     <div>
                       <label htmlFor="site-gfl" className="mb-1 block text-xs text-muted">{osbbDict.genSiteGarFuelLabel}</label>
-                      <NumericInput id="site-gfl" min={0} max={500} step={5} value={siteGarFuelL} onChange={setSiteGarFuelL} />
+                      <NumericInput id="site-gfl" min={0} max={500} step={5} value={siteState.garageFuelL} onChange={(garageFuelL) => patchSite({ garageFuelL })} />
                     </div>
                     <div>
                       <label htmlFor="site-oil" className="mb-1 block text-xs text-muted">{osbbDict.genSiteGarOilLabel}</label>
-                      <NumericInput id="site-oil" min={0} max={100} step={1} value={siteGarOilKg} onChange={setSiteGarOilKg} />
+                      <NumericInput id="site-oil" min={0} max={100} step={1} value={siteState.garageOilKg} onChange={(garageOilKg) => patchSite({ garageOilKg })} />
                     </div>
                     <div>
                       <label htmlFor="site-ddb" className="mb-1 block text-xs text-muted">{osbbDict.genSiteDayDbLabel}</label>
-                      <NumericInput id="site-ddb" min={20} max={110} step={1} value={siteDayDb} onChange={setSiteDayDb} />
+                      <NumericInput id="site-ddb" min={20} max={110} step={1} value={siteState.dayDbA} onChange={(dayDbA) => patchSite({ dayDbA })} />
                     </div>
                     <div>
                       <label htmlFor="site-ndb" className="mb-1 block text-xs text-muted">{osbbDict.genSiteNightDbLabel}</label>
-                      <NumericInput id="site-ndb" min={20} max={110} step={1} value={siteNightDb} onChange={setSiteNightDb} />
+                      <NumericInput id="site-ndb" min={20} max={110} step={1} value={siteState.nightDbA} onChange={(nightDbA) => patchSite({ nightDbA })} />
                     </div>
                   </div>
                   <div className={siteCheck.overallOk ? 'alert-ok text-xs font-semibold' : 'alert-danger text-xs font-semibold'} role="status">

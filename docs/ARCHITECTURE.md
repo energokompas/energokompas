@@ -1,4 +1,4 @@
-# «Домашній енергокомпас» — Software Architecture Specification v5.3.1
+# «Домашній енергокомпас» — Software Architecture Specification v5.3.2
 
 ---
 
@@ -9,7 +9,7 @@
 3. **Pure Math Core Isolation:** `src/core/` has ZERO dependencies on React, Astro, DOM, `window`, `localStorage`, or system clock. Every function is pure, deterministic, and unit-tested under Vitest.
 4. **Zero Third-Party Runtime Bloat:** No Redux/Zustand, no `i18next`, no `dayjs`/`date-fns`, no icon packages, no web fonts. System font stack (`system-ui`, `tabular-nums`), native React `useReducer` + Context, flat typed TypeScript i18n dictionaries, inline SVG sprite (`<= 2 KB`), true `role="dialog" aria-modal="true"` overlays (`EmergencyCardDialog`, `#mobile-nav-drawer`), and sticky `10s` Undo toast on `#preset=` / `#s=`.
 5. **Two-Theme Adaptive Visual System:** Default **High-Contrast Light (`#f4f5f7`)** across every route + manual **Soft Dark (`#121212` / `#F1F5F9`)** toggle (CSS-only `:root:has(#css-theme-dark:checked)` on Zero-JS static pages, `aria-pressed` synced in `TopBar`), no guide count badges in UI/navigation.
-6. **Hard Offline & Size Discipline:** Total Workbox App Shell `precache` strictly **`<= 200 KB gzip`** (target `<= 150 KB gzip`, `v5.3.1`: **`<= 150 KB gzip`** across `11` entries by lazy-loading `EnergyEngineerSections`, `EmergencyCardDialog`, secondary tabs, `v2.*`, and splitting `src/styles/blog.css`). Secondary chunks and `/osbb` warm via `CacheFirst` runtime caches (`-v2`, purging legacy `-v1` caches on activate) on `navigator.serviceWorker.ready`. Blog guides, `.md` mirrors, print packs, and search index remain excluded from initial `precache` and cached via `StaleWhileRevalidate` + 1-click «Зберегти всі гайди офлайн». Hydrated client-only `uiMode` / `theme` / `fontScale` preferences transition cleanly from the static Light/Simple SSR shell.
+6. **Hard Offline & Size Discipline:** Total Workbox App Shell `precache` strictly **`<= 200 KB gzip`** (target `<= 150 KB gzip`, `v5.3.2`: **`<= 150 KB gzip`** across `13` entries by lazy-loading `EnergyEngineerSections`, `EmergencyCardDialog`, `FooterSettings`, secondary tabs, `v2.*`, and splitting `src/styles/blog.css`). Secondary chunks and `/osbb` warm via `CacheFirst` runtime caches (`-v2`, purging legacy `-v1` caches on activate) on `navigator.serviceWorker.ready`. Blog guides, `_astro/blog.*.css`, `.md` mirrors, print packs, and search index remain excluded from initial `precache` and cached via `StaleWhileRevalidate` + 1-click «Зберегти всі гайди офлайн». Hydrated client-only `uiMode` / `theme` / `fontScale` preferences transition cleanly from the static Light/Simple SSR shell.
 
 ---
 

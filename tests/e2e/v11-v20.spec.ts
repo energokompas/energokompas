@@ -354,4 +354,33 @@ test.describe('v1.1 & v2.0 Features, Print Card, Official Sources & Adaptive The
     await page.getByRole('button', { name: /Emergency Card/i }).click();
     await expect(page.getByRole('dialog').getByText(/1549 "STRUM"/)).toBeVisible();
   });
+
+  test('v5.3.2: localized EN water sources, guides-search 44px category pills & arrow, clean Article JSON-LD, 404 noindex', async ({
+    page,
+  }) => {
+    await page.goto('/en/', { waitUntil: 'networkidle' });
+    await page.getByRole('tab', { name: 'Reserves' }).click();
+    const enSourcesText = await page.getByRole('region', { name: /Official Government & Standards Sources/i }).innerText();
+    expect(enSourcesText).not.toMatch(/[А-Яа-яІіЇїЄєҐґ]/);
+    expect(enSourcesText).toContain('State Emergency Service of Ukraine');
+
+    await page.goto('/uk/guides/', { waitUntil: 'domcontentloaded' });
+    await page.fill('#blog-search-input', 'котел');
+    const searchCatPill = page.locator('#blog-search-results article a').first();
+    await expect(searchCatPill).toBeVisible();
+    const pillBox = await searchCatPill.boundingBox();
+    expect(pillBox!.height).toBeGreaterThanOrEqual(44);
+    await expect(page.locator('#blog-search-results')).toContainText('→');
+    expect(await page.locator('#blog-search-results').innerText()).not.toContain('->');
+
+    await page.goto('/uk/guides/comms-without-power-112/', { waitUntil: 'domcontentloaded' });
+    const ldRaw = await page.locator('script[type="application/ld+json"]').first().textContent();
+    const ld = JSON.parse(ldRaw ?? '{}');
+    const articleNode = (ld['@graph'] ?? []).find((n: { '@type'?: string }) => n['@type'] === 'Article');
+    expect(articleNode?.sameAs).toBeUndefined();
+    expect(articleNode?.citation?.length).toBeGreaterThan(0);
+
+    await page.goto('/404.html', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
+  });
 });

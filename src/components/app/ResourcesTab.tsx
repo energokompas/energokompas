@@ -952,7 +952,9 @@ export function ResourcesTab() {
               </p>
               <p className="fridge-emergency-num font-extrabold">101 · 102 · 103 · 104 · 112</p>
               <p className="whitespace-pre-line font-semibold">{dict.fridgeCardPhonesLabel}</p>
-              <p className="text-sm font-semibold">1549 «СТРУМ»</p>
+              <p className="text-sm font-semibold">
+                {dict.locale === 'en' ? '1549 "STRUM"' : '1549 «СТРУМ»'}
+              </p>
               <p className="text-sm">{dict.dsnsBody.split('\n')[0]}</p>
               <div className="flex items-center gap-3 pt-2">
                 <svg
@@ -961,7 +963,7 @@ export function ResourcesTab() {
                   width="76"
                   height="76"
                   role="img"
-                  aria-label="QR: https://energokompas.org/uk/"
+                  aria-label={`QR: https://energokompas.org/${dict.locale}/`}
                 >
                   <rect x="-2" y="-2" width="29" height="29" fill="#fff" />
                   <path
@@ -1767,38 +1769,69 @@ export function ResourcesTab() {
         </section>
       )}
 
-      {resSubtab === 'water' && (
-      <section className="surface-card space-y-2.5 p-5" aria-label={dict.officialSourcesTitle}>
-        <h2 className="text-base font-bold">{dict.officialSourcesTitle}</h2>
-        <ul className="list-disc space-y-1.5 pl-5 text-sm">
-          <li>
-            <a href="https://dsns.gov.ua" target="_blank" rel="noopener noreferrer nofollow">
-              ДСНС України (dsns.gov.ua) <span aria-hidden="true">↗</span>
-            </a>
-          </li>
-          <li>
-            <a
-              href="https://zakon.rada.gov.ua/laws/show/z0252-15"
-              target="_blank"
-              rel="noopener noreferrer nofollow"
-            >
-              Наказ МВС № 1417: Правила пожежної безпеки (zakon.rada.gov.ua){' '}
-              <span aria-hidden="true">↗</span>
-            </a>
-          </li>
-          <li>
-            <a href="https://moz.gov.ua" target="_blank" rel="noopener noreferrer nofollow">
-              МОЗ України / ДСанПіН 2.2.4-171-10 (moz.gov.ua) <span aria-hidden="true">↗</span>
-            </a>
-          </li>
-          <li>
-            <a href="https://www.fsis.usda.gov" target="_blank" rel="noopener noreferrer nofollow">
-              USDA / FDA Food Safety (4 / 24 / 48 h) <span aria-hidden="true">↗</span>
-            </a>
-          </li>
-        </ul>
-      </section>
-      )}
+      {resSubtab === 'water' && (() => {
+        const newTabLabel =
+          dict.locale === 'en'
+            ? 'opens in a new tab'
+            : dict.locale === 'ru'
+              ? 'открывается в новой вкладке'
+              : 'відкривається у новій вкладці';
+        const waterSources =
+          dict.locale === 'en'
+            ? [
+                { href: 'https://dsns.gov.ua', label: 'State Emergency Service of Ukraine (dsns.gov.ua)' },
+                {
+                  href: 'https://zakon.rada.gov.ua/laws/show/z0252-15',
+                  label: 'MIA Order No. 1417: Fire Safety Rules (zakon.rada.gov.ua)',
+                },
+                {
+                  href: 'https://moz.gov.ua',
+                  label: 'Ministry of Health / DSanPiN 2.2.4-171-10 (moz.gov.ua)',
+                },
+                { href: 'https://www.fsis.usda.gov', label: 'USDA / FDA Food Safety (4 / 24 / 48 h)' },
+              ]
+            : dict.locale === 'ru'
+              ? [
+                  { href: 'https://dsns.gov.ua', label: 'ГСЧС Украины (dsns.gov.ua)' },
+                  {
+                    href: 'https://zakon.rada.gov.ua/laws/show/z0252-15',
+                    label: 'Приказ МВД № 1417: Правила пожарной безопасности (zakon.rada.gov.ua)',
+                  },
+                  {
+                    href: 'https://moz.gov.ua',
+                    label: 'МОЗ Украины / ДСанПиН 2.2.4-171-10 (moz.gov.ua)',
+                  },
+                  { href: 'https://www.fsis.usda.gov', label: 'USDA / FDA Food Safety (4 / 24 / 48 ч)' },
+                ]
+              : [
+                  { href: 'https://dsns.gov.ua', label: 'ДСНС України (dsns.gov.ua)' },
+                  {
+                    href: 'https://zakon.rada.gov.ua/laws/show/z0252-15',
+                    label: 'Наказ МВС № 1417: Правила пожежної безпеки (zakon.rada.gov.ua)',
+                  },
+                  {
+                    href: 'https://moz.gov.ua',
+                    label: 'МОЗ України / ДСанПіН 2.2.4-171-10 (moz.gov.ua)',
+                  },
+                  { href: 'https://www.fsis.usda.gov', label: 'USDA / FDA Food Safety (4 / 24 / 48 год)' },
+                ];
+        return (
+          <section className="surface-card space-y-2.5 p-5" aria-label={dict.officialSourcesTitle}>
+            <h2 className="text-base font-bold">{dict.officialSourcesTitle}</h2>
+            <ul className="list-disc space-y-1.5 pl-5 text-sm">
+              {waterSources.map((src) => (
+                <li key={src.href}>
+                  <a href={src.href} target="_blank" rel="noopener noreferrer nofollow">
+                    <span>{src.label}</span>
+                    <span className="sr-only"> ({newTabLabel})</span>{' '}
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })()}
         </div>
       </div>
     </div>

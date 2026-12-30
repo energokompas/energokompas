@@ -72,17 +72,26 @@ const jsonLd = {
       url: `${SITE_URL}${canonicalPath}`,
       datePublished,
       dateModified,
-      author: {
-        '@type': 'Person',
-        name: MAINTAINER_NAME,
+      author: { '@id': `${SITE_URL}/#maintainer` },
+      publisher: { '@id': `${SITE_URL}/#maintainer` },
+      isPartOf: {
+        '@type': 'WebSite',
+        '@id': `${SITE_URL}/${lang}/#website`,
+        name: dict.siteName,
+        url: `${SITE_URL}/${lang}/`,
       },
-      sameAs: entry.data.sources.map((src) => src.url),
       citation: entry.data.sources.map((src) => ({
         '@type': 'CreativeWork',
         name: src.label,
         url: src.url,
       })),
       license: 'https://www.apache.org/licenses/LICENSE-2.0',
+    },
+    {
+      '@type': 'Person',
+      '@id': `${SITE_URL}/#maintainer`,
+      name: MAINTAINER_NAME,
+      sameAs: ['https://github.com/energokompas/energokompas'],
     },
     {
       '@type': 'BreadcrumbList',

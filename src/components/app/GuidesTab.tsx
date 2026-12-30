@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BLOG_CATEGORIES } from '../../core/blog/categories.js';
+import { BLOG_CATEGORIES, BLOG_PAGE_SIZE } from '../../core/blog/categories.js';
 import { CACHE_NAMES } from '../../core/config/caches.js';
 import { useApp, type GuideCardMeta } from './stateContext.js';
 
@@ -50,23 +50,46 @@ export function GuidesTab() {
         window.caches.open(CACHE_NAMES.guidesSvg),
         window.caches.open(CACHE_NAMES.staticPages),
       ]);
+      const totalPages = Math.max(1, Math.ceil(guides.length / BLOG_PAGE_SIZE));
+      const paginatedUrls = Array.from(
+        { length: Math.max(0, totalPages - 1) },
+        (_, i) => `/${dict.locale}/guides/page/${i + 2}/`,
+      );
+      const cssHrefs = new Set<string>();
       // Ensure blog index, search script, category pages, pagination & guides-meta.json are cached for offline switching
       await Promise.all(
         [
           `/${dict.locale}/guides-meta.json`,
           `/${dict.locale}/guides/`,
           '/guides-search.js',
-          `/${dict.locale}/guides/page/2/`,
-          `/${dict.locale}/guides/page/3/`,
+          ...paginatedUrls,
           ...BLOG_CATEGORIES.map((c) => `/${dict.locale}/guides/category/${c.slug}/`),
         ].map(async (url) => {
           try {
             const resp = await fetch(url, { credentials: 'same-origin' });
             if (resp.ok) {
+              if (url === `/${dict.locale}/guides/`) {
+                const htmlText = await resp.clone().text();
+                for (const m of htmlText.matchAll(/href=["'](\/_astro\/[^"']+\.css)["']/g)) {
+                  if (m[1]) cssHrefs.add(m[1]);
+                }
+              }
               await guidesCache.put(url, resp.clone());
             }
           } catch {
             // Ignore if already offline
+          }
+        }),
+      );
+      await Promise.all(
+        [...cssHrefs].map(async (cssUrl) => {
+          try {
+            const cssResp = await fetch(cssUrl, { credentials: 'same-origin' });
+            if (cssResp.ok) {
+              await guidesCache.put(cssUrl, cssResp.clone());
+            }
+          } catch {
+            // Ignore CSS warm errors when offline
           }
         }),
       );

@@ -32,6 +32,7 @@ const routeSuffix = `/guides/page/${page}/`;
 const canonicalPath = `/${lang}${routeSuffix}`;
 const prevHref = page <= 2 ? `/${lang}/guides/` : `/${lang}/guides/page/${page - 1}/`;
 const nextHref = page < totalPages ? `/${lang}/guides/page/${page + 1}/` : undefined;
+const pageDesc = `${dict.guidesSubtitle} (${dict.blogPageLabel} ${page}/${totalPages})`;
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -40,7 +41,7 @@ const jsonLd = {
       '@type': 'CollectionPage',
       '@id': `${SITE_URL}${canonicalPath}#collection`,
       name: `${dict.guidesTitle} | ${dict.blogPageLabel} ${page}`,
-      description: dict.guidesSubtitle,
+      description: pageDesc,
       inLanguage: dict.htmlLang,
       url: `${SITE_URL}${canonicalPath}`,
       license: 'https://www.apache.org/licenses/LICENSE-2.0',
@@ -69,7 +70,7 @@ const jsonLd = {
 <BaseLayout
   dict={dict}
   title={`${dict.guidesTitle} (${dict.blogPageLabel} ${page}) | ${dict.siteName}`}
-  description={dict.guidesSubtitle}
+  description={pageDesc}
   canonicalPath={canonicalPath}
   routeSuffix={routeSuffix}
   prevHref={prevHref}

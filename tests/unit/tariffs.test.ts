@@ -206,8 +206,9 @@ describe('Module B — Electricity Tariffs & Synergy (Golden Contracts B1–B5)'
       expect(Number(cliff.singleZoneUah.toFixed(2))).toBe(9072.0);
       expect(cliff.prefRatio).toBe(0);
 
-      expect(isProgramExpired('svitlodim_2026_deadline', '2026-12-29')).toBe(false);
-      expect(isProgramExpired('svitlodim_2026_deadline', '2026-12-30')).toBe(true);
+      expect(isProgramExpired('svitlodim_2026_deadline', '2026-12-30')).toBe(false);
+      expect(isProgramExpired('svitlodim_2026_deadline', '2027-01-15')).toBe(false);
+      expect(isProgramExpired('svitlodim_2026_deadline', '2028-01-01')).toBe(true);
       expect(isProgramExpired('dtek_veteran_discount', '2027-01-01')).toBe(true);
     });
   });

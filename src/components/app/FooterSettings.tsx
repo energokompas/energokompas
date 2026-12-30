@@ -18,6 +18,7 @@ export function FooterSettings() {
   const [clearCacheToo, setClearCacheToo] = useState(false);
   const [storageUsageLabel, setStorageUsageLabel] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
+  const [snapshotFallbackUrl, setSnapshotFallbackUrl] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const panelRef = useRef<HTMLElement | null>(null);
   const estTimerRef = useRef<number | null>(null);
@@ -143,7 +144,14 @@ export function FooterSettings() {
       // Ignore storage access errors
     }
     if (clearCacheToo && typeof window !== 'undefined' && 'caches' in window) {
-      await Promise.allSettled(ALL_RUNTIME_CACHE_NAMES.map((name) => window.caches.delete(name)));
+      try {
+        const allKeys = await window.caches.keys();
+        const ekCaches = allKeys.filter((k) => k.startsWith('energokompas-'));
+        const targets = ekCaches.length > 0 ? ekCaches : ALL_RUNTIME_CACHE_NAMES;
+        await Promise.allSettled(targets.map((name) => window.caches.delete(name)));
+      } catch {
+        await Promise.allSettled(ALL_RUNTIME_CACHE_NAMES.map((name) => window.caches.delete(name)));
+      }
     }
     dispatch({ type: 'RESET_ALL', todayIso: getTodayIsoLocal() });
     setConfirmClear(false);
@@ -219,9 +227,20 @@ export function FooterSettings() {
                 onClick={() => {
                   const url = `${window.location.origin}${window.location.pathname}${encodeSnapshotHash(state)}`;
                   if (navigator.clipboard?.writeText) {
-                    void navigator.clipboard.writeText(url);
+                    void navigator.clipboard
+                      .writeText(url)
+                      .then(() => {
+                        setSnapshotFallbackUrl(null);
+                        setFeedback({ kind: 'ok', text: dict.snapshotCopiedNote });
+                      })
+                      .catch(() => {
+                        setFeedback(null);
+                        setSnapshotFallbackUrl(url);
+                      });
+                  } else {
+                    setFeedback(null);
+                    setSnapshotFallbackUrl(url);
                   }
-                  setFeedback({ kind: 'ok', text: dict.snapshotCopiedNote });
                 }}
                 className="btn-secondary text-sm"
               >
@@ -281,6 +300,17 @@ export function FooterSettings() {
                 </div>
               )}
             </div>
+
+            {snapshotFallbackUrl && (
+              <input
+                type="text"
+                readOnly
+                value={snapshotFallbackUrl}
+                onFocus={(ev) => ev.currentTarget.select()}
+                aria-label={dict.copySnapshotBtn}
+                className="field-input h-10 text-xs"
+              />
+            )}
 
             {feedback && (
               <p

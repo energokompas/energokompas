@@ -1,10 +1,8 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { BLOG_CATEGORIES, BLOG_PAGE_SIZE } from '../core/blog/categories.js';
-import { SITE_URL } from '../core/config/site.js';
+import { SITE_URL, STATIC_LASTMOD } from '../core/config/site.js';
 import { SUPPORTED_LOCALES } from '../core/i18n/index.js';
-
-const STATIC_LASTMOD = '2026-12-20';
 
 export const GET: APIRoute = async () => {
   const entries = await getCollection('guides');

@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { BLOG_CATEGORIES } from '../core/blog/categories.js';
-import { MAINTAINER_NAME, SITE_URL } from '../core/config/site.js';
+import { APP_VERSION, MAINTAINER_NAME, SITE_URL } from '../core/config/site.js';
 
 export const GET: APIRoute = async () => {
   const guides = await getCollection('guides', (e) => e.data.locale === 'uk');
@@ -20,7 +20,7 @@ export const GET: APIRoute = async () => {
 
   const body = `# Домашній енергокомпас (Home Energy Compass)
 
-> 100% client-side, offline-first static PWA & evergreen educational simulator (v5.3, Apache-2.0, AS IS) for residents of Ukraine. Zero backend, zero telemetry, zero ads, zero OPSEC/geo data. Maintainer: ${MAINTAINER_NAME} (Spain / EU) · Repository: https://github.com/energokompas/energokompas
+> 100% client-side, offline-first static PWA & evergreen educational simulator (v${APP_VERSION}, Apache-2.0, AS IS) for residents of Ukraine. Zero backend, zero telemetry, zero ads, zero OPSEC/geo data. Maintainer: ${MAINTAINER_NAME} (Spain / EU) · Repository: https://github.com/energokompas/energokompas
 
 ## Interactive Simulator (Offline App Shell)
 - [Ukrainian (Primary)](${SITE_URL}/uk/)

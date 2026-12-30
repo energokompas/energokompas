@@ -729,6 +729,14 @@ export interface TranslationDict {
   readonly guidesRelatedTitle: string;
   readonly blogNoscriptSearch: string;
   readonly blogSearchResultsTitle: string;
+  readonly clusterOsbbDesc: string;
+  readonly clusterBoilerDesc: string;
+  readonly clusterWaterDesc: string;
+  readonly clusterTariffDesc: string;
+  readonly cluster60plusDesc: string;
+  readonly clusterGeneratorDesc: string;
+  readonly clusterSolarDesc: string;
+  readonly footerNavLabel: string;
   readonly genBurnCostShortLabel: string;
   readonly genHoursPerTankLabel: string;
   readonly tapWaterTimerZeroVolHint: string;
@@ -740,6 +748,15 @@ export type StaticOnlyKeys =
   | 'siteTagline'
   | 'skipToContent'
   | 'themeLabel'
+  | 'tabGuides'
+  | 'presetAppliedBanner'
+  | 'osbbTitle'
+  | 'osbbSubtitle'
+  | 'resMoreToolsAccordionTitle'
+  | 'seniorCardAllModesBtn'
+  | 'guidesTitle'
+  | 'guidesSubtitle'
+  | 'guidesOpenCta'
   | 'guidesCalcPresetCta'
   | 'guidesBackToApp'
   | 'guidesSourcesTitle'
@@ -828,7 +845,15 @@ export type StaticOnlyKeys =
   | 'guidesLastReviewedLabel'
   | 'guidesRelatedTitle'
   | 'blogNoscriptSearch'
-  | 'blogSearchResultsTitle';
+  | 'blogSearchResultsTitle'
+  | 'clusterOsbbDesc'
+  | 'clusterBoilerDesc'
+  | 'clusterWaterDesc'
+  | 'clusterTariffDesc'
+  | 'cluster60plusDesc'
+  | 'clusterGeneratorDesc'
+  | 'clusterSolarDesc'
+  | 'footerNavLabel';
 
 export type AppDict = Omit<TranslationDict, StaticOnlyKeys>;
 

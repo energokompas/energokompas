@@ -1,6 +1,6 @@
 import type { BatteryChemistry } from '../energy/types.js';
 import type { WaterPreset } from '../resources/types.js';
-import type { AppStateV1, FontScale, UiMode } from './schema.js';
+import { STATE_BOUNDS, type AppStateV1, type FontScale, type UiMode } from './schema.js';
 
 const CHEM_LIST: readonly BatteryChemistry[] = ['LiFePO4', 'NMC', 'AGM'];
 const WATER_PRESET_LIST: readonly WaterPreset[] = ['kmu_261', 'household_min'];
@@ -25,17 +25,22 @@ export function encodeSnapshotHash(state: AppStateV1): string {
   const uiModeIdx = Math.max(0, UI_MODE_LIST.indexOf(state.uiMode));
   const fontScaleIdx = Math.max(0, FONT_SCALE_LIST.indexOf(state.fontScale));
   const parts = [
-    clampNum(state.energy.capacityWh, 10, 100_000, 0),
+    clampNum(state.energy.capacityWh, STATE_BOUNDS.capacityWh[0], STATE_BOUNDS.capacityWh[1], 0),
     chemIdx,
-    clampNum(state.energy.dod, 0.1, 1.0, 2),
-    clampNum(state.energy.soh, 0.3, 1.0, 2),
-    clampNum(state.energy.acEff, 0.5, 1.0, 2),
-    clampNum(state.energy.acLoadW, 0, 20_000, 0),
-    clampNum(state.energy.onHours, 0, 24, 1),
-    clampNum(state.energy.offHours, 0, 24, 1),
-    clampNum(state.resources.adults, 0, 20, 0),
-    clampNum(state.resources.childrenAndNursing, 0, 20, 0),
-    clampNum(state.resources.ambientTempC, -30, 55, 0),
+    clampNum(state.energy.dod, STATE_BOUNDS.dod[0], STATE_BOUNDS.dod[1], 2),
+    clampNum(state.energy.soh, STATE_BOUNDS.soh[0], STATE_BOUNDS.soh[1], 2),
+    clampNum(state.energy.acEff, STATE_BOUNDS.acEff[0], STATE_BOUNDS.acEff[1], 2),
+    clampNum(state.energy.acLoadW, STATE_BOUNDS.acLoadW[0], STATE_BOUNDS.acLoadW[1], 0),
+    clampNum(state.energy.onHours, STATE_BOUNDS.onHoursSnap[0], STATE_BOUNDS.onHoursSnap[1], 1),
+    clampNum(state.energy.offHours, STATE_BOUNDS.offHoursSnap[0], STATE_BOUNDS.offHoursSnap[1], 1),
+    clampNum(state.resources.adults, STATE_BOUNDS.adultsSnap[0], STATE_BOUNDS.adultsSnap[1], 0),
+    clampNum(
+      state.resources.childrenAndNursing,
+      STATE_BOUNDS.childrenSnap[0],
+      STATE_BOUNDS.childrenSnap[1],
+      0,
+    ),
+    clampNum(state.resources.ambientTempC, STATE_BOUNDS.ambientTempC[0], STATE_BOUNDS.ambientTempC[1], 0),
     presetIdx,
     uiModeIdx,
     fontScaleIdx,
@@ -102,20 +107,29 @@ export function decodeSnapshotHash(hash: string, baseState: AppStateV1): AppStat
     fontScale,
     energy: {
       ...baseState.energy,
-      capacityWh: clampNum(capacityWh, 10, 100_000, 0),
+      capacityWh: clampNum(capacityWh, STATE_BOUNDS.capacityWh[0], STATE_BOUNDS.capacityWh[1], 0),
       chemistry,
-      dod: clampNum(dod, 0.1, 1.0, 2),
-      soh: clampNum(soh, 0.3, 1.0, 2),
-      acEff: clampNum(invEff, 0.5, 1.0, 2),
-      acLoadW: clampNum(loadW, 0, 20_000, 0),
-      onHours: clampNum(onHours, 0, 24, 1),
-      offHours: clampNum(offHours, 0, 24, 1),
+      dod: clampNum(dod, STATE_BOUNDS.dod[0], STATE_BOUNDS.dod[1], 2),
+      soh: clampNum(soh, STATE_BOUNDS.soh[0], STATE_BOUNDS.soh[1], 2),
+      acEff: clampNum(invEff, STATE_BOUNDS.acEff[0], STATE_BOUNDS.acEff[1], 2),
+      acLoadW: clampNum(loadW, STATE_BOUNDS.acLoadW[0], STATE_BOUNDS.acLoadW[1], 0),
+      onHours: clampNum(onHours, STATE_BOUNDS.onHoursSnap[0], STATE_BOUNDS.onHoursSnap[1], 1),
+      offHours: clampNum(offHours, STATE_BOUNDS.offHoursSnap[0], STATE_BOUNDS.offHoursSnap[1], 1),
     },
     resources: {
       ...baseState.resources,
-      adults: Math.round(clampNum(adults, 0, 20, 0)),
-      childrenAndNursing: Math.round(clampNum(childrenAndNursing, 0, 20, 0)),
-      ambientTempC: Math.round(clampNum(ambientTempC, -30, 55, 0)),
+      adults: Math.round(clampNum(adults, STATE_BOUNDS.adultsSnap[0], STATE_BOUNDS.adultsSnap[1], 0)),
+      childrenAndNursing: Math.round(
+        clampNum(
+          childrenAndNursing,
+          STATE_BOUNDS.childrenSnap[0],
+          STATE_BOUNDS.childrenSnap[1],
+          0,
+        ),
+      ),
+      ambientTempC: Math.round(
+        clampNum(ambientTempC, STATE_BOUNDS.ambientTempC[0], STATE_BOUNDS.ambientTempC[1], 0),
+      ),
       waterPreset,
     },
   };

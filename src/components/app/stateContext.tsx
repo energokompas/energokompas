@@ -353,7 +353,7 @@ export function AppProvider({ dict, children }: AppProviderProps) {
         return;
       }
       const nextHash = window.location.hash;
-      const testSnap = decodeSnapshotHash(nextHash, base);
+      const testSnap = decodeSnapshotHash(nextHash, latestStateRef.current);
       if (testSnap) {
         setUndoSnapshot(latestStateRef.current);
         dispatch({ type: 'APPLY_SNAPSHOT_HASH', hash: nextHash });
