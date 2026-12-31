@@ -1,4 +1,4 @@
-# Домашній енергокомпас / Home Energy Compass (`v5.3.2`)
+# Домашній енергокомпас / Home Energy Compass (`v5.4.0`)
 
 **100% client-side, offline-first static PWA & evergreen magazine blog (`AS IS`, Apache-2.0 FOSS) for residents of Ukraine (`https://energokompas.org`).**
 
@@ -6,12 +6,12 @@
 
 ---
 
-## Key Capabilities (`v5.3.2`)
+## Key Capabilities (`v5.4.0`)
 
 1. **Energy & Connectivity (`Енергія` / `Энергия` / `Energy`):**
    - Portable power station & battery (`LiFePO4`, `NMC`, `AGM`) usable energy (`Wh`) with piecewise temperature derating (`-20 °C … +40 °C`), Peukert `AGM` factor, and `<= 0 °C` cold-charge lockout alert.
-   - Human-readable runtime (`hours + minutes` alongside exact decimal hours) comparing **230 V AC inverter** vs **direct 12 V DC** router/xPON power, plus 1-tap `300 / 1000 / 1500 / 5000 Wh` household presets and integrated drinking-water vital in the desktop Hero KPI.
-   - Powerbank `mAh → Wh` & `USB-C PD` converter, Inverter Continuous & Startup Surge verifier, Energy Recovery Balance (`ERB%`) + portable solar (`Voc` cold check) + hybrid generator-to-station cycles, `9V/12V` USB-C PD / USB-A Boost Cable Wizard (`DCV` multimeter check), Gas Boiler checklist, 5-minute power-return surge timer, Family `60+` Viber/Telegram `#s=v1/...` Zero-Markdown card, and DSNS electrical safety memo.
+   - Human-readable runtime (`hours + minutes` alongside exact decimal hours) comparing **230 V AC inverter**, **direct 12 V DC** (`equal-load` efficiency comparison), and **Combined simultaneous AC + DC** load (`dcIdleW = 4 W` station default), plus **Device Class Proxy** buttons, collapsible first-visit `QuickSetupWizard`, and `300 / 1000 / 1500 / 5000 Wh` household presets.
+   - Unified Powerbank `mAh → Wh` + `USB-C PD` + `9V/12V` Cable Wizard (`DCV` multimeter check), Inverter Continuous & Startup Surge verifier, Energy Recovery Balance (`ERB%`) with plain verdict & load sync + portable solar (`Voc` cold check) + hybrid generator-to-station cycles, Gas Boiler checklist, 5-minute power-return surge timer, upgraded Emergency Card (`4`-card summary + built-in timers), Family `60+` `#s=v2/...` Zero-Markdown card, and DSNS electrical safety memo.
 2. **Electricity Tariffs (`Тарифи` / `Тарифы` / `Tariffs`):**
    - Reference rates per CMU Resolution No. 1245 (valid through `2027-04-30` via `programs.ts`, plus post-`2027-04-30` user scenario modeling and custom rate override).
    - **Single-number receipt mode** (with deterministic night-share estimator) or **exact 3-zone meter split** (`Peak / Half-Peak / Night`), winter electric heating (`<= 2000 kWh`), `1 / 2 / 3`-zone comparison, `N > 5P` check, 2-zone meter payback presets, and Battery Wear vs Night Recharge synergy calculator.
@@ -32,7 +32,7 @@
 - **Strict OPSEC & Safety Boundaries:** By design, contains zero outage/shelter/well maps, zero city/address/queue inputs, zero geolocation, zero 230 V panel wiring schematics, zero medication lists/dosages, and zero brand/commercial endorsements.
 - **Hardened Static Delivery (`dist/_headers`):** Postbuild `sha256` CSP hashes for inline scripts and styles (`default-src 'none'`, zero `'unsafe-inline'`, zero `'unsafe-eval'`), strict `Permissions-Policy`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, `Strict-Transport-Security: max-age=31536000; includeSubDomains`, `Cache-Control: no-cache` on `/sw.js`, and mandatory `rel="noopener noreferrer nofollow"` on all external links.
 - **Hard Performance & Accessibility Gates:**
-  - Direct `workbox-build` App Shell `precache` strictly `<= 200.00 KB gzip` (`<= 150 KB` soft target in `v5.3.2`; `/guides/**`, secondary tabs, and `blog.css` excluded and cached cleanly on runtime `-v2` caches with automatic `-v1` cleanup and offline `blog.css` capture).
+  - Direct `workbox-build` App Shell `precache` strictly `<= 200.00 KB gzip` (`<= 145 KB` in `v5.4.0` via lazy split of `TariffsDict`/`ResourcesDict` and `QuickSetupWizard`; `/guides/**`, secondary tabs, and `blog.css` excluded and cached cleanly on runtime `-v2` caches with automatic `-v1` cleanup and offline `blog.css` capture).
   - Static compliance, print, category, pagination & guide pages (`/`, `/404.html`, `/[lang]/privacy/`, `/[lang]/about/`, `/[lang]/print-pack/`, `/[lang]/guides/[slug]/`, `/[lang]/guides/category/*`, `/[lang]/guides/page/*`) ship literally **`0 KB JS`**.
   - **High-Contrast Light (`#f4f5f7`)** default everywhere + manual **Soft Dark (`#121212` / `#F1F5F9`)** toggle, `prefers-reduced-motion`, WCAG 2.2 AA / ДСТУ EN 301 549:2022 (`>= 4.5:1` contrast, `>= 48×48 px` tap targets).
 

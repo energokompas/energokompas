@@ -1,24 +1,40 @@
+import {
+  evaluatePowerbankPdCompatibility,
+  type calculatePowerbankWh,
+  type checkCableCompatibility,
+} from '../../core/energy/index.js';
 import type {
   BarrelPlugType,
   CableIssueCode,
   CableSourceType,
   DcPolarity,
 } from '../../core/energy/types.js';
-import type { checkCableCompatibility } from '../../core/energy/index.js';
 import { FormulaDetails } from './FormulaDetails.js';
 import { NumericInput } from './NumericInput.js';
 import { SmartAccordion } from './SmartAccordion.js';
 import { useApp } from './stateContext.js';
 
 export function EnergyCableBoilerSection({
+  pb,
   cable,
   openCableSeq,
 }: {
+  readonly pb: ReturnType<typeof calculatePowerbankWh>;
   readonly cable: ReturnType<typeof checkCableCompatibility>;
   readonly openCableSeq: number;
 }) {
   const { state, dispatch, dict, lastPresetId } = useApp();
   const e = state.energy;
+  const whUnit = dict.whUnit;
+
+  const pdCheck = evaluatePowerbankPdCompatibility({
+    powerbankMah: state.v2.pdMah,
+    maxPortW: state.v2.pdMaxW,
+    supports20vPd: state.v2.pd20v,
+    supports12vPdo: state.v2.pd12v,
+    targetLaptopW: state.v2.pdLaptopW,
+    targetRouterW: state.v2.pdRouterW,
+  });
 
   const cableIssueText = (code: CableIssueCode): string => {
     switch (code) {
@@ -41,7 +57,7 @@ export function EnergyCableBoilerSection({
 
   return (
     <>
-      {/* Accordion 6: Cable Compatibility Wizard */}
+      {/* Accordion 3: Unified Powerbank Wh + USB-C PD + Router Cable Master */}
       <SmartAccordion
         id="acc-cable"
         autoOpen={lastPresetId === 'cable-pd-check' || cable.status === 'INCOMPATIBLE'}
@@ -50,23 +66,26 @@ export function EnergyCableBoilerSection({
         <summary className="accordion-summary accordion-summary-pill">
           <div className="flex min-w-0 items-start gap-3 sm:items-center">
             <span className="step-badge" aria-hidden="true">
-              6
+              3
             </span>
             <div className="min-w-0 flex-1 space-y-0.5">
-              <div className="font-bold leading-snug">{dict.cableTitle}</div>
-              <div className="text-xs leading-relaxed text-muted">{dict.cableSubtitle}</div>
+              <div className="font-bold leading-snug">{dict.powerbankUnifiedTitle}</div>
+              <div className="text-xs leading-relaxed text-muted">
+                {dict.powerbankUnifiedSubtitle}
+              </div>
             </div>
           </div>
           <div className="col-start-1 pl-11 sm:col-auto sm:pl-0">
             <span
               className={
                 cable.status === 'INCOMPATIBLE'
-                  ? 'status-pill-danger'
+                  ? 'status-pill-danger tabular-nums'
                   : cable.status === 'WARNING'
-                    ? 'status-pill-warn'
-                    : 'status-pill-ok'
+                    ? 'status-pill-warn tabular-nums'
+                    : 'status-pill-ok tabular-nums'
               }
             >
+              {pb.conservativeWh.toFixed(0)} - {pb.realisticWh.toFixed(0)} {whUnit} ·{' '}
               {cable.status === 'INCOMPATIBLE'
                 ? dict.statusIncompatible
                 : cable.status === 'WARNING'
@@ -82,10 +101,209 @@ export function EnergyCableBoilerSection({
           </span>
         </summary>
 
-        <div className="accordion-body space-y-4">
-          <div className="alert-warn text-sm font-semibold" role="note">
-            {dict.cableMultimeterAlert}
+        <div className="accordion-body space-y-6">
+          {/* Sub-block 1: mAh -> Wh */}
+          <div className="space-y-3 border-b border-[var(--border-subtle)] pb-5">
+            <h3 className="text-sm font-bold text-[var(--text-primary)]">
+              {dict.powerbankStep1Label}
+            </h3>
+            <div className="grid items-end gap-3 sm:grid-cols-4">
+              <div>
+                <label htmlFor="pb-mah" className="mb-1 block text-xs font-semibold text-muted">
+                  {dict.powerbankMahLabel}
+                </label>
+                <NumericInput
+                  id="pb-mah"
+                  min={1000}
+                  max={100000}
+                  step={500}
+                  value={e.powerbankMah}
+                  onChange={(powerbankMah) =>
+                    dispatch({ type: 'PATCH_ENERGY', patch: { powerbankMah } })
+                  }
+                />
+              </div>
+              <div>
+                <label htmlFor="pb-v" className="mb-1 block text-xs font-semibold text-muted">
+                  {dict.powerbankCellVLabel}
+                </label>
+                <NumericInput
+                  id="pb-v"
+                  min={3.2}
+                  max={3.85}
+                  step={0.05}
+                  value={e.powerbankCellV}
+                  onChange={(powerbankCellV) =>
+                    dispatch({ type: 'PATCH_ENERGY', patch: { powerbankCellV } })
+                  }
+                />
+              </div>
+              <div>
+                <label htmlFor="pb-eff" className="mb-1 block text-xs font-semibold text-muted">
+                  {dict.powerbankEffLabel}
+                </label>
+                <NumericInput
+                  id="pb-eff"
+                  min={0.65}
+                  max={0.95}
+                  step={0.01}
+                  value={e.powerbankEff}
+                  onChange={(powerbankEff) =>
+                    dispatch({ type: 'PATCH_ENERGY', patch: { powerbankEff } })
+                  }
+                />
+              </div>
+              <div>
+                <label htmlFor="pb-soh" className="mb-1 block text-xs font-semibold text-muted">
+                  {dict.powerbankSohLabel}
+                </label>
+                <NumericInput
+                  id="pb-soh"
+                  min={0.5}
+                  max={1}
+                  step={0.01}
+                  value={e.powerbankSoh}
+                  onChange={(powerbankSoh) =>
+                    dispatch({ type: 'PATCH_ENERGY', patch: { powerbankSoh } })
+                  }
+                />
+              </div>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="metric-hero">
+                <div className="text-xs text-muted">{dict.powerbankNominalLabel}</div>
+                <div className="text-xl font-extrabold tabular-nums">
+                  {pb.nominalWh.toFixed(2)} {whUnit}
+                </div>
+              </div>
+              <div className="metric-hero-accent">
+                <div className="text-xs font-semibold text-[var(--accent-primary)]">
+                  {dict.powerbankUsableLabel}
+                </div>
+                <div className="text-xl font-extrabold tabular-nums">
+                  {pb.conservativeWh.toFixed(2)} - {pb.realisticWh.toFixed(2)} {whUnit}
+                </div>
+              </div>
+            </div>
+
+            <FormulaDetails summary={dict.formulaToggleLabel}>
+              <p>
+                <code>nominalWh = (mAh × V_cell) / 1000</code>;{' '}
+                <code>realisticWh = nominalWh × eff × SoH × kT(NMC, {e.tempC}°C)</code>
+              </p>
+            </FormulaDetails>
           </div>
+
+          {/* Sub-block 2: USB-C PD / QC */}
+          <div className="space-y-3 border-b border-[var(--border-subtle)] pb-5">
+            <h3 className="text-sm font-bold text-[var(--text-primary)]">
+              {dict.powerbankStep2Label}
+            </h3>
+            <div className="grid gap-3 sm:grid-cols-4">
+              <div>
+                <label htmlFor="pd-mah" className="mb-1 block text-xs font-semibold text-muted">
+                  {dict.pdMahLabel}
+                </label>
+                <NumericInput
+                  id="pd-mah"
+                  min={2000}
+                  max={100000}
+                  step={1000}
+                  value={state.v2.pdMah}
+                  onChange={(pdMah) => dispatch({ type: 'PATCH_V2', patch: { pdMah } })}
+                />
+              </div>
+              <div>
+                <label htmlFor="pd-maxw" className="mb-1 block text-xs font-semibold text-muted">
+                  {dict.pdMaxWLabel}
+                </label>
+                <NumericInput
+                  id="pd-maxw"
+                  min={5}
+                  max={240}
+                  step={5}
+                  value={state.v2.pdMaxW}
+                  onChange={(pdMaxW) => dispatch({ type: 'PATCH_V2', patch: { pdMaxW } })}
+                />
+              </div>
+              <div>
+                <label htmlFor="pd-lapw" className="mb-1 block text-xs font-semibold text-muted">
+                  {dict.pdLaptopWLabel}
+                </label>
+                <NumericInput
+                  id="pd-lapw"
+                  min={10}
+                  max={140}
+                  step={5}
+                  value={state.v2.pdLaptopW}
+                  onChange={(pdLaptopW) => dispatch({ type: 'PATCH_V2', patch: { pdLaptopW } })}
+                />
+              </div>
+              <div>
+                <label htmlFor="pd-rtw" className="mb-1 block text-xs font-semibold text-muted">
+                  {dict.pdRouterWLabel}
+                </label>
+                <NumericInput
+                  id="pd-rtw"
+                  min={3}
+                  max={36}
+                  step={1}
+                  value={state.v2.pdRouterW}
+                  onChange={(pdRouterW) => dispatch({ type: 'PATCH_V2', patch: { pdRouterW } })}
+                />
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-4">
+              <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-xs font-semibold">
+                <input
+                  type="checkbox"
+                  checked={state.v2.pd20v}
+                  onChange={(ev) =>
+                    dispatch({ type: 'PATCH_V2', patch: { pd20v: ev.target.checked } })
+                  }
+                  className="h-5 w-5"
+                />
+                <span>{dict.pd20vLabel}</span>
+              </label>
+              <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-xs font-semibold">
+                <input
+                  type="checkbox"
+                  checked={state.v2.pd12v}
+                  onChange={(ev) =>
+                    dispatch({ type: 'PATCH_V2', patch: { pd12v: ev.target.checked } })
+                  }
+                  className="h-5 w-5"
+                />
+                <span>{dict.pd12vLabel}</span>
+              </label>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className={pdCheck.laptopCompatible ? 'alert-ok text-xs' : 'alert-warn text-xs'}>
+                <strong>{dict.pdLaptopWLabel}:</strong>{' '}
+                {pdCheck.laptopCompatible ? dict.pdOkLabel : dict.pdNoLabel}
+                {pdCheck.laptopRuntimeHours !== null
+                  ? ` (~${pdCheck.laptopRuntimeHours.toFixed(1)} ${dict.bottleneckUnitHours})`
+                  : ''}
+              </div>
+              <div className={pdCheck.routerCompatible ? 'alert-ok text-xs' : 'alert-warn text-xs'}>
+                <strong>{dict.pdRouterWLabel}:</strong>{' '}
+                {pdCheck.routerCompatible ? dict.pdOkLabel : dict.pdNoLabel}
+                {pdCheck.routerRuntimeHours !== null
+                  ? ` (~${pdCheck.routerRuntimeHours.toFixed(1)} ${dict.bottleneckUnitHours})`
+                  : ''}
+              </div>
+            </div>
+          </div>
+
+          {/* Sub-block 3: 9/12 V Cable Compatibility */}
+          <div className="space-y-4">
+            <h3 className="text-sm font-bold text-[var(--text-primary)]">
+              {dict.powerbankStep3Label}
+            </h3>
+            <div className="alert-warn text-sm font-semibold" role="note">
+              {dict.cableMultimeterAlert}
+            </div>
 
           <div className="grid items-end gap-3 sm:grid-cols-3">
             <div>
@@ -330,31 +548,7 @@ export function EnergyCableBoilerSection({
               {cable.requiredW.toFixed(2)} {dict.wattsUnit}.
             </p>
           </FormulaDetails>
-        </div>
-      </SmartAccordion>
-
-      {/* Accordion 7: Gas Boiler Reference Checklist */}
-      <SmartAccordion>
-        <summary className="accordion-summary">
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="step-badge" aria-hidden="true">
-              7
-            </span>
-            <div className="min-w-0 flex-1 font-bold leading-snug">
-              {dict.boilerChecklistTitle}
-            </div>
           </div>
-          <span className="accordion-chevron" aria-hidden="true">
-            ▾
-          </span>
-        </summary>
-        <div className="accordion-body">
-          <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed">
-            <li>{dict.boilerItemSine}</li>
-            <li>{dict.boilerItemNeutral}</li>
-            <li>{dict.boilerItemSurge}</li>
-            <li className="font-semibold text-[var(--warn-text)]">{dict.boilerItGridNote}</li>
-          </ul>
         </div>
       </SmartAccordion>
     </>

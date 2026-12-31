@@ -99,120 +99,7 @@ export function EnergyEngineerSections({
         <p className="text-xs text-muted">{dict.advancedToolsHint}</p>
       </div>
 
-      {/* Accordion 3: Powerbank mAh -> Wh */}
-      <SmartAccordion>
-        <summary className="accordion-summary accordion-summary-pill">
-          <div className="flex min-w-0 items-start gap-3 sm:items-center">
-            <span className="step-badge" aria-hidden="true">
-              3
-            </span>
-            <div className="min-w-0 flex-1 space-y-0.5">
-              <div className="font-bold leading-snug">{dict.powerbankTitle}</div>
-              <div className="text-xs leading-relaxed text-muted">{dict.powerbankSubtitle}</div>
-            </div>
-          </div>
-          <div className="col-start-1 pl-11 sm:col-auto sm:pl-0">
-            <span className="status-pill-neutral tabular-nums">
-              {pb.conservativeWh.toFixed(1)} - {pb.realisticWh.toFixed(1)} {whUnit}
-            </span>
-          </div>
-          <span
-            className="accordion-chevron col-start-2 row-start-1 row-span-2 sm:col-start-3 sm:row-span-1"
-            aria-hidden="true"
-          >
-            ▾
-          </span>
-        </summary>
-
-        <div className="accordion-body space-y-4">
-          <div className="grid items-end gap-3 sm:grid-cols-4">
-            <div>
-              <label htmlFor="pb-mah" className="mb-1 block text-xs font-semibold text-muted">
-                {dict.powerbankMahLabel}
-              </label>
-              <NumericInput
-                id="pb-mah"
-                min={1000}
-                max={100000}
-                step={500}
-                value={e.powerbankMah}
-                onChange={(powerbankMah) =>
-                  dispatch({ type: 'PATCH_ENERGY', patch: { powerbankMah } })
-                }
-              />
-            </div>
-            <div>
-              <label htmlFor="pb-v" className="mb-1 block text-xs font-semibold text-muted">
-                {dict.powerbankCellVLabel}
-              </label>
-              <NumericInput
-                id="pb-v"
-                min={3.2}
-                max={3.85}
-                step={0.05}
-                value={e.powerbankCellV}
-                onChange={(powerbankCellV) =>
-                  dispatch({ type: 'PATCH_ENERGY', patch: { powerbankCellV } })
-                }
-              />
-            </div>
-            <div>
-              <label htmlFor="pb-eff" className="mb-1 block text-xs font-semibold text-muted">
-                {dict.powerbankEffLabel}
-              </label>
-              <NumericInput
-                id="pb-eff"
-                min={0.65}
-                max={0.95}
-                step={0.01}
-                value={e.powerbankEff}
-                onChange={(powerbankEff) =>
-                  dispatch({ type: 'PATCH_ENERGY', patch: { powerbankEff } })
-                }
-              />
-            </div>
-            <div>
-              <label htmlFor="pb-soh" className="mb-1 block text-xs font-semibold text-muted">
-                {dict.powerbankSohLabel}
-              </label>
-              <NumericInput
-                id="pb-soh"
-                min={0.5}
-                max={1}
-                step={0.01}
-                value={e.powerbankSoh}
-                onChange={(powerbankSoh) =>
-                  dispatch({ type: 'PATCH_ENERGY', patch: { powerbankSoh } })
-                }
-              />
-            </div>
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="metric-hero">
-              <div className="text-xs text-muted">{dict.powerbankNominalLabel}</div>
-              <div className="text-xl font-extrabold tabular-nums">
-                {pb.nominalWh.toFixed(2)} {whUnit}
-              </div>
-            </div>
-            <div className="metric-hero-accent">
-              <div className="text-xs font-semibold text-[var(--accent-primary)]">
-                {dict.powerbankUsableLabel}
-              </div>
-              <div className="text-xl font-extrabold tabular-nums">
-                {pb.conservativeWh.toFixed(2)} - {pb.realisticWh.toFixed(2)} {whUnit}
-              </div>
-            </div>
-          </div>
-
-          <FormulaDetails summary={dict.formulaToggleLabel}>
-            <p>
-              <code>nominalWh = (mAh × V_cell) / 1000</code>;{' '}
-              <code>realisticWh = nominalWh × eff × SoH × kT(NMC, {e.tempC}°C)</code>
-            </p>
-          </FormulaDetails>
-        </div>
-      </SmartAccordion>
+      <EnergyCableBoilerSection pb={pb} cable={cable} openCableSeq={openCableSeq} />
 
       {/* Accordion 4: Inverter Continuous & Surge */}
       <SmartAccordion id="acc-inverter" autoOpen={!inverterAllOk} forceOpenSeq={openInvSeq}>
@@ -582,6 +469,21 @@ export function EnergyEngineerSections({
             </div>
           </div>
 
+          <div>
+            <button
+              type="button"
+              onClick={() =>
+                dispatch({
+                  type: 'PATCH_ENERGY',
+                  patch: { erbDrawW: Math.max(1, e.acLoadW + e.xponLoadW) },
+                })
+              }
+              className="btn-chip px-3 text-xs font-semibold"
+            >
+              {dict.erbSyncFromLoadLabel} ({Math.max(1, e.acLoadW + e.xponLoadW)} {dict.wattsUnit})
+            </button>
+          </div>
+
           <div className="grid items-end gap-3 sm:grid-cols-3">
             <div>
               <label htmlFor="erb-cmode" className="mb-1 block text-xs font-semibold text-muted">
@@ -807,6 +709,28 @@ export function EnergyEngineerSections({
             )}
           </div>
 
+          <div
+            className={
+              erb.chargeBlocked
+                ? 'alert-danger text-sm font-semibold'
+                : erb.erbPct >= 100
+                  ? 'alert-ok text-sm font-semibold'
+                  : 'alert-warn text-sm font-semibold'
+            }
+            role="status"
+          >
+            {erb.chargeBlocked
+              ? dict.erbVerdictBlocked
+              : erb.erbPct >= 100
+                ? dict.erbVerdictOk
+                    .replace('{onH}', String(e.onHours))
+                    .replace('{pct}', erb.erbPct.toFixed(0))
+                : dict.erbVerdictDeficit
+                    .replace('{onH}', String(e.onHours))
+                    .replace('{pct}', erb.erbPct.toFixed(0))
+                    .replace('{cycles}', String(erb.survivableOutages ?? 0))}
+          </div>
+
           <div className="grid gap-3 sm:grid-cols-3">
             <div
               className={
@@ -913,7 +837,30 @@ export function EnergyEngineerSections({
         </div>
       </SmartAccordion>
 
-      <EnergyCableBoilerSection cable={cable} openCableSeq={openCableSeq} />
+      {/* Accordion 6: Gas Boiler Reference Checklist */}
+      <SmartAccordion>
+        <summary className="accordion-summary">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="step-badge" aria-hidden="true">
+              6
+            </span>
+            <div className="min-w-0 flex-1 font-bold leading-snug">
+              {dict.boilerChecklistTitle}
+            </div>
+          </div>
+          <span className="accordion-chevron" aria-hidden="true">
+            ▾
+          </span>
+        </summary>
+        <div className="accordion-body">
+          <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed">
+            <li>{dict.boilerItemSine}</li>
+            <li>{dict.boilerItemNeutral}</li>
+            <li>{dict.boilerItemSurge}</li>
+            <li className="font-semibold text-[var(--warn-text)]">{dict.boilerItGridNote}</li>
+          </ul>
+        </div>
+      </SmartAccordion>
 
       <EnergyV2Accordions usableWh={usableWh} effectiveChargeW={erb.effectiveChargeW} />
     </div>

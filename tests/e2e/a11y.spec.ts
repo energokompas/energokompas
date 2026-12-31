@@ -80,11 +80,16 @@ test.describe('WCAG 2.1 AA / ДСТУ EN 301 549:2022 Accessibility (OLED Dark &
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto('/uk/', { waitUntil: 'networkidle' });
 
-    const fontBtn = page.getByRole('button', { name: 'Великий шрифт A+' });
+    await page.locator('button[aria-controls="mobile-nav-drawer"]').click();
+    const fontBtn = page
+      .locator('#mobile-nav-drawer')
+      .getByRole('button', { name: 'Великий шрифт A+' });
     await fontBtn.click();
     expect(
       await page.evaluate(() => document.documentElement.getAttribute('data-font-scale')),
     ).toBe('lg');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#mobile-nav-drawer')).toHaveCount(0);
 
     const tablistBox = await page
       .getByRole('tablist', { name: 'Домашній енергокомпас' })
@@ -119,7 +124,10 @@ test.describe('WCAG 2.1 AA / ДСТУ EN 301 549:2022 Accessibility (OLED Dark &
     expect(overflow320APlus).toBe(false);
 
     // Reset A+ and verify narrow 320px viewport still reflows cleanly without horizontal overflow
+    await page.locator('button[aria-controls="mobile-nav-drawer"]').click();
     await fontBtn.click();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#mobile-nav-drawer')).toHaveCount(0);
     await page.setViewportSize({ width: 320, height: 640 });
     const overflow320 = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth,
@@ -137,7 +145,13 @@ test.describe('WCAG 2.1 AA / ДСТУ EN 301 549:2022 Accessibility (OLED Dark &
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await page.goto('/uk/', { waitUntil: 'networkidle' });
       if (vp.aPlus) {
-        await page.getByRole('button', { name: 'Великий шрифт A+' }).click();
+        await page.locator('button[aria-controls="mobile-nav-drawer"]').click();
+        await page
+          .locator('#mobile-nav-drawer')
+          .getByRole('button', { name: 'Великий шрифт A+' })
+          .click();
+        await page.keyboard.press('Escape');
+        await expect(page.locator('#mobile-nav-drawer')).toHaveCount(0);
       }
       await page.getByRole('tab', { name: 'Енергія' }).focus();
       for (let i = 0; i < 10; i++) {

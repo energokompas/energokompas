@@ -139,14 +139,17 @@ Always returns a pair `{ conservativeHours, realisticHours }` for both AC and DC
 #### Runtime Formulas (`loadW > 0`; if `loadW <= 0`, returns `null`)
 - **AC path** (inverter idle + converted load):
   $$P_{\text{batt, AC}} = P_{\text{idle}} + \frac{P_{\text{load}}}{\eta_{\text{AC}}}, \quad t_{\text{AC, lin}} = \frac{E_{\text{usable}}}{P_{\text{batt, AC}}}$$
-- **DC path** (direct regulated DC output, configurable `dcIdleW >= 0`, default `0 W` for mini-UPS/powerbanks or `~4 W` for portable stations):
+- **DC path** (direct regulated DC output, configurable `dcIdleW >= 0`, default `4 W` for portable stations `>= 200 Wh` or `0 W` for mini-UPS/powerbanks):
   $$P_{\text{batt, DC}} = P_{\text{idle, DC}} + \frac{P_{\text{load}}}{\eta_{\text{DC}}}, \quad t_{\text{DC, lin}} = \frac{E_{\text{usable}}}{P_{\text{batt, DC}}}$$
+- **Combined AC + DC path** (simultaneous AC + DC draw from the same battery when `acLoadW > 0` and `dcLoadW > 0`):
+  $$P_{\text{batt, comb}} = P_{\text{idle, AC}} + \frac{P_{\text{load, AC}}}{\eta_{\text{AC}}} + P_{\text{idle, DC}} + \frac{P_{\text{load, DC}}}{\eta_{\text{DC}}}, \quad t_{\text{comb, lin}} = \frac{E_{\text{usable}}}{P_{\text{batt, comb}}}$$
+  (When only one channel is active, `combined` equals that active channel.)
 - **AGM Peukert Correction (`chemistry === 'AGM'`):**
   With `C20` reference draw $P_{20} = \text{capacityWh} / 20$ and Peukert exponent $n \in [1.05, 1.35]$ (default `1.20`):
   $$k_{\text{peukert}} = \min\!\left(1.0,\; \left(\frac{P_{20}}{P_{\text{batt}}}\right)^{n - 1}\right), \quad t = t_{\text{lin}} \cdot k_{\text{peukert}}$$
   For `LiFePO4` and `NMC`, $k_{\text{peukert}} = 1.0$.
-- **DC Advantage Percentage** (computed on unrounded realistic hours):
-  $$\Delta_{\text{DC vs AC}}\% = \frac{t_{\text{DC, real}} - t_{\text{AC, real}}}{t_{\text{AC, real}}} \times 100$$
+- **DC Advantage Percentage** (strictly equal-load comparison for `dcLoadW` routed via AC vs direct 12V DC, computed on unrounded realistic hours):
+  $$P_{\text{batt, AC-for-DC}} = P_{\text{idle, AC}} + \frac{P_{\text{load, DC}}}{\eta_{\text{AC}}}, \quad \Delta_{\text{DC vs AC}}\% = \frac{t_{\text{DC, real}} - t_{\text{AC-for-DC, real}}}{t_{\text{AC-for-DC, real}}} \times 100$$
 
 ### 3.6 Inverter Continuous & Startup Surge Check (`checkInverterLoad`)
 
@@ -431,7 +434,7 @@ Inputs: `{ events: IcsEventInput[], dtstampUtc: string }` where each event has `
    - Optional `petsWeightKg?: number` adds `petsWeightKg * 0.05` L/day (`~50 mL/kg/day` non-veterinary reference) as `petDrinkingDailyL` into `drinkingDailyL`.
    - Container & weight breakdown on `safeDrinkingStockL`: `bottles6L = Math.ceil(safeDrinkingStockL / 6)`, `canisters20L = Math.ceil(safeDrinkingStockL / 20)`, `totalWeightKg = Math.round(safeDrinkingStockL)`.
 4. **Numeric-Only Stateless `#s=` Snapshot Hash (`src/core/state/snapshot.ts`):**
-   - Pure numeric tuple `#s=v1/<battWh>/<chemIdx>/<dod>/<soh>/<invEff>/<loadW>/<onH>/<offH>/<adults>/<children>/<tempC>/<presetIdx>/<uiModeIdx>/<fontScaleIdx>` (zero PII, zero strings, strict numeric clamping; `/` avoids messenger auto-link comma breaks, Markdown underscores, decimals, and negative numbers). `decodeSnapshotHash` keeps 100% backward compatibility with legacy comma-separated `#s=v1,...` hashes (12 or 14 fields), preserves an already running `tapWaterFilledAtMs` timer, and clears the URL hash immediately via `history.replaceState` on mount.
+   - Pure numeric tuple `#s=v2/<battWh>/<chemIdx>/<dod>/<soh>/<invEff>/<loadW>/<onH>/<offH>/<adults>/<children>/<tempC>/<presetIdx>/<uiModeIdx>/<fontScaleIdx>/<xponLoadW>/<dcIdleW>/<sealedBottledL>/<tapDrinkingL>/<electricStoveOnlyFlag>` (zero PII, zero strings, strict numeric clamping; `/` avoids messenger auto-link comma breaks, Markdown underscores, decimals, and negative numbers). `decodeSnapshotHash` keeps 100% backward compatibility with `#s=v1/...` and legacy comma-separated `#s=v1,...` hashes (12 or 14 fields), preserves an already running `tapWaterFilledAtMs` timer, and clears the URL hash immediately via `history.replaceState` on mount.
 
 ### 5.8 Green Zone `v2.4` Modules
 

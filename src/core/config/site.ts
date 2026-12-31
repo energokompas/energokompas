@@ -9,8 +9,8 @@ export const PRIVACY_EMAIL = 'privacy@energokompas.org' as const;
 
 export const SITE_URL = 'https://energokompas.org' as const;
 
-export const APP_VERSION = '5.3.2' as const;
-export const STATIC_LASTMOD = '2026-12-30' as const;
+export const APP_VERSION = '5.4.0' as const;
+export const STATIC_LASTMOD = '2026-12-31' as const;
 
 export const PROJECT_LICENSE = 'Apache-2.0' as const;
 export const STORAGE_KEY = 'energokompas:state:v1' as const;

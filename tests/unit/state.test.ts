@@ -137,8 +137,8 @@ describe('v2.3 Numeric-Only Stateless #s= Snapshot Hash', () => {
     state.resources.waterPreset = 'kmu_261';
 
     const hash = encodeSnapshotHash(state);
-    expect(hash.startsWith('#s=v1/')).toBe(true);
-    expect(hash).toMatch(/^#s=v1\/[\d./-]+$/);
+    expect(hash.startsWith('#s=v2/')).toBe(true);
+    expect(hash).toMatch(/^#s=v2\/[\d./-]+$/);
     expect(hash).not.toContain(',');
 
     const decoded = decodeSnapshotHash(hash, createDefaultAppState('2026-12-01'));
@@ -308,17 +308,44 @@ describe('v2.3 Numeric-Only Stateless #s= Snapshot Hash', () => {
       openInBrowserHint: 'Порада: натисніть _Меню_ -> Відкрити у браузері.',
     });
     expect(msg).not.toMatch(/[*_~`]/);
-    expect(msg).toContain('https://example.com/uk/#s=v1/');
+    expect(msg).toContain('https://example.com/uk/#s=v2/');
     expect(msg).not.toContain('#s=v1,');
     expect(msg).toContain('Відкрити у браузері.');
-    const hashLine = msg.split('\n').find((line) => line.includes('#s=v1/')) ?? '';
-    const hashPart = hashLine.slice(hashLine.indexOf('#s=v1/'));
+    const hashLine = msg.split('\n').find((line) => line.includes('#s=v2/')) ?? '';
+    const hashPart = hashLine.slice(hashLine.indexOf('#s=v2/'));
     const decoded = decodeSnapshotHash(hashPart.trim(), expertNormal);
     expect(decoded?.uiMode).toBe('simple');
     expect(decoded?.fontScale).toBe('lg');
     expect(decoded?.resources.ambientTempC).toBe(-10);
     // Active local poured-water timer is preserved when applying a #s= snapshot
     expect(decoded?.resources.tapWaterFilledAtMs).toBe(1765965600000);
+  });
+
+  it('v5.4: defaults dcIdleW to 4W for stations >= 200Wh, supports #s=v2/... family fields, and keeps #s=v1/... backward compatibility', () => {
+    const def = createDefaultAppState('2026-12-31');
+    expect(def.energy.dcIdleW).toBe(4);
+    expect(def.onboardingDismissed).toBe(false);
+
+    def.energy.xponLoadW = 18;
+    def.energy.dcIdleW = 0;
+    def.resources.sealedBottledL = 64;
+    def.resources.tapDrinkingL = 12;
+    def.v2.electricStoveOnly = true;
+
+    const v2Hash = encodeSnapshotHash(def);
+    const decodedV2 = decodeSnapshotHash(v2Hash, createDefaultAppState('2026-12-31'));
+    expect(decodedV2?.energy.xponLoadW).toBe(18);
+    expect(decodedV2?.energy.dcIdleW).toBe(0);
+    expect(decodedV2?.resources.sealedBottledL).toBe(64);
+    expect(decodedV2?.resources.tapDrinkingL).toBe(12);
+    expect(decodedV2?.v2.electricStoveOnly).toBe(true);
+
+    const legacyV1 = '#s=v1/1024/0/0.9/0.95/0.85/85/4/8/3/1,-10/0/1/1';
+    expect(decodeSnapshotHash(legacyV1, def)).toBeNull();
+    const validV1 = '#s=v1/1024/0/0.9/0.95/0.85/85/4/8/3/1/-10/0/1/1';
+    const decodedV1 = decodeSnapshotHash(validV1, createDefaultAppState('2026-12-31'));
+    expect(decodedV1?.energy.capacityWh).toBe(1024);
+    expect(decodedV1?.uiMode).toBe('expert');
   });
 
   it('v5.3.2: preserves acLoadW = 0 and sanitizes persisted osbbSite fields', () => {

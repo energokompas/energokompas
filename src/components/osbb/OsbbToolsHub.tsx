@@ -286,6 +286,13 @@ export default function OsbbToolsHub({
                 <p>{osbbDict.svitlodimBudgetNotice}</p>
               </div>
             </AlertBanner>
+            <AlertBanner
+              tier="info"
+              badge={appDict.alertBadgeInfo}
+              title={osbbDict.greenDimChecklistTitle}
+            >
+              <p>{osbbDict.greenDimChecklistBody}</p>
+            </AlertBanner>
             <div className="flex flex-wrap gap-1.5">
               {osbbDict.grantPresets.map((p) => {
                 const active = shareState.grantMode === p.mode && shareState.grantValue === p.value;

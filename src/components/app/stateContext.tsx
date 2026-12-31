@@ -61,6 +61,7 @@ export type AppAction =
   | { readonly type: 'PATCH_V2'; readonly patch: Partial<AppStateV1['v2']> }
   | { readonly type: 'APPLY_PRESET'; readonly presetId: PresetId }
   | { readonly type: 'APPLY_SNAPSHOT_HASH'; readonly hash: string }
+  | { readonly type: 'DISMISS_ONBOARDING' }
   | { readonly type: 'RESET_ALL'; readonly todayIso: string };
 
 export function getTodayIsoLocal(): string {
@@ -188,9 +189,13 @@ function appReducer(state: AppStateV1, action: AppAction): AppStateV1 {
     case 'PATCH_V2':
       return { ...state, v2: { ...state.v2, ...action.patch } };
     case 'APPLY_PRESET':
-      return applyPresetToState(state, action.presetId);
-    case 'APPLY_SNAPSHOT_HASH':
-      return decodeSnapshotHash(action.hash, state) ?? state;
+      return { ...applyPresetToState(state, action.presetId), onboardingDismissed: true };
+    case 'APPLY_SNAPSHOT_HASH': {
+      const next = decodeSnapshotHash(action.hash, state);
+      return next ? { ...next, onboardingDismissed: true } : state;
+    }
+    case 'DISMISS_ONBOARDING':
+      return { ...state, onboardingDismissed: true };
     case 'RESET_ALL':
       return createDefaultAppState(action.todayIso);
   }
@@ -208,6 +213,8 @@ interface AppContextValue {
   readonly lastPresetId: PresetId | null;
   readonly osbbFocusSeq: number;
   readonly storageWriteWarn: boolean;
+  readonly showQuickWizard: boolean;
+  readonly dismissQuickWizard: () => void;
   readonly requestOpenOsbb: () => void;
 }
 
@@ -230,6 +237,7 @@ export function AppProvider({ dict, children }: AppProviderProps) {
   const [osbbFocusSeq, setOsbbFocusSeq] = useState(0);
   const [storageWriteWarn, setStorageWriteWarn] = useState(false);
   const [hydrated, setHydrated] = useState(false);
+  const [showQuickWizard, setShowQuickWizard] = useState(false);
 
   const scheduleToastClear = () => {
     if (undoTimerRef.current !== null && typeof window !== 'undefined') {
@@ -247,10 +255,22 @@ export function AppProvider({ dict, children }: AppProviderProps) {
     if (action.type === 'APPLY_PRESET' || action.type === 'APPLY_SNAPSHOT_HASH') {
       setUndoSnapshot(latestStateRef.current);
       setPresetApplied(true);
+      setShowQuickWizard(false);
       if (action.type === 'APPLY_PRESET') setLastPresetId(action.presetId);
       scheduleToastClear();
+    } else if (action.type === 'RESET_ALL') {
+      skipNextWriteRef.current = true;
+      setPresetApplied(false);
+      setUndoSnapshot(null);
+      setLastPresetId(null);
+      setShowQuickWizard(true);
     }
     dispatch(action);
+  };
+
+  const dismissQuickWizard = () => {
+    setShowQuickWizard(false);
+    dispatch({ type: 'DISMISS_ONBOARDING' });
   };
 
   const undoPreset = () => {
@@ -301,12 +321,16 @@ export function AppProvider({ dict, children }: AppProviderProps) {
     const localIso = getTodayIsoLocal();
     setTodayIso(localIso);
     let base = createDefaultAppState(localIso, 'high-contrast-light');
+    let hasSaved = false;
     try {
       const storage = getSafeLocalStorage();
       const saved = storage ? storage.getItem(STORAGE_KEY) : null;
       if (saved) {
         const parsed = importAppStateJson(saved, localIso);
-        if (parsed.ok) base = parsed.state;
+        if (parsed.ok) {
+          base = parsed.state;
+          hasSaved = true;
+        }
       }
     } catch {
       // Ignore SecurityError / storage access errors -> pure in-memory fallback
@@ -316,7 +340,7 @@ export function AppProvider({ dict, children }: AppProviderProps) {
     const initialPreset = parseHashPreset(window.location.hash);
     if (initialPreset) {
       setUndoSnapshot(base);
-      base = applyPresetToState(base, initialPreset);
+      base = { ...applyPresetToState(base, initialPreset), onboardingDismissed: true };
       setPresetApplied(true);
       setLastPresetId(initialPreset);
       scheduleToastClear();
@@ -327,12 +351,14 @@ export function AppProvider({ dict, children }: AppProviderProps) {
       const snapState = decodeSnapshotHash(window.location.hash, base);
       if (snapState) {
         setUndoSnapshot(base);
-        base = snapState;
+        base = { ...snapState, onboardingDismissed: true };
         setPresetApplied(true);
         scheduleToastClear();
         if (!inWebView) {
           window.history.replaceState(null, '', window.location.pathname);
         }
+      } else if (!hasSaved && !base.onboardingDismissed) {
+        setShowQuickWizard(true);
       }
     }
 
@@ -431,6 +457,8 @@ export function AppProvider({ dict, children }: AppProviderProps) {
         lastPresetId,
         osbbFocusSeq,
         storageWriteWarn,
+        showQuickWizard,
+        dismissQuickWizard,
         requestOpenOsbb,
       }}
     >

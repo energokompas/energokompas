@@ -107,7 +107,7 @@ test.describe('Section 1 — Header: single-row layout, language dropdown, 1-but
     await expect(page.locator('section.hero-dashboard')).toContainText('12 год 30 хв - 15 год');
     await expect(page.locator('section.hero-dashboard')).not.toContainText('12.50-15.03');
     await expect(
-      page.getByRole('button', { name: 'Показати інженерні розрахунки (7)' }),
+      page.getByRole('button', { name: 'Показати інженерні розрахунки (5)' }),
     ).toBeVisible();
     const progBoxes = await page.locator('section.hero-dashboard progress').evaluateAll((els) =>
       els.map((el) => el.getBoundingClientRect().y),
@@ -122,13 +122,13 @@ test.describe('Section 1 — Header: single-row layout, language dropdown, 1-but
     expect(Math.abs(step1Heights[0]!.height - step1Heights[1]!.height)).toBeLessThanOrEqual(2);
     expect(Math.abs(step1Heights[1]!.height - step1Heights[2]!.height)).toBeLessThanOrEqual(2);
 
-    // Switch to Engineer mode and verify all 7 closed accordion chevrons align on the exact same right X coordinate
+    // Switch to Engineer mode and verify all 5 closed accordion chevrons align on the exact same right X coordinate
     await page.getByRole('button', { name: 'Інженер', exact: true }).click();
-    await expect(page.locator('details.accordion-card')).toHaveCount(7);
+    await expect(page.locator('details.accordion-card')).toHaveCount(5);
     const chevronXs = await page
       .locator('details.accordion-card > summary .accordion-chevron')
       .evaluateAll((els) => els.map((el) => (el as HTMLElement).offsetLeft));
-    expect(chevronXs.length).toBe(7);
+    expect(chevronXs.length).toBe(5);
     for (const x of chevronXs) {
       expect(Math.abs(x - chevronXs[0]!)).toBeLessThanOrEqual(2);
     }
@@ -153,8 +153,8 @@ test.describe('Section 1 — Header: single-row layout, language dropdown, 1-but
       page.locator('section[aria-labelledby="station-heading"] .alert-danger'),
     ).toBeVisible();
 
-    // SmartAccordion: fixing polarity error inside Accordion 6 must NOT slam it closed
-    const acc6 = page.locator('details.accordion-card').nth(3);
+    // SmartAccordion: fixing polarity error inside Accordion 3 (#acc-cable) must NOT slam it closed
+    const acc6 = page.locator('#acc-cable');
     await acc6.locator('summary.accordion-summary').click();
     await page.locator('#cb-cpol').selectOption('center_negative');
     await page.locator('#cb-cpol').selectOption('center_positive');

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  WATER_PRESETS,
   addCalendarMonthsIso,
   calculateBatteryStoragePlan,
   calculateBottleneck,
@@ -50,6 +51,12 @@ describe('Module C â€” Resources, Water, Bottleneck & .ics (Golden Contracts C1â
       technicalWaterL: 40,
     });
 
+    expect(WATER_PRESETS.kmu_261).toEqual({
+      adultDrinkingL: 2.5,
+      childNursingDrinkingL: 5.0,
+      cookingPerPersonL: 7.5,
+      hygienePerPersonL: 21.0,
+    });
     expect(Number(normal.drinkingDailyL.toFixed(1))).toBe(10.0);
     expect(Number(normal.fullEmergencyDailyL.toFixed(1))).toBe(95.5);
     expect(normal.tapWaterExpired24h).toBe(false);

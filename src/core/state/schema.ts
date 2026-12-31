@@ -37,6 +37,10 @@ export const STATE_BOUNDS = {
   soh: [0.3, 1.0] as const,
   acEff: [0.5, 1.0] as const,
   acLoadW: [0, 20_000] as const,
+  xponLoadW: [0, 200] as const,
+  dcIdleW: [0, 30] as const,
+  sealedBottledL: [0, 10_000] as const,
+  tapDrinkingL: [0, 5_000] as const,
   onHoursSnap: [0, 24] as const,
   offHoursSnap: [0, 24] as const,
   adultsSnap: [0, 20] as const,
@@ -64,6 +68,7 @@ export interface AppStateV1 {
   activeTab: ActiveTab;
   uiMode: UiMode;
   fontScale: FontScale;
+  onboardingDismissed?: boolean;
   energy: {
     coeffMode: EnergyCoeffMode;
     chemistry: BatteryChemistry;
@@ -231,6 +236,7 @@ export function createDefaultAppState(
     activeTab: 'energy',
     uiMode: 'simple',
     fontScale: 'normal',
+    onboardingDismissed: false,
     energy: {
       coeffMode: 'basic',
       chemistry: 'LiFePO4',
@@ -242,7 +248,7 @@ export function createDefaultAppState(
       acEff: 0.85,
       dcEff: 0.93,
       idleW: 15,
-      dcIdleW: 0,
+      dcIdleW: 4,
       peukertExponent: 1.2,
       powerbankMah: 20_000,
       powerbankCellV: 3.7,
@@ -586,6 +592,7 @@ export function importAppStateJson(raw: string, fallbackDateIso = '2026-11-25'):
     ),
     uiMode: pickEnum(parsed['uiMode'], ['simple', 'expert'] as const, def.uiMode),
     fontScale: pickEnum(parsed['fontScale'], ['normal', 'lg'] as const, def.fontScale),
+    onboardingDismissed: pickBool(parsed['onboardingDismissed'], def.onboardingDismissed ?? false),
     energy: {
       coeffMode: pickEnum(
         rawE['coeffMode'],

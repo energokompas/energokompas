@@ -1,14 +1,18 @@
 import { useEffect, useState } from 'react';
+import type { ResourcesDict } from '../../core/i18n/types.js';
 import { estimateRoomCoolingHours, type BuildingEnvelopeType } from '../../core/v2/index.js';
 import { NumericInput } from './NumericInput.js';
 import { useApp } from './stateContext.js';
 
 export function ResourcesRoomCoolingSection({
+  resDict,
   forceOpen = false,
 }: {
+  readonly resDict: ResourcesDict;
   readonly forceOpen?: boolean;
 }) {
-  const { state, dispatch, dict } = useApp();
+  const { state, dispatch, dict: appDict } = useApp();
+  const dict = { ...appDict, ...resDict };
   const [open, setOpen] = useState(forceOpen);
 
   useEffect(() => {

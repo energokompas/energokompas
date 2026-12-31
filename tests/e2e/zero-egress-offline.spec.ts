@@ -113,7 +113,7 @@ test.describe('Zero Network Egress, Hardened _headers, #preset= Scrub & Offline 
 
     await page.goto('/uk/', { waitUntil: 'networkidle' });
     const homeLd = await page.locator('script[type="application/ld+json"]').textContent();
-    expect(homeLd).toContain('"softwareVersion":"5.3.2"');
+    expect(homeLd).toContain('"softwareVersion":"5.4.0"');
     expect(homeLd).toContain('https://github.com/energokompas/energokompas');
 
     const secTxtResp = await request.get('/.well-known/security.txt');
@@ -140,7 +140,7 @@ test.describe('Zero Network Egress, Hardened _headers, #preset= Scrub & Offline 
     page,
   }) => {
     await page.goto('/uk/#preset=xpon-12v-dc', { waitUntil: 'networkidle' });
-    await expect(page.getByText('33.93')).toBeVisible();
+    await expect(page.getByText('25.90')).toBeVisible();
     const hashAfterXpon = await page.evaluate(() => window.location.hash);
     expect(hashAfterXpon).toBe('');
 

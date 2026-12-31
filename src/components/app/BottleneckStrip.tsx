@@ -38,7 +38,10 @@ export function BottleneckStrip() {
       technicalWaterL: resources.technicalWaterL,
     });
 
-    const elecH = autonomy.ac.conservativeHours;
+    const elecH =
+      energy.acLoadW > 0 && energy.xponLoadW > 0
+        ? autonomy.combined.conservativeHours
+        : autonomy.ac.conservativeHours;
     const connH = autonomy.dc.realisticHours;
     const waterD = water.drinkingDays;
 
@@ -113,7 +116,7 @@ export function BottleneckStrip() {
   return (
     <section aria-label={dict.bottleneckTitle} className="chrome-bar px-3 py-0.5 sm:px-4">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 text-xs sm:text-sm">
-        <span className="hidden shrink-0 font-bold text-muted sm:inline">
+        <span className="hidden shrink-0 font-bold text-muted sm:inline" title={dict.bottleneckSharedStationNote}>
           {dict.bottleneckTitle}:
         </span>
 

@@ -79,6 +79,7 @@ export interface AutonomyResult {
   readonly kT: number;
   readonly ac: AutonomyChannelResult;
   readonly dc: AutonomyChannelResult;
+  readonly combined: AutonomyChannelResult;
   readonly dcGainOverAcPct: number | null;
   readonly appliedCoeffs: {
     readonly acEff: number;

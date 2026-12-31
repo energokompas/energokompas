@@ -15,7 +15,7 @@ function clampNum(val: number, min: number, max: number, decimals = 2): number {
 }
 
 /**
- * Encodes strictly numeric, non-PII energy/water/UX configuration into a stateless `#s=` hash
+ * Encodes strictly numeric, non-PII energy/water/UX configuration into a stateless `#s=v2/...` hash
  * delimited by `/` so mobile Viber/Telegram auto-linkifiers never break the URL.
  * Zero strings, addresses, dates, or query parameters are ever serialized.
  */
@@ -44,31 +44,46 @@ export function encodeSnapshotHash(state: AppStateV1): string {
     presetIdx,
     uiModeIdx,
     fontScaleIdx,
+    clampNum(state.energy.xponLoadW, STATE_BOUNDS.xponLoadW[0], STATE_BOUNDS.xponLoadW[1], 0),
+    clampNum(state.energy.dcIdleW, STATE_BOUNDS.dcIdleW[0], STATE_BOUNDS.dcIdleW[1], 1),
+    clampNum(state.resources.sealedBottledL, STATE_BOUNDS.sealedBottledL[0], STATE_BOUNDS.sealedBottledL[1], 1),
+    clampNum(state.resources.tapDrinkingL, STATE_BOUNDS.tapDrinkingL[0], STATE_BOUNDS.tapDrinkingL[1], 1),
+    state.v2.electricStoveOnly ? 1 : 0,
   ];
-  return `#s=v1/${parts.join('/')}`;
+  return `#s=v2/${parts.join('/')}`;
 }
 
 /**
- * Parses either `#s=v1/...` (current `/` delimiter) or legacy `#s=v1,...` (comma delimiter)
+ * Parses `#s=v2/...` (19 fields) as well as legacy `#s=v1/...` and `#s=v1,...` (12 or 14 fields)
  * into a clamped snapshot while preserving existing `baseState` fields such as `tapWaterFilledAtMs`.
  */
 export function decodeSnapshotHash(hash: string, baseState: AppStateV1): AppStateV1 | null {
   if (typeof hash !== 'string') {
     return null;
   }
+  let version: 1 | 2 | null = null;
   let delimiter: '/' | ',' | null = null;
-  if (hash.startsWith('#s=v1/')) delimiter = '/';
-  else if (hash.startsWith('#s=v1,')) delimiter = ',';
-  if (!delimiter) {
+  if (hash.startsWith('#s=v2/')) {
+    version = 2;
+    delimiter = '/';
+  } else if (hash.startsWith('#s=v1/')) {
+    version = 1;
+    delimiter = '/';
+  } else if (hash.startsWith('#s=v1,')) {
+    version = 1;
+    delimiter = ',';
+  }
+  if (!version || !delimiter) {
     return null;
   }
 
   const body = hash.slice('#s=v1/'.length);
   const segments = body.split(delimiter);
-  if (
-    (segments.length !== 12 && segments.length !== 14) ||
-    segments.some((seg) => !/^-?\d+(?:\.\d+)?$/.test(seg))
-  ) {
+  const validLength =
+    version === 2
+      ? segments.length === 19
+      : segments.length === 12 || segments.length === 14;
+  if (!validLength || segments.some((seg) => !/^-?\d+(?:\.\d+)?$/.test(seg))) {
     return null;
   }
   const rawNums = segments.map((s) => Number(s));
@@ -101,6 +116,23 @@ export function decodeSnapshotHash(hash: string, baseState: AppStateV1): AppStat
       ? (FONT_SCALE_LIST[Math.round(fontScaleIdx)] ?? baseState.fontScale)
       : baseState.fontScale;
 
+  const hasV2Fields = version === 2;
+  const xponLoadW = hasV2Fields
+    ? clampNum(rawNums[14]!, STATE_BOUNDS.xponLoadW[0], STATE_BOUNDS.xponLoadW[1], 0)
+    : baseState.energy.xponLoadW;
+  const dcIdleW = hasV2Fields
+    ? clampNum(rawNums[15]!, STATE_BOUNDS.dcIdleW[0], STATE_BOUNDS.dcIdleW[1], 1)
+    : baseState.energy.dcIdleW;
+  const sealedBottledL = hasV2Fields
+    ? clampNum(rawNums[16]!, STATE_BOUNDS.sealedBottledL[0], STATE_BOUNDS.sealedBottledL[1], 1)
+    : baseState.resources.sealedBottledL;
+  const tapDrinkingL = hasV2Fields
+    ? clampNum(rawNums[17]!, STATE_BOUNDS.tapDrinkingL[0], STATE_BOUNDS.tapDrinkingL[1], 1)
+    : baseState.resources.tapDrinkingL;
+  const electricStoveOnly = hasV2Fields
+    ? Math.round(rawNums[18]!) === 1
+    : baseState.v2.electricStoveOnly;
+
   return {
     ...baseState,
     uiMode,
@@ -113,6 +145,8 @@ export function decodeSnapshotHash(hash: string, baseState: AppStateV1): AppStat
       soh: clampNum(soh, STATE_BOUNDS.soh[0], STATE_BOUNDS.soh[1], 2),
       acEff: clampNum(invEff, STATE_BOUNDS.acEff[0], STATE_BOUNDS.acEff[1], 2),
       acLoadW: clampNum(loadW, STATE_BOUNDS.acLoadW[0], STATE_BOUNDS.acLoadW[1], 0),
+      xponLoadW,
+      dcIdleW,
       onHours: clampNum(onHours, STATE_BOUNDS.onHoursSnap[0], STATE_BOUNDS.onHoursSnap[1], 1),
       offHours: clampNum(offHours, STATE_BOUNDS.offHoursSnap[0], STATE_BOUNDS.offHoursSnap[1], 1),
     },
@@ -130,7 +164,13 @@ export function decodeSnapshotHash(hash: string, baseState: AppStateV1): AppStat
       ambientTempC: Math.round(
         clampNum(ambientTempC, STATE_BOUNDS.ambientTempC[0], STATE_BOUNDS.ambientTempC[1], 0),
       ),
+      sealedBottledL,
+      tapDrinkingL,
       waterPreset,
+    },
+    v2: {
+      ...baseState.v2,
+      electricStoveOnly,
     },
   };
 }
@@ -142,7 +182,7 @@ function sanitizePlainMessengerText(text: string): string {
 /**
  * Formats a Zero-Markdown plain-text message for Viber / Telegram sharing with 60+ parents.
  * Strips `*`, `_`, `~` (replaced with `≈`), and backticks so messengers render clean plain text,
- * and forces `uiMode: 'simple'` + `fontScale: 'lg'` in the `#s=v1/...` state snapshot.
+ * and forces `uiMode: 'simple'` + `fontScale: 'lg'` in the `#s=v2/...` state snapshot.
  */
 export function formatParentViberMessage(params: {
   readonly state: AppStateV1;

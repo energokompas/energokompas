@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { ResourcesDict } from '../../core/i18n/types.js';
 import { evaluateFifoStock } from '../../core/v2/index.js';
 import { useApp } from './stateContext.js';
 
@@ -8,8 +9,9 @@ function formatHumanIsoDate(iso: string, locale: string): string {
   return locale === 'en' ? iso : `${parts[3]}.${parts[2]}.${parts[1]}`;
 }
 
-export function ResourcesFifoSection() {
-  const { state, dispatch, dict, todayIso } = useApp();
+export function ResourcesFifoSection({ resDict }: { readonly resDict: ResourcesDict }) {
+  const { state, dispatch, dict: appDict, todayIso } = useApp();
+  const dict = { ...appDict, ...resDict };
   const [fifoLabel, setFifoLabel] = useState('');
   const [fifoQty, setFifoQty] = useState('1');
   const [fifoExpiry, setFifoExpiry] = useState(todayIso);

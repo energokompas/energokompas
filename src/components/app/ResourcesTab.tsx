@@ -1,6 +1,8 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { calculateAutonomy } from '../../core/energy/index.js';
+import { getCachedResourcesDict, loadResourcesDict } from '../../core/i18n/resources/index.js';
+import type { ResourcesDict } from '../../core/i18n/types.js';
 import {
   addCalendarMonthsIso,
   calculateBatteryStoragePlan,
@@ -45,8 +47,15 @@ function formatHumanIsoDate(iso: string, locale: string): string {
 
 export type ResourceSubtab = 'water' | 'gen' | 'osbb';
 
-export function ResourcesTab() {
-  const { state, dispatch, dict, todayIso, lastPresetId, osbbFocusSeq } = useApp();
+export function ResourcesTab({
+  isHouseScenario = false,
+}: {
+  readonly isHouseScenario?: boolean;
+} = {}) {
+  const { state, dispatch, dict: appDict, todayIso, lastPresetId, osbbFocusSeq } = useApp();
+  const [rDict, setRDict] = useState<ResourcesDict | null>(() =>
+    getCachedResourcesDict(appDict.locale),
+  );
   const r = state.resources;
   const chem = state.energy.chemistry;
   const [printSlot, setPrintSlot] = useState<HTMLElement | null>(null);
@@ -60,6 +69,15 @@ export function ResourcesTab() {
         ? 'gen'
         : 'water',
   );
+  useEffect(() => {
+    let cancelled = false;
+    void loadResourcesDict(appDict.locale).then((d) => {
+      if (!cancelled) setRDict(d);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [appDict.locale]);
   useEffect(() => {
     setPrintSlot(document.getElementById('ek-print-root'));
     const onSubtabEvent = (ev: Event) => {
@@ -165,7 +183,7 @@ export function ResourcesTab() {
   });
 
   const hasTapWater = r.tapDrinkingL > 0;
-  const humanCheckDate = formatHumanIsoDate(storage.nextCheckDateIso, dict.locale);
+  const humanCheckDate = formatHumanIsoDate(storage.nextCheckDateIso, appDict.locale);
 
   const fuelGen = calculateFuelAndGeneratorPlan({
     fuelType: state.v2.fuelType,
@@ -184,6 +202,14 @@ export function ResourcesTab() {
     above4CHours: state.v2.fridgeAbove4CHours,
     ambientTempC: state.v2.fridgeAmbientTempC,
   });
+  if (!rDict) {
+    return (
+      <div className="surface-card min-h-[120px] p-6 text-sm text-muted" role="status" aria-live="polite">
+        {appDict.loadingSectionLabel}
+      </div>
+    );
+  }
+  const dict = { ...appDict, ...rDict };
   const intervalLabel = `${dict.inMonthsPrefix} ${storage.checkIntervalMonths} ${dict.paybackMonthsUnit}`;
 
   const handleExportIcs = async () => {
@@ -1549,13 +1575,10 @@ export function ResourcesTab() {
         </div>
       </details>
 
-      {/* 7 (v2.0): Generic Household FIFO Stock Expiry Tracker */}
-      <ResourcesFifoSection />
-
       {/* 7b (v2.1B-D): Winter Room Cooling Estimator (+5°C / 0°C) */}
-      <ResourcesRoomCoolingSection forceOpen={lastPresetId === 'room-cooling'} />
+      <ResourcesRoomCoolingSection resDict={rDict} forceOpen={lastPresetId === 'room-cooling'} />
 
-      {/* 7b-2 (v3.2): Dew Point & ISO 13788 Mold-Risk Calculator */}
+      {/* Secondary / House-specific tools collapsed in Simple Apartment mode */}
       {(() => {
         const dew = calculateDewPointAndMoldRisk({
           indoorTempC: state.v2.dewIndoorTempC ?? 20,
@@ -1570,182 +1593,265 @@ export function ResourcesTab() {
               : dew.status === 'CAUTION'
                 ? dict.dewCautionStatus
                 : dict.dewSafeStatus;
-        return (
-          <section className="surface-card space-y-3 p-5" aria-label={dict.dewTitle}>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-base font-bold">{dict.dewTitle}</h3>
-              <button
-                type="button"
-                onClick={() =>
-                  dispatch({
-                    type: 'PATCH_V2',
-                    patch: { dewIndoorTempC: 20, dewRhPct: 65, dewSurfaceTempC: 13 },
-                  })
-                }
-                className="btn-chip px-2.5 text-xs"
-              >
-                {dict.dewPanelPresetBtn}
-              </button>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-3">
-              <div>
-                <label htmlFor="dew-tin" className="mb-1 block text-xs font-semibold text-muted">
-                  {dict.dewIndoorTempLabel}
-                </label>
-                <NumericInput
-                  id="dew-tin"
-                  min={0}
-                  max={40}
-                  step={0.5}
-                  value={state.v2.dewIndoorTempC ?? 20}
-                  onChange={(dewIndoorTempC) =>
-                    dispatch({ type: 'PATCH_V2', patch: { dewIndoorTempC } })
-                  }
-                />
-              </div>
-              <div>
-                <label htmlFor="dew-rh" className="mb-1 block text-xs font-semibold text-muted">
-                  {dict.dewRhLabel}
-                </label>
-                <NumericInput
-                  id="dew-rh"
-                  min={5}
-                  max={100}
-                  step={1}
-                  value={state.v2.dewRhPct ?? 60}
-                  onChange={(dewRhPct) => dispatch({ type: 'PATCH_V2', patch: { dewRhPct } })}
-                />
-              </div>
-              <div>
-                <label htmlFor="dew-tsurf" className="mb-1 block text-xs font-semibold text-muted">
-                  {dict.dewSurfTempLabel}
-                </label>
-                <NumericInput
-                  id="dew-tsurf"
-                  min={-20}
-                  max={40}
-                  step={0.5}
-                  value={state.v2.dewSurfaceTempC ?? 14}
-                  onChange={(dewSurfaceTempC) =>
-                    dispatch({ type: 'PATCH_V2', patch: { dewSurfaceTempC } })
-                  }
-                />
-              </div>
-            </div>
-            <div
-              className={
-                dew.status === 'CONDENSATION' || dew.status === 'MOLD_RISK'
-                  ? 'alert-danger text-xs sm:text-sm font-semibold tabular-nums'
-                  : dew.status === 'CAUTION'
-                    ? 'alert-warn text-xs sm:text-sm font-semibold tabular-nums'
-                    : 'alert-ok text-xs sm:text-sm font-semibold tabular-nums'
-              }
-              role="status"
-            >
-              <div>{statusText}</div>
-              <div className="mt-1 text-xs font-normal">
-                {dict.dewPointOutLabel}: {dew.dewPointC.toFixed(1)} °C · {dict.dewSurfRhLabel}:{' '}
-                {dew.surfaceRhPct.toFixed(0)}%
-              </div>
-            </div>
-            <p className="text-xs text-muted">{dict.dewVentHint}</p>
-          </section>
-        );
-      })()}
-
-      {/* 7b-3 (v3.2): Borehole Hydroaccumulator Usable Reserve (Boyle-Mariotte) */}
-      {(() => {
         const hydro = calculateHydroaccumulatorUsableL({
           tankLiters: state.v2.hydroTankL ?? 100,
           prechargeBar: state.v2.hydroPrechargeBar ?? 1.35,
           cutInBar: state.v2.hydroCutInBar ?? 1.5,
           cutOutBar: state.v2.hydroCutOutBar ?? 3.0,
         });
-        return (
-          <section id="hydro-section" className="surface-card space-y-3 p-5" aria-label={dict.hydroTitle}>
-            <h3 className="text-base font-bold">{dict.hydroTitle}</h3>
-            <div className="grid items-end gap-3 sm:grid-cols-4">
-              <div>
-                <label htmlFor="hy-tank" className="mb-1 block text-xs font-semibold text-muted">
-                  {dict.hydroTankLabel}
-                </label>
-                <NumericInput
-                  id="hy-tank"
-                  min={10}
-                  max={5000}
-                  step={10}
-                  value={state.v2.hydroTankL ?? 100}
-                  onChange={(hydroTankL) => dispatch({ type: 'PATCH_V2', patch: { hydroTankL } })}
-                />
-              </div>
-              <div>
-                <label htmlFor="hy-pre" className="mb-1 block text-xs font-semibold text-muted">
-                  {dict.hydroPrechargeLabel}
-                </label>
-                <NumericInput
-                  id="hy-pre"
-                  min={0}
-                  max={8}
-                  step={0.05}
-                  value={state.v2.hydroPrechargeBar ?? 1.35}
-                  onChange={(hydroPrechargeBar) =>
-                    dispatch({ type: 'PATCH_V2', patch: { hydroPrechargeBar } })
+        const indoorT = state.v2.dewIndoorTempC ?? 20;
+        const prechargeVal = state.v2.hydroPrechargeBar ?? 1.35;
+        const uncheckedAir = prechargeVal <= 0.6;
+        const rareContent = (
+          <div className="space-y-4">
+            {/* 7 (v2.0): Generic Household FIFO Stock Expiry Tracker */}
+            <ResourcesFifoSection resDict={rDict} />
+
+            {/* 7b-2 (v3.2): Dew Point & ISO 13788 Mold-Risk Calculator */}
+            <section className="surface-card space-y-3 p-5" aria-label={dict.dewTitle}>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-base font-bold">{dict.dewTitle}</h3>
+                <button
+                  type="button"
+                  onClick={() =>
+                    dispatch({
+                      type: 'PATCH_V2',
+                      patch: { dewIndoorTempC: 20, dewRhPct: 65, dewSurfaceTempC: 13 },
+                    })
                   }
-                />
+                  className="btn-chip px-2.5 text-xs"
+                >
+                  {dict.dewPanelPresetBtn}
+                </button>
               </div>
-              <div>
-                <label htmlFor="hy-in" className="mb-1 block text-xs font-semibold text-muted">
-                  {dict.hydroCutInLabel}
-                </label>
-                <NumericInput
-                  id="hy-in"
-                  min={0.5}
-                  max={8}
-                  step={0.1}
-                  value={state.v2.hydroCutInBar ?? 1.5}
-                  onChange={(hydroCutInBar) =>
-                    dispatch({ type: 'PATCH_V2', patch: { hydroCutInBar } })
+              <div className="flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    dispatch({
+                      type: 'PATCH_V2',
+                      patch: { dewSurfaceTempC: Math.round((indoorT - 3) * 2) / 2 },
+                    })
                   }
-                />
-              </div>
-              <div>
-                <label htmlFor="hy-out" className="mb-1 block text-xs font-semibold text-muted">
-                  {dict.hydroCutOutLabel}
-                </label>
-                <NumericInput
-                  id="hy-out"
-                  min={1}
-                  max={10}
-                  step={0.1}
-                  value={state.v2.hydroCutOutBar ?? 3.0}
-                  onChange={(hydroCutOutBar) =>
-                    dispatch({ type: 'PATCH_V2', patch: { hydroCutOutBar } })
+                  className="btn-chip px-2.5 text-xs"
+                >
+                  {dict.dewProxyDryBtn}
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    dispatch({
+                      type: 'PATCH_V2',
+                      patch: { dewSurfaceTempC: Math.round((indoorT - 6) * 2) / 2 },
+                    })
                   }
+                  className="btn-chip px-2.5 text-xs"
+                >
+                  {dict.dewProxyColdCornerBtn}
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    dispatch({
+                      type: 'PATCH_V2',
+                      patch: { dewSurfaceTempC: Math.round((indoorT - 9) * 2) / 2 },
+                    })
+                  }
+                  className="btn-chip px-2.5 text-xs"
+                >
+                  {dict.dewProxyCondBtn}
+                </button>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div>
+                  <label htmlFor="dew-tin" className="mb-1 block text-xs font-semibold text-muted">
+                    {dict.dewIndoorTempLabel}
+                  </label>
+                  <NumericInput
+                    id="dew-tin"
+                    min={0}
+                    max={40}
+                    step={0.5}
+                    value={indoorT}
+                    onChange={(dewIndoorTempC) =>
+                      dispatch({ type: 'PATCH_V2', patch: { dewIndoorTempC } })
+                    }
+                  />
+                </div>
+                <div>
+                  <label htmlFor="dew-rh" className="mb-1 block text-xs font-semibold text-muted">
+                    {dict.dewRhLabel}
+                  </label>
+                  <NumericInput
+                    id="dew-rh"
+                    min={5}
+                    max={100}
+                    step={1}
+                    value={state.v2.dewRhPct ?? 60}
+                    onChange={(dewRhPct) => dispatch({ type: 'PATCH_V2', patch: { dewRhPct } })}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="dew-tsurf" className="mb-1 block text-xs font-semibold text-muted">
+                    {dict.dewSurfTempLabel}
+                  </label>
+                  <NumericInput
+                    id="dew-tsurf"
+                    min={-20}
+                    max={40}
+                    step={0.5}
+                    value={state.v2.dewSurfaceTempC ?? 14}
+                    onChange={(dewSurfaceTempC) =>
+                      dispatch({ type: 'PATCH_V2', patch: { dewSurfaceTempC } })
+                    }
+                  />
+                </div>
+              </div>
+              <div
+                className={
+                  dew.status === 'CONDENSATION' || dew.status === 'MOLD_RISK'
+                    ? 'alert-danger text-xs sm:text-sm font-semibold tabular-nums'
+                    : dew.status === 'CAUTION'
+                      ? 'alert-warn text-xs sm:text-sm font-semibold tabular-nums'
+                      : 'alert-ok text-xs sm:text-sm font-semibold tabular-nums'
+                }
+                role="status"
+              >
+                <div>{statusText}</div>
+                <div className="mt-1 text-xs font-normal">
+                  {dict.dewPointOutLabel}: {dew.dewPointC.toFixed(1)} °C · {dict.dewSurfRhLabel}:{' '}
+                  {dew.surfaceRhPct.toFixed(0)}%
+                </div>
+              </div>
+              <p className="text-xs text-muted">{dict.dewVentHint}</p>
+            </section>
+
+            {/* 7b-3 (v3.2): Borehole Hydroaccumulator Usable Reserve (Boyle-Mariotte) */}
+            <section
+              id="hydro-section"
+              className="surface-card space-y-3 p-5"
+              aria-label={dict.hydroTitle}
+            >
+              <h3 className="text-base font-bold">{dict.hydroTitle}</h3>
+              <label className="tap-target inline-flex cursor-pointer items-center gap-2 text-xs font-semibold">
+                <input
+                  type="checkbox"
+                  checked={uncheckedAir}
+                  onChange={(ev) =>
+                    dispatch({
+                      type: 'PATCH_V2',
+                      patch: {
+                        hydroPrechargeBar: ev.target.checked
+                          ? 0.5
+                          : Math.round((state.v2.hydroCutInBar ?? 1.5) * 0.9 * 100) / 100,
+                      },
+                    })
+                  }
+                  className="h-5 w-5"
                 />
+                <span>{dict.hydroUncheckedAirLabel}</span>
+              </label>
+              <div className="grid items-end gap-3 sm:grid-cols-4">
+                <div>
+                  <label htmlFor="hy-tank" className="mb-1 block text-xs font-semibold text-muted">
+                    {dict.hydroTankLabel}
+                  </label>
+                  <NumericInput
+                    id="hy-tank"
+                    min={10}
+                    max={5000}
+                    step={10}
+                    value={state.v2.hydroTankL ?? 100}
+                    onChange={(hydroTankL) => dispatch({ type: 'PATCH_V2', patch: { hydroTankL } })}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="hy-pre" className="mb-1 block text-xs font-semibold text-muted">
+                    {dict.hydroPrechargeLabel}
+                  </label>
+                  <NumericInput
+                    id="hy-pre"
+                    min={0}
+                    max={8}
+                    step={0.05}
+                    value={prechargeVal}
+                    onChange={(hydroPrechargeBar) =>
+                      dispatch({ type: 'PATCH_V2', patch: { hydroPrechargeBar } })
+                    }
+                  />
+                </div>
+                <div>
+                  <label htmlFor="hy-in" className="mb-1 block text-xs font-semibold text-muted">
+                    {dict.hydroCutInLabel}
+                  </label>
+                  <NumericInput
+                    id="hy-in"
+                    min={0.5}
+                    max={8}
+                    step={0.1}
+                    value={state.v2.hydroCutInBar ?? 1.5}
+                    onChange={(hydroCutInBar) =>
+                      dispatch({ type: 'PATCH_V2', patch: { hydroCutInBar } })
+                    }
+                  />
+                </div>
+                <div>
+                  <label htmlFor="hy-out" className="mb-1 block text-xs font-semibold text-muted">
+                    {dict.hydroCutOutLabel}
+                  </label>
+                  <NumericInput
+                    id="hy-out"
+                    min={1}
+                    max={10}
+                    step={0.1}
+                    value={state.v2.hydroCutOutBar ?? 3.0}
+                    onChange={(hydroCutOutBar) =>
+                      dispatch({ type: 'PATCH_V2', patch: { hydroCutOutBar } })
+                    }
+                  />
+                </div>
               </div>
-            </div>
-            <div className="metric-hero-accent space-y-1 text-sm font-bold tabular-nums">
-              <div className="text-xs font-normal text-muted">{dict.hydroUsableLabel}</div>
-              <div>
-                {hydro.usableL.toFixed(1)} {dict.litersUnit} ({hydro.usablePct.toFixed(1)}%)
+              <div className="metric-hero-accent space-y-1 text-sm font-bold tabular-nums">
+                <div className="text-xs font-normal text-muted">{dict.hydroUsableLabel}</div>
+                <div>
+                  {hydro.usableL.toFixed(1)} {dict.litersUnit} ({hydro.usablePct.toFixed(1)}%)
+                </div>
+                <div className="text-xs font-normal text-muted">
+                  {dict.hydroRangeLabel}: {hydro.minUsableAtCutInL.toFixed(1)}-
+                  {hydro.maxTotalDrainL.toFixed(1)} {dict.litersUnit}
+                </div>
               </div>
-              <div className="text-xs font-normal text-muted">
-                {dict.hydroRangeLabel}: {hydro.minUsableAtCutInL.toFixed(1)}-
-                {hydro.maxTotalDrainL.toFixed(1)} {dict.litersUnit}
-              </div>
-            </div>
-            {hydro.prechargeStatus === 'LOW_PRESSURE_RISK' && (
-              <AlertBanner tier="warn" badge={dict.alertBadgeWarn}>
-                {dict.hydroFlatBladderWarn}
-              </AlertBanner>
-            )}
-            {hydro.prechargeStatus === 'OVER_PRECHARGE' && (
-              <AlertBanner tier="warn" badge={dict.alertBadgeWarn}>
-                {dict.hydroOverPreWarn}
-              </AlertBanner>
-            )}
-          </section>
+              {hydro.prechargeStatus === 'LOW_PRESSURE_RISK' && (
+                <AlertBanner tier="warn" badge={dict.alertBadgeWarn}>
+                  {dict.hydroFlatBladderWarn}
+                </AlertBanner>
+              )}
+              {hydro.prechargeStatus === 'OVER_PRECHARGE' && (
+                <AlertBanner tier="warn" badge={dict.alertBadgeWarn}>
+                  {dict.hydroOverPreWarn}
+                </AlertBanner>
+              )}
+            </section>
+          </div>
         );
+
+        if (state.uiMode === 'simple' && !isHouseScenario) {
+          return (
+            <details
+              className="surface-card overflow-hidden"
+              open={lastPresetId === 'hydroaccumulator'}
+            >
+              <summary className="accordion-summary">
+                <span className="font-bold leading-snug">{dict.resRareToolsSummary}</span>
+                <span className="accordion-chevron" aria-hidden="true">
+                  ▾
+                </span>
+              </summary>
+              <div className="accordion-body">{rareContent}</div>
+            </details>
+          );
+        }
+        return rareContent;
       })()}
       </div>
         </div>

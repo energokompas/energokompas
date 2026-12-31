@@ -33,9 +33,11 @@ test.describe('v1.1 & v2.0 Features, Print Card, Official Sources & Adaptive The
     await tempInput.fill('-2');
     await expect(page.getByText(/замерзає вже при −7…−10 °C/i)).toBeVisible();
 
-    // Return to LiFePO4 20 °C and verify dcIdleW toggle reduces DC runtime
+    // Return to LiFePO4 20 °C: default station dcIdleW = 4 W shows 25.90, toggling Mini-UPS (0 W) shows 33.93
     await page.locator('#en-chem').selectOption('LiFePO4');
     await tempInput.fill('20');
+    await expect(page.getByText(/25\.90/)).toBeVisible();
+    await page.getByRole('button', { name: /Міні-ДБЖ \/ павербанк \(0 Вт\)/i }).click();
     await expect(page.getByText(/33\.93/)).toBeVisible();
     await page.getByRole('button', { name: /Зарядна станція \(~4 Вт фон\)/i }).click();
     await expect(page.getByText(/25\.90/)).toBeVisible();
@@ -64,7 +66,8 @@ test.describe('v1.1 & v2.0 Features, Print Card, Official Sources & Adaptive The
     await page.getByText(/Ротація палива \(E10\)/i).click();
     await expect(page.getByText(/Закон № 4777-IX/i).first()).toBeVisible();
 
-    // Generic FIFO Stock Tracker
+    // Generic FIFO Stock Tracker (inside collapsed rare tools disclosure in Simple apartment mode)
+    await page.getByText(/Додаткові інструменти \(точка роси/i).click();
     await page.getByText(/Домашній FIFO-трекер/i).click();
     await page.locator('#v2-fifo-name').fill('Вода 5л');
     await page.getByRole('button', { name: /Додати в список/i }).click();
@@ -382,5 +385,55 @@ test.describe('v1.1 & v2.0 Features, Print Card, Official Sources & Adaptive The
 
     await page.goto('/404.html', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
+  });
+
+  test('v5.4: QuickSetupWizard dismiss persistence, combined AC+DC Hero, unified Powerbank/PD/Cable, Emergency Card timers & #s=v2', async ({
+    page,
+  }) => {
+    await page.goto('/uk/', { waitUntil: 'networkidle' });
+
+    // QuickSetupWizard visible on fresh load and hides persistently after Skip
+    const wizard = page.getByRole('region', { name: /Швидкий підбір плану за 20 сек/i });
+    await expect(wizard).toBeVisible();
+    await wizard.getByRole('button', { name: /Пропустити/i }).click();
+    await expect(wizard).toHaveCount(0);
+    await page.reload({ waitUntil: 'networkidle' });
+    await expect(wizard).toHaveCount(0);
+
+    // Combined AC+DC card visible alongside AC & DC cards when both loads > 0
+    await expect(page.locator('section.hero-dashboard')).toContainText(/Разом \(230 В AC \+ 12 В DC\)/i);
+
+    // Engineer mode shows unified Powerbank/PD/Cable accordion (#pb-mah, #pd-mah, #cb-src)
+    await page.getByRole('button', { name: 'Інженер', exact: true }).click();
+    await page.locator('#acc-cable > summary').click();
+    await expect(page.locator('#pb-mah')).toBeVisible();
+    await expect(page.locator('#pd-mah')).toBeVisible();
+    await expect(page.locator('#cb-src')).toBeVisible();
+
+    // Emergency Card shows combined runtime, water stock, checklist & /uk/print-pack/ link
+    await page.getByRole('button', { name: /Екстрена картка/i }).click();
+    const dlg = page.getByRole('dialog');
+    await expect(dlg).toContainText(/Разом \(230 В AC \+ 12 В DC\)/i);
+    await expect(dlg).toContainText(/Питна вода/i);
+    await expect(dlg.locator('a[href="/uk/print-pack/"]')).toBeVisible();
+    await page.keyboard.press('Escape');
+
+    // #s=v2/ snapshot round-trips sealedBottledL and electricStoveOnly cleanly
+    await page.goto('/uk/#s=v2/1024/0/0.9/0.95/0.85/120/2/4/2/0/20/0/0/1/12/4/24/0/1', {
+      waitUntil: 'networkidle',
+    });
+    await expect(page.locator('#en-cap')).toHaveValue('1024');
+    await page.getByRole('tab', { name: 'Запаси' }).click();
+    await expect(page.locator('#wt-sealed')).toHaveValue('24');
+
+    // KMU No. 261 guide displays verified 2.5 / 5.0 / 7.5 / 21.0 L norms
+    await page.goto('/uk/guides/water-reserve-kmu-261-and-24h-barrier/', {
+      waitUntil: 'domcontentloaded',
+    });
+    const articleText = await page.locator('article').innerText();
+    expect(articleText).toContain('2.5');
+    expect(articleText).toContain('5.0');
+    expect(articleText).toContain('7.5');
+    expect(articleText).toContain('21.0');
   });
 });

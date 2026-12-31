@@ -53,7 +53,14 @@ const { count, size, warnings } = await generateSW({
     '_astro/uk.*.js',
     '_astro/TariffsTab.*.js',
     '_astro/ResourcesTab.*.js',
+    '_astro/tariffsUk.*.js',
+    '_astro/tariffsRu.*.js',
+    '_astro/tariffsEn.*.js',
+    '_astro/resourcesUk.*.js',
+    '_astro/resourcesRu.*.js',
+    '_astro/resourcesEn.*.js',
     '_astro/GuidesTab.*.js',
+    '_astro/QuickSetupWizard.*.js',
     '_astro/OsbbToolsHub.*.js',
     '_astro/EnergyEngineerSections.*.js',
     '_astro/EmergencyCardDialog.*.js',
@@ -134,7 +141,7 @@ const { count, size, warnings } = await generateSW({
     {
       urlPattern: ({ url, sameOrigin }) =>
         sameOrigin &&
-        /^\/_astro\/(?:TariffsTab|ResourcesTab|GuidesTab|EnergyEngineerSections|EmergencyCardDialog|v2|programs|printTarget)\..*\.js$/.test(
+        /^\/_astro\/(?:TariffsTab|ResourcesTab|tariffs(?:Uk|Ru|En)|resources(?:Uk|Ru|En)|GuidesTab|QuickSetupWizard|EnergyEngineerSections|EmergencyCardDialog|v2|programs|printTarget)\..*\.js$/.test(
           url.pathname,
         ),
       handler: 'CacheFirst',

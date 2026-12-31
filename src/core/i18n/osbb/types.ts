@@ -115,4 +115,6 @@ export interface OsbbDict {
   readonly genSiteWarnBanner: string;
   readonly genSiteNormsNote: string;
   readonly grossUpHighRiskWarn: string;
+  readonly greenDimChecklistTitle: string;
+  readonly greenDimChecklistBody: string;
 }

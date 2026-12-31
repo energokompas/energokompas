@@ -740,6 +740,59 @@ export interface TranslationDict {
   readonly genBurnCostShortLabel: string;
   readonly genHoursPerTankLabel: string;
   readonly tapWaterTimerZeroVolHint: string;
+  readonly combinedRuntimeLabel: string;
+  readonly heroCombinedHint: string;
+  readonly bottleneckSharedStationNote: string;
+  readonly deviceClassProxyLabel: string;
+  readonly deviceClassMiniUps: string;
+  readonly deviceClassSmallStation: string;
+  readonly deviceClassMidStation: string;
+  readonly deviceClassHomeInverter: string;
+  readonly erbVerdictOk: string;
+  readonly erbVerdictDeficit: string;
+  readonly erbVerdictBlocked: string;
+  readonly erbSyncFromLoadLabel: string;
+  readonly emergencyChecklistTitle: string;
+  readonly emergencyChecklistItems: string;
+  readonly emergencyWaterStockLabel: string;
+  readonly emergencyPrintPackBtn: string;
+  readonly offlineShieldAppReady: string;
+  readonly offlineShieldGuidesStatus: string;
+  readonly offlineShieldDownloadBtn: string;
+  readonly offlineShieldInstallBtn: string;
+  readonly scenarioHouseBtn: string;
+  readonly wizardTitle: string;
+  readonly wizardSubtitle: string;
+  readonly wizardSkipBtn: string;
+  readonly wizardStep1Label: string;
+  readonly wizardOptAptGas: string;
+  readonly wizardOptAptNoGas: string;
+  readonly wizardOptHouse: string;
+  readonly wizardOptOsbb: string;
+  readonly wizardStep2Label: string;
+  readonly wizardLoadInternet: string;
+  readonly wizardLoadBoiler: string;
+  readonly wizardLoadFridge: string;
+  readonly wizardLoadPump: string;
+  readonly wizardLoadCare60: string;
+  readonly wizardStep3Label: string;
+  readonly wizardGearPowerbank: string;
+  readonly wizardGearStation500: string;
+  readonly wizardGearStation1000: string;
+  readonly wizardGearStation2000: string;
+  readonly wizardGearInverter5000: string;
+  readonly wizardGearPlanning: string;
+  readonly wizardApplyBtn: string;
+  readonly powerbankUnifiedTitle: string;
+  readonly powerbankUnifiedSubtitle: string;
+  readonly powerbankStep1Label: string;
+  readonly powerbankStep2Label: string;
+  readonly powerbankStep3Label: string;
+  readonly dewProxyDryBtn: string;
+  readonly dewProxyColdCornerBtn: string;
+  readonly dewProxyCondBtn: string;
+  readonly hydroUncheckedAirLabel: string;
+  readonly resRareToolsSummary: string;
 }
 
 export type StaticOnlyKeys =
@@ -855,5 +908,263 @@ export type StaticOnlyKeys =
   | 'clusterSolarDesc'
   | 'footerNavLabel';
 
-export type AppDict = Omit<TranslationDict, StaticOnlyKeys>;
+export type TariffsDictKey =
+  | 'billInputModeLabel'
+  | 'billModeSimple'
+  | 'billModeZones'
+  | 'totalBillKwhLabel'
+  | 'nightShareLabel'
+  | 'nightShareLow'
+  | 'nightShareMed'
+  | 'nightShareHigh'
+  | 'dayNightSplitSummary'
+  | 'nightSplitSummary'
+  | 'monthlyTotalBadge'
+  | 'linkedStationLabel'
+  | 'customRateBase'
+  | 'customRateNight2'
+  | 'customRatePeak3'
+  | 'customRateNight3'
+  | 'customRateHeating'
+  | 'tariffsTitle'
+  | 'tariffsIntro'
+  | 'tariffResolutionNote'
+  | 'roundingKmuExact'
+  | 'roundingSupplier'
+  | 'roundingCustom'
+  | 'heatingSeasonLabel'
+  | 'electricHeatingLabel'
+  | 'electricHeatingNote'
+  | 'peakKwhLabel'
+  | 'halfPeakKwhLabel'
+  | 'nightKwhLabel'
+  | 'singleZoneLabel'
+  | 'twoZoneLabel'
+  | 'threeZoneLabel'
+  | 'monthlySavingLabel'
+  | 'threeVsTwoRuleLabel'
+  | 'threeVsTwoCheaper'
+  | 'threeVsTwoNotCheaper'
+  | 'paybackTitle'
+  | 'meterCostLabel'
+  | 'veteranDiscountLabel'
+  | 'paybackResultLabel'
+  | 'paybackImmediate'
+  | 'paybackNever'
+  | 'presetInvestProgram'
+  | 'presetParam'
+  | 'presetDtek1ph'
+  | 'presetDtek3ph'
+  | 'presetYasno1ph'
+  | 'presetYasno3phExpert'
+  | 'presetYasno1phGsm'
+  | 'presetYasno3ph'
+  | 'synergyTitle'
+  | 'stationPriceLabel'
+  | 'ratedCyclesLabel'
+  | 'avgSohLabel'
+  | 'roundTripEffLabel'
+  | 'degradationCostLabel'
+  | 'arbitrageGrossLabel'
+  | 'arbitrageNetLabel'
+  | 'nightRechargeSavingLabel'
+  | 'synergyTakeaway'
+  | 'kwhUnit'
+  | 'synergyProfilePortableBtn'
+  | 'synergyProfileStationaryBtn'
+  | 'synergyPreviewBadge'
+  | 'heatingModeMarginalBtn'
+  | 'heatingModeCliffBtn'
+  | 'heatingDocsNote'
+  | 'threeZonePeakHint'
+  | 'veteranExpiredNote'
+  | 'tariffScenarioLabel'
+  | 'tariffScenarioHint'
+  | 'tariffScenarioResetBtn'
+  | 'nightCalcToggleLabel'
+  | 'nightCalcBoilerLabel'
+  | 'nightCalcLaundryLabel'
+  | 'nightCalcDishLabel'
+  | 'nightCalcStationLabel'
+  | 'nightCalcApplyBtn'
+  | 'heating3PtTitle'
+  | 'heating3PtItems'
+  | 'tariffsInputTitle';
+
+export type ResourcesDictKey =
+  | 'inMonthsPrefix'
+  | 'waterNormCaption'
+  | 'waterScopeCaption'
+  | 'waterTotalStockLabel'
+  | 'resourcesTitle'
+  | 'resourcesIntro'
+  | 'storageSubtitle'
+  | 'waterSubtitle'
+  | 'storageLinkedChemistry'
+  | 'storageTargetRange'
+  | 'storageTempRange'
+  | 'storageStartSocLabel'
+  | 'storageSelfDischargeLabel'
+  | 'storageStartDateLabel'
+  | 'storageProjectedSocLabel'
+  | 'storageNextCheckLabel'
+  | 'storageBmsMemo'
+  | 'storageOffHint'
+  | 'waterTitle'
+  | 'waterPresetKmu261'
+  | 'waterPresetHousehold'
+  | 'waterViewDrinking'
+  | 'waterViewCooking'
+  | 'waterViewFull'
+  | 'waterAdultsLabel'
+  | 'waterChildrenLabel'
+  | 'waterTempLabel'
+  | 'waterHeatMultiplierActive'
+  | 'waterSealedLabel'
+  | 'waterTapLabel'
+  | 'waterTapAgeLabel'
+  | 'waterTechnicalLabel'
+  | 'waterExpired24hAlert'
+  | 'waterNear20hAlert'
+  | 'water24hSafetyNote'
+  | 'waterDailyNeedLabel'
+  | 'litersPerDayUnit'
+  | 'icsExportBtn'
+  | 'icsExportDone'
+  | 'icsEventSummaryPrefix'
+  | 'fdaFridgeTitle'
+  | 'fdaFridgeBody'
+  | 'fridgeCardSubtitle'
+  | 'fridgeCardCopyBtn'
+  | 'fridgeCardCopied'
+  | 'genFuelTitle'
+  | 'genFuelSubtitle'
+  | 'fuelTypeLabel'
+  | 'fuelTypeE10'
+  | 'fuelTypeA98'
+  | 'fuelTypeDiesel'
+  | 'fuelStorageDateLabel'
+  | 'fuelRotateByLabel'
+  | 'fuelRotationDueAlert'
+  | 'fuelE10LawNote'
+  | 'genLastOilLabel'
+  | 'genOilIntervalLabel'
+  | 'genOilDueAlert'
+  | 'genIcsBtn'
+  | 'fifoTitle'
+  | 'fifoSubtitle'
+  | 'fifoNameLabel'
+  | 'fifoQtyLabel'
+  | 'fifoExpiryLabel'
+  | 'fifoAddBtn'
+  | 'fifoEmptyHint'
+  | 'fifoExpiredBadge'
+  | 'fifoSoonBadge'
+  | 'fifoOkBadge'
+  | 'fifoRemoveBtn'
+  | 'officialSourcesTitle'
+  | 'fridgeElapsedLabel'
+  | 'fridgeDoorOpenedLabel'
+  | 'fridgeFreezerLoadLabel'
+  | 'fridgeFreezerFull'
+  | 'fridgeFreezerHalf'
+  | 'fridgeAbove4CLabel'
+  | 'roomCoolingTitle'
+  | 'roomCoolingSubtitle'
+  | 'roomBuildingLabel'
+  | 'roomBuildingPanel'
+  | 'roomBuildingBrick'
+  | 'roomBuildingModern'
+  | 'roomIndoorTempLabel'
+  | 'roomOutdoorTempLabel'
+  | 'roomTimeTo5CLabel'
+  | 'roomTimeTo0CLabel'
+  | 'roomNoFreezeLabel'
+  | 'fridgeCyclicWarn'
+  | 'fridgeDiscardHint'
+  | 'roomPeopleLabel'
+  | 'roomCornerLabel'
+  | 'roomRangeNote'
+  | 'waterPetsWeightLabel'
+  | 'waterPetsNote'
+  | 'waterContainersLabel'
+  | 'waterTruckClarityNote'
+  | 'fridgeAmbientHotLabel'
+  | 'fridgeHotLimitBadge'
+  | 'genCalcTitle'
+  | 'genRatedKwLabel'
+  | 'genLoadPctLabel'
+  | 'genTankLitersLabel'
+  | 'genGroupLitersLabel'
+  | 'genBurnRateLabel'
+  | 'genMia67Warn'
+  | 'genMia1417GarageWarn'
+  | 'roomChartTitle'
+  | 'kgUnit'
+  | 'roomChartWarmLabel'
+  | 'roomChartColdLabel'
+  | 'hybridTitle'
+  | 'hybridDirectLoadLabel'
+  | 'hybridDirectCostLabel'
+  | 'hybridCycleCostLabel'
+  | 'hybridSavingLabel'
+  | 'coTitle'
+  | 'coBody'
+  | 'coIcsBtn'
+  | 'coIcsSummary'
+  | 'coIcsDesc'
+  | 'genLimitsBreakdown'
+  | 'waterPetsHeatHint'
+  | 'resGroupWaterFridge'
+  | 'resGroupSafetyWarmth'
+  | 'resGroupGenFuel'
+  | 'dewTitle'
+  | 'dewIndoorTempLabel'
+  | 'dewRhLabel'
+  | 'dewSurfTempLabel'
+  | 'dewPointOutLabel'
+  | 'dewSurfRhLabel'
+  | 'dewPanelPresetBtn'
+  | 'dewSafeStatus'
+  | 'dewCautionStatus'
+  | 'dewMoldStatus'
+  | 'dewCondStatus'
+  | 'dewVentHint'
+  | 'electricStoveToggleLabel'
+  | 'hydroTitle'
+  | 'hydroTankLabel'
+  | 'hydroPrechargeLabel'
+  | 'hydroCutInLabel'
+  | 'hydroCutOutLabel'
+  | 'hydroUsableLabel'
+  | 'hydroFlatBladderWarn'
+  | 'hydroOverPreWarn'
+  | 'e10SpringModeLabel'
+  | 'e10StabilizedLabel'
+  | 'e10SpringSeasonWarn'
+  | 'e10SpringChecklist'
+  | 'e10SpringIcsBtn'
+  | 'e10SpringIcsSummary'
+  | 'resSubtabWater'
+  | 'resSubtabGenHome'
+  | 'resSubtabOsbb'
+  | 'hydroRangeLabel'
+  | 'hybridCvNote'
+  | 'resContextGenLabel'
+  | 'resContextOsbbLabel'
+  | 'riskLowLabel'
+  | 'riskMediumLabel'
+  | 'riskHighLabel'
+  | 'genBurnCostShortLabel'
+  | 'genHoursPerTankLabel'
+  | 'tapWaterTimerZeroVolHint'
+  | 'dewProxyDryBtn'
+  | 'dewProxyColdCornerBtn'
+  | 'dewProxyCondBtn'
+  | 'hydroUncheckedAirLabel'
+  | 'resRareToolsSummary';
+
+export type TariffsDict = Pick<TranslationDict, TariffsDictKey>;
+export type ResourcesDict = Pick<TranslationDict, ResourcesDictKey>;
+export type AppDict = Omit<TranslationDict, StaticOnlyKeys | TariffsDictKey | ResourcesDictKey>;
 

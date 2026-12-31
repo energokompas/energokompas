@@ -131,4 +131,7 @@ export const osbbEn: OsbbDict = {
     'MIA No. 67 (27.01.2026): group tanks up to 100 L (at least 1 m spacing, 6-12 m to openings); MIA No. 1417: up to 40 L fuel and up to 10 kg oil in detached shed 7+ m away (separate from 2000 L tax threshold!); MOH No. 463: up to 40/30 dBA indoors, up to 55/45 dBA yard.',
   grossUpHighRiskWarn:
     'Warning: with a default reserve above 25% in Gross-up mode, the multiplier grows steeply. Review payment discipline at the general assembly.',
+  greenDimChecklistTitle: 'GreenDIM Entry Checklist (up to 70% on Solar / Heat Pump equipment)',
+  greenDimChecklistBody:
+    'The Energy Efficiency Fund requires baseline building thermal upgrades prior to grant eligibility: insulated facade/roof, modernized heat substation (ITP), pipe insulation, and riser balancing (excluding installation, which the grant does not cover). Verify open submission windows on eopora.gov.ua.',
 };

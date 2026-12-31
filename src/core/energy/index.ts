@@ -265,10 +265,28 @@ export function calculateAutonomy(input: AutonomyInput): AutonomyResult {
     dcDrawCons,
   );
 
-  const dcGainOverAcPct =
-    acRealisticHours !== null && acRealisticHours > 0 && dcRealisticHours !== null
-      ? ((dcRealisticHours - acRealisticHours) / acRealisticHours) * 100
+  const dcGainOverAcPct = (() => {
+    if (dcLoadW <= 0 || dcRealisticHours === null) return null;
+    const acForDcDrawReal = idleW + dcLoadW / acEff;
+    const acForDcRealHours = applyPeukert(
+      acForDcDrawReal > 0 ? usableWhRealistic / acForDcDrawReal : null,
+      acForDcDrawReal,
+    );
+    return acForDcRealHours !== null && acForDcRealHours > 0
+      ? ((dcRealisticHours - acForDcRealHours) / acForDcRealHours) * 100
       : null;
+  })();
+
+  const combinedDrawReal = acDrawReal + dcDrawReal;
+  const combinedDrawCons = acDrawCons + dcDrawCons;
+  const combinedRealisticHours = applyPeukert(
+    combinedDrawReal > 0 ? usableWhRealistic / combinedDrawReal : null,
+    combinedDrawReal,
+  );
+  const combinedConservativeHours = applyPeukert(
+    combinedDrawCons > 0 ? usableWhConservative / combinedDrawCons : null,
+    combinedDrawCons,
+  );
 
   return {
     usableWhRealistic,
@@ -285,6 +303,12 @@ export function calculateAutonomy(input: AutonomyInput): AutonomyResult {
       conservativeHours: dcConservativeHours,
       batteryDrawRealisticW: dcDrawReal,
       batteryDrawConservativeW: dcDrawCons,
+    },
+    combined: {
+      realisticHours: combinedRealisticHours,
+      conservativeHours: combinedConservativeHours,
+      batteryDrawRealisticW: combinedDrawReal,
+      batteryDrawConservativeW: combinedDrawCons,
     },
     dcGainOverAcPct,
     appliedCoeffs: {

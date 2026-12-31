@@ -1,5 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { getProgramExpiryStatus, isProgramExpired } from '../../core/config/programs.js';
+import { getCachedTariffsDict, loadTariffsDict } from '../../core/i18n/tariffs/index.js';
+import type { TariffsDict } from '../../core/i18n/types.js';
 import {
   METER_COST_PRESETS,
   calculateMeterPayback,
@@ -16,16 +18,28 @@ import { NumericInput } from './NumericInput.js';
 import { useApp } from './stateContext.js';
 
 export function TariffsTab() {
-  const { state, dispatch, dict, todayIso } = useApp();
+  const { state, dispatch, dict: appDict, todayIso } = useApp();
+  const [tDict, setTDict] = useState<TariffsDict | null>(() => getCachedTariffsDict(appDict.locale));
   const [synergyWhPreview, setSynergyWhPreview] = useState<number | null>(null);
   const [nightCalcOpen, setNightCalcOpen] = useState(false);
   const [ncBoiler, setNcBoiler] = useState(true);
   const [ncLaundry, setNcLaundry] = useState(3);
   const [ncDish, setNcDish] = useState(2);
   const [ncStation, setNcStation] = useState(8);
+
+  useEffect(() => {
+    let cancelled = false;
+    void loadTariffsDict(appDict.locale).then((d) => {
+      if (!cancelled) setTDict(d);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [appDict.locale]);
+
   const t = state.tariffs;
   const e = state.energy;
-  const whUnit = dict.whUnit;
+  const whUnit = appDict.whUnit;
 
   const expired = isTariffExpired(todayIso);
   const veteranExpired = isProgramExpired('dtek_veteran_discount', todayIso);
@@ -65,6 +79,15 @@ export function TariffsTab() {
     dayRateUah: bills.appliedRates.baseDay2,
     nightRateUah: bills.appliedRates.baseNight2,
   });
+
+  if (!tDict) {
+    return (
+      <div className="surface-card min-h-[120px] p-6 text-sm text-muted" role="status" aria-live="polite">
+        {appDict.loadingSectionLabel}
+      </div>
+    );
+  }
+  const dict = { ...appDict, ...tDict };
 
   const presetLabel = (id: string): string => {
     switch (id) {

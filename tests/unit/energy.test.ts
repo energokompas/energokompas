@@ -329,6 +329,28 @@ describe('Module A — Energy & Connectivity (Golden Contracts A1–A6)', () => 
       expect(withIdle.appliedCoeffs.dcIdleWCons).toBeCloseTo(4.8, 2);
     });
 
+    it('v5.4: calculates simultaneous AC+DC combined draw and equal-load dcGainOverAcPct', () => {
+      const simultaneous = calculateAutonomy({
+        capacityWh: 1024,
+        chemistry: 'LiFePO4',
+        dod: 0.9,
+        soh: 0.95,
+        tempC: 20,
+        acEff: 0.85,
+        dcEff: 0.93,
+        idleW: 15,
+        dcIdleW: 4,
+        acLoadW: 100,
+        dcLoadW: 12,
+        mode: 'basic',
+      });
+      // Combined draw: 15 + 100/0.85 + 4 + 12/0.93 = 149.55W -> 875.52 / 149.55 = 5.85h
+      expect(Number(simultaneous.combined.realisticHours!.toFixed(2))).toBe(5.85);
+      expect(Number(simultaneous.combined.conservativeHours!.toFixed(2))).toBe(5.09);
+      // Equal-load DC gain compares 12W via AC (29.12W -> 30.07h) vs 12W via DC (16.90W -> 51.80h) = +72.3%
+      expect(Number(simultaneous.dcGainOverAcPct!.toFixed(1))).toBe(72.3);
+    });
+
     it('never inflates AGM capacity at low draw <= C20 (Peukert factor capped <= 1.0)', () => {
       // 1200 Wh AGM: P20 = 60W. Low DC load 10W -> batteryDraw ~10.75W < 60W.
       const agmLowDraw = calculateAutonomy({

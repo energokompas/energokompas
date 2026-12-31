@@ -129,10 +129,15 @@ export function EnergyTab({
   const maxCompareHours = Math.max(
     autonomy.ac.realisticHours ?? 0,
     autonomy.dc.realisticHours ?? 0,
+    autonomy.combined.realisticHours ?? 0,
     1,
   );
   const acBarPct = Math.min(100, ((autonomy.ac.realisticHours ?? 0) / maxCompareHours) * 100);
   const dcBarPct = Math.min(100, ((autonomy.dc.realisticHours ?? 0) / maxCompareHours) * 100);
+  const combinedBarPct = Math.min(
+    100,
+    ((autonomy.combined.realisticHours ?? 0) / maxCompareHours) * 100,
+  );
 
   const applyQuickStation = (chemistry: BatteryChemistry, capacityWh: number) => {
     setSimpleProfileId(null);
@@ -323,6 +328,43 @@ export function EnergyTab({
                   aria-label={dict.dcRuntimeLabel}
                 />
               </div>
+
+              {e.acLoadW > 0 &&
+                e.xponLoadW > 0 &&
+                autonomy.combined.conservativeHours !== null &&
+                autonomy.combined.realisticHours !== null && (
+                  <div className="metric-hero flex flex-col justify-between gap-2 sm:col-span-2">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <span className="text-xs font-bold text-[var(--text-primary)]">
+                        {dict.combinedRuntimeLabel}
+                      </span>
+                      <span className="text-xs text-muted tabular-nums">
+                        {dict.forLoadPrefix} {e.acLoadW + e.xponLoadW} {dict.wattsUnit}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <div className="text-xl font-extrabold leading-tight tracking-tight tabular-nums sm:text-2xl">
+                        {autonomy.combined.conservativeHours.toFixed(1)} -{' '}
+                        {autonomy.combined.realisticHours.toFixed(1)} {dict.bottleneckUnitHours}
+                      </div>
+                      <div className="text-xs text-muted tabular-nums">
+                        {formatHumanRange(
+                          autonomy.combined.conservativeHours,
+                          autonomy.combined.realisticHours,
+                          dict.bottleneckUnitHours,
+                          dict.minutesUnit,
+                        )}
+                      </div>
+                    </div>
+                    <progress
+                      className="ek-progress"
+                      value={combinedBarPct}
+                      max={100}
+                      aria-label={dict.combinedRuntimeLabel}
+                    />
+                    <p className="text-xs leading-relaxed text-muted">{dict.heroCombinedHint}</p>
+                  </div>
+                )}
 
               <div className="metric-hero flex flex-col justify-between gap-1.5 sm:col-span-2">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -539,6 +581,54 @@ export function EnergyTab({
             })}
           </div>
         )}
+
+        <div className="space-y-1.5">
+          <div className="text-xs font-semibold text-muted">{dict.deviceClassProxyLabel}</div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {(
+              [
+                [
+                  'mini',
+                  dict.deviceClassMiniUps,
+                  e.dcIdleW === 0 && e.idleW <= 5,
+                  { acEff: 0.85, idleW: 0, dcIdleW: 0 },
+                ],
+                [
+                  'small',
+                  dict.deviceClassSmallStation,
+                  e.idleW > 5 && e.idleW <= 16 && e.dcIdleW > 0,
+                  { acEff: 0.85, idleW: 15, dcIdleW: 4 },
+                ],
+                [
+                  'mid',
+                  dict.deviceClassMidStation,
+                  e.idleW > 16 && e.idleW <= 25 && e.dcIdleW > 0,
+                  { acEff: 0.86, idleW: 18, dcIdleW: 4 },
+                ],
+                [
+                  'inv',
+                  dict.deviceClassHomeInverter,
+                  e.idleW > 25 && e.dcIdleW === 0,
+                  { acEff: 0.88, idleW: 40, dcIdleW: 0 },
+                ],
+              ] as const
+            ).map(([key, label, active, patch]) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={active}
+                onClick={() => dispatch({ type: 'PATCH_ENERGY', patch })}
+                className={
+                  active
+                    ? 'btn-chip btn-chip-active px-2.5 text-xs font-bold'
+                    : 'btn-chip px-2.5 text-xs'
+                }
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
 
         <div className="grid items-start gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
@@ -973,7 +1063,8 @@ export function EnergyTab({
         <FormulaDetails summary={dict.formulaToggleLabel}>
           <p>
             <code>t_AC = E_usable / (idleW + acLoadW / acEff)</code>;{' '}
-            <code>t_DC = E_usable / (dcIdleW + dcLoadW / dcEff)</code>
+            <code>t_DC = E_usable / (dcIdleW + dcLoadW / dcEff)</code>;{' '}
+            <code>t_comb = E_usable / (idleW + acLoadW / acEff + dcIdleW + dcLoadW / dcEff)</code>
           </p>
           {isSimple &&
             autonomy.ac.conservativeHours !== null &&

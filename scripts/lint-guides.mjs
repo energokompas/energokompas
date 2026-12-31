@@ -291,6 +291,20 @@ function checkGuides() {
         );
       }
     }
+    if (slug === 'water-reserve-kmu-261-and-24h-barrier') {
+      for (const loc of ['uk', 'ru', 'en']) {
+        const bodyLoc = perLoc[loc] ?? '';
+        for (const reqNorm of ['2.5', '5.0', '7.5', '21.0']) {
+          if (!bodyLoc.includes(reqNorm)) {
+            addError(
+              path.join(guidesDir, loc, `${slug}.md`),
+              'KMU-261-NORMS',
+              `Water reserve guide must reflect official KMU No. 261 norm ${reqNorm} L/day`,
+            );
+          }
+        }
+      }
+    }
   }
 
   console.log(`lint:guides checked ${files.length} guide file(s), cross-locale parity (${allSlugs.size} slugs), wrangler.jsonc, and src/ compliance rules.`);

@@ -415,6 +415,24 @@ export function TopBar({ swNeedRefresh, onUpdateApp, onCheckSwUpdate }: TopBarPr
               </div>
 
               <div className="flex flex-wrap gap-2 border-t border-[var(--border-hairline)] pt-3 text-sm">
+                <button
+                  type="button"
+                  aria-pressed={state.fontScale === 'lg'}
+                  aria-label={dict.fontScaleBtnLabel}
+                  onClick={() =>
+                    dispatch({
+                      type: 'SET_FONT_SCALE',
+                      fontScale: state.fontScale === 'lg' ? 'normal' : 'lg',
+                    })
+                  }
+                  className={
+                    state.fontScale === 'lg'
+                      ? 'btn-primary w-full justify-center text-xs sm:hidden'
+                      : 'btn-secondary w-full justify-center text-xs sm:hidden'
+                  }
+                >
+                  {dict.fontScaleBtnLabel}
+                </button>
                 <a href={`/${dict.locale}/guides/`} className="btn-secondary w-full justify-start text-xs">
                   <svg className="h-4 w-4 shrink-0 opacity-80" aria-hidden="true">
                     <use href="#ic-book" />

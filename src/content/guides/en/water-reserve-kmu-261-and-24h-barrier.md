@@ -25,11 +25,12 @@ order: 12
 
 | Group | Household Minimum | CMU No. 261 of 25.02.2026 |
 |---|---|---|
-| Adult (drinking minimum) | `2.0 L/day` | `3.0 L/day` |
-| Child (1-14) / nursing mother | `1.5 L/day` | `2.0 L/day` |
-| Adult in heatwave (`>= 30 °C`) | `×2` base drinking | `×2` base drinking |
-| Drinking + cooking & washing | `4.0-5.0 L/day` | `5.0 L/day` |
-| Full norm (+ hygiene) | `12.0-15.0 L/day` | `15.0 L/day` |
+| Adult (drinking minimum) | `3.0 L/day` | `2.5 L/day` |
+| Child (1-14) / nursing mother | `3.5 L/day` | `5.0 L/day` |
+| Adult in heatwave (`+30 °C` or higher) | `×2` base drinking | `×2` base drinking |
+| Cooking & washing | `2.0 L/day` | `7.5 L/day` |
+| Hygiene & sanitation (technical) | `6.0 L/day` | `21.0 L/day` |
+| Full norm (total) | `14.5 L/day` | `31.0 L/day` (`33.5 L/day` child) |
 
 ## 24-Hour Sanitary Barrier & Boiling
 

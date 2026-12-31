@@ -17,8 +17,19 @@ import { AlertBanner } from './AlertBanner.js';
 import { BottleneckStrip } from './BottleneckStrip.js';
 import { EnergyTab } from './EnergyTab.js';
 import { detectInAppWebView } from './inAppWebView.js';
+import {
+  countCachedGuides,
+  GUIDES_CACHED_EVENT,
+  loadGuidesMeta,
+  warmAllOfflineGuides,
+} from './offlineGuides.js';
 import { AppProvider, useApp } from './stateContext.js';
 import { TopBar } from './TopBar.js';
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
 
 const IOS_ITP_DISMISSED_KEY = 'energokompas:ios-itp-dismissed:v1';
 
@@ -60,6 +71,9 @@ const ResourcesTab = lazy(() =>
   import('./ResourcesTab.js').then((m) => ({ default: m.ResourcesTab })),
 );
 const GuidesTab = lazy(() => import('./GuidesTab.js').then((m) => ({ default: m.GuidesTab })));
+const QuickSetupWizard = lazy(() =>
+  import('./QuickSetupWizard.js').then((m) => ({ default: m.QuickSetupWizard })),
+);
 const EmergencyCardDialog = lazy(() =>
   import('./EmergencyCardDialog.js').then((m) => ({ default: m.EmergencyCardDialog })),
 );
@@ -82,17 +96,23 @@ function AppShellInner() {
     flushStorageNow,
     lastPresetId,
     storageWriteWarn,
+    showQuickWizard,
     requestOpenOsbb,
   } = useApp();
   const [swNeedRefresh, setSwNeedRefresh] = useState(false);
+  const [swReady, setSwReady] = useState(false);
   const [updateSwFn, setUpdateSwFn] = useState<(() => Promise<void>) | null>(null);
   const [checkSwUpdateFn, setCheckSwUpdateFn] = useState<(() => void) | null>(null);
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [shieldGuidesCached, setShieldGuidesCached] = useState(0);
+  const [shieldGuidesTotal, setShieldGuidesTotal] = useState(30);
+  const [shieldSaving, setShieldSaving] = useState(false);
   const [showIosItpBanner, setShowIosItpBanner] = useState(false);
   const [showInAppBanner, setShowInAppBanner] = useState(false);
   const [bannerSnapCopied, setBannerSnapCopied] = useState(false);
   const [emergencyCardOpen, setEmergencyCardOpen] = useState(false);
   const emergencyCloseRestoreRef = useRef<HTMLElement | null>(null);
-  const [activeScenario, setActiveScenario] = useState<'apt' | 'parents' | 'osbb'>('apt');
+  const [activeScenario, setActiveScenario] = useState<'apt' | 'house' | 'parents' | 'osbb'>('apt');
 
   useEffect(() => {
     if (lastPresetId === 'family-60plus-care') setActiveScenario('parents');
@@ -158,10 +178,54 @@ function AppShellInner() {
       setShowInAppBanner(true);
     }
 
+    const onInstallPrompt = (ev: Event) => {
+      ev.preventDefault();
+      setInstallPrompt(ev as BeforeInstallPromptEvent);
+    };
+    const onAppInstalled = () => setInstallPrompt(null);
+    window.addEventListener('beforeinstallprompt', onInstallPrompt);
+    window.addEventListener('appinstalled', onAppInstalled);
+
     return () => {
       window.removeEventListener('vite:preloadError', onPreloadError);
+      window.removeEventListener('beforeinstallprompt', onInstallPrompt);
+      window.removeEventListener('appinstalled', onAppInstalled);
     };
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    void loadGuidesMeta(dict.locale).then(async (list) => {
+      if (cancelled) return;
+      if (list.length > 0) setShieldGuidesTotal(list.length);
+      const count = await countCachedGuides(list);
+      if (!cancelled) setShieldGuidesCached(count);
+    });
+    const onCached = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ locale: string; savedArticles: number; total: number }>).detail;
+      if (detail?.locale === dict.locale) {
+        setShieldGuidesCached(detail.savedArticles);
+        if (detail.total > 0) setShieldGuidesTotal(detail.total);
+      }
+    };
+    window.addEventListener(GUIDES_CACHED_EVENT, onCached);
+    return () => {
+      cancelled = true;
+      window.removeEventListener(GUIDES_CACHED_EVENT, onCached);
+    };
+  }, [dict.locale]);
+
+  const handleShieldSaveGuides = async () => {
+    setShieldSaving(true);
+    try {
+      const saved = await warmAllOfflineGuides(dict.locale, undefined, (c) =>
+        setShieldGuidesCached(c),
+      );
+      setShieldGuidesCached(saved);
+    } finally {
+      setShieldSaving(false);
+    }
+  };
 
   // Register Workbox Service Worker strictly inside App Shell (registerType: 'prompt')
   useEffect(() => {
@@ -180,6 +244,7 @@ function AppShellInner() {
 
         // Warm secondary tabs and OSBB hub (+ active non-default locale shell) into CacheFirst/SWR caches cleanly after SW controls client
         void navigator.serviceWorker.ready.then(() => {
+          if (active) setSwReady(true);
           if (!active || !window.navigator.onLine) return;
           void import('./EnergyEngineerSections.js').catch(() => {});
           void import('./TariffsTab.js').catch(() => {});
@@ -419,8 +484,56 @@ function AppShellInner() {
             </Suspense>
           )}
           <>
-              {/* v5.1 Compact Underline Tabs + Mode Toggle + Emergency Card */}
-              <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+              {showQuickWizard && (
+                <Suspense fallback={null}>
+                  <QuickSetupWizard onSelectScenario={setActiveScenario} />
+                </Suspense>
+              )}
+
+              {/* Compact Top Offline Shield: App readiness + Guides count + PWA Install */}
+              <div className="surface-elevated flex flex-wrap items-center justify-between gap-2 rounded-xl px-3 py-1.5 text-xs">
+                <div className="flex flex-wrap items-center gap-2 font-semibold text-muted">
+                  <span className="inline-flex items-center gap-1.5 text-[var(--text-primary)]">
+                    <span
+                      className={swReady ? 'status-dot-online' : 'status-dot-stale'}
+                      aria-hidden="true"
+                    />
+                    <span>{dict.offlineShieldAppReady}</span>
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span className="tabular-nums">
+                    {dict.offlineShieldGuidesStatus
+                      .replace('{cached}', String(shieldGuidesCached))
+                      .replace('{total}', String(shieldGuidesTotal))}
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {shieldGuidesCached < shieldGuidesTotal && (
+                    <button
+                      type="button"
+                      disabled={shieldSaving}
+                      onClick={() => void handleShieldSaveGuides()}
+                      className="btn-secondary min-h-[36px] px-2.5 py-1 text-xs font-semibold"
+                    >
+                      {shieldSaving ? dict.guidesSavingOffline : dict.offlineShieldDownloadBtn}
+                    </button>
+                  )}
+                  {installPrompt && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void installPrompt.prompt().then(() => setInstallPrompt(null)).catch(() => {});
+                      }}
+                      className="btn-primary min-h-[36px] px-2.5 py-1 text-xs font-semibold"
+                    >
+                      {dict.offlineShieldInstallBtn}
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* v5.4 Decluttered Tabs + Mode Toggle + Emergency Card (A+ lives solely in TopBar) */}
+              <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
                 <nav
                   role="tablist"
                   aria-label={dict.siteName}
@@ -486,46 +599,24 @@ function AppShellInner() {
                     </button>
                   </div>
 
-                  <div className="flex items-center gap-1.5">
-                    {/* Mobile A+ (< 640px; on >= 640px A+ lives in TopBar) */}
-                    <button
-                      type="button"
-                      aria-pressed={state.fontScale === 'lg'}
-                      aria-label={dict.fontScaleBtnLabel}
-                      title={dict.fontScaleBtnLabel}
-                      onClick={() =>
-                        dispatch({
-                          type: 'SET_FONT_SCALE',
-                          fontScale: state.fontScale === 'lg' ? 'normal' : 'lg',
-                        })
-                      }
-                      className={
-                        state.fontScale === 'lg'
-                          ? 'utility-pill-btn utility-pill-btn-active px-2.5 font-extrabold sm:hidden'
-                          : 'utility-pill-btn px-2.5 font-extrabold sm:hidden'
-                      }
-                    >
-                      A+
-                    </button>
-                    <button
-                      type="button"
-                      aria-haspopup="dialog"
-                      aria-expanded={emergencyCardOpen}
-                      onClick={() => (emergencyCardOpen ? closeEmergencyCard() : openEmergencyCard())}
-                      className={
-                        emergencyCardOpen
-                          ? 'utility-pill-btn utility-pill-btn-active px-3'
-                          : 'utility-pill-btn px-3'
-                      }
-                    >
-                      {dict.emergencyCardOpenBtn}
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    aria-haspopup="dialog"
+                    aria-expanded={emergencyCardOpen}
+                    onClick={() => (emergencyCardOpen ? closeEmergencyCard() : openEmergencyCard())}
+                    className={
+                      emergencyCardOpen
+                        ? 'utility-pill-btn utility-pill-btn-active px-3'
+                        : 'utility-pill-btn px-3'
+                    }
+                  >
+                    {dict.emergencyCardOpenBtn}
+                  </button>
                 </div>
               </div>
 
-              {/* Compact Scenario Bar (AS IS disclosure sits cleanly below active workspace panel) */}
-              <div className="grid grid-cols-3 gap-1.5 lg:flex lg:items-center lg:gap-1.5" role="group" aria-label={dict.siteName}>
+              {/* Compact 4-Profile Scenario Bar */}
+              <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:flex lg:items-center lg:gap-1.5" role="group" aria-label={dict.siteName}>
                   <button
                     type="button"
                     onClick={() => {
@@ -534,7 +625,7 @@ function AppShellInner() {
                       dispatch({ type: 'SET_UI_MODE', uiMode: 'simple' });
                       dispatch({ type: 'SET_TAB', tab: 'energy' });
                       dispatch({ type: 'SET_CHEMISTRY', chemistry: 'LiFePO4' });
-                      dispatch({ type: 'PATCH_ENERGY', patch: { capacityWh: 1024 } });
+                      dispatch({ type: 'PATCH_ENERGY', patch: { capacityWh: 1024, dcIdleW: 4 } });
                     }}
                     className={
                       activeScenario === 'apt' && state.activeTab === 'energy'
@@ -543,6 +634,24 @@ function AppShellInner() {
                     }
                   >
                     {dict.scenarioApartmentBtn}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveScenario('house');
+                      setEmergencyCardOpen(false);
+                      dispatch({ type: 'SET_UI_MODE', uiMode: 'simple' });
+                      dispatch({ type: 'SET_TAB', tab: 'energy' });
+                      dispatch({ type: 'SET_CHEMISTRY', chemistry: 'LiFePO4' });
+                      dispatch({ type: 'PATCH_ENERGY', patch: { capacityWh: 5120, dcIdleW: 0, idleW: 40, acEff: 0.88 } });
+                    }}
+                    className={
+                      activeScenario === 'house'
+                        ? 'btn-chip btn-chip-scenario-active px-2 text-xs sm:px-3.5'
+                        : 'btn-chip bg-[var(--bg-surface)] px-2 text-xs shadow-xs sm:px-3.5'
+                    }
+                  >
+                    {dict.scenarioHouseBtn}
                   </button>
                   <button
                     type="button"
@@ -599,7 +708,9 @@ function AppShellInner() {
                     }
                   >
                     {currentTab === 'tariffs' && <TariffsTab />}
-                    {currentTab === 'resources' && <ResourcesTab />}
+                    {currentTab === 'resources' && (
+                      <ResourcesTab isHouseScenario={activeScenario === 'house'} />
+                    )}
                   </Suspense>
                 </TabErrorBoundary>
               </div>
