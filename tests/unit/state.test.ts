@@ -135,6 +135,12 @@ describe('State Hardening, JSON Import Security & #preset= Validation', () => {
       'lifepo4-winter',
       'svitlodim-2026',
       'voltage-relay-return',
+      'summer-akb-storage',
+      'cooking-wh-budget',
+      'high-floor-water',
+      'no-gas-prep',
+      'tariff-post-apr2027',
+      'summer-heat-blackout',
     ] as const;
     for (const id of v56Presets) {
       expect(parseHashPreset(`#preset=${id}`)).toBe(id);
@@ -144,6 +150,9 @@ describe('State Hardening, JSON Import Security & #preset= Validation', () => {
     expect(applyPresetToState(base, 'septic-backup').energy.inverterLoads.some((l) => l.id === 'aerator')).toBe(true);
     expect(applyPresetToState(base, 'water-kmu-261').resources.waterPreset).toBe('kmu_261');
     expect(applyPresetToState(base, 'lifepo4-winter').energy.tempC).toBe(-5);
+    expect(applyPresetToState(base, 'summer-akb-storage').resources.ambientTempC).toBe(32);
+    expect(applyPresetToState(base, 'cooking-wh-budget').v2.electricStoveOnly).toBe(true);
+    expect(applyPresetToState(base, 'tariff-post-apr2027').tariffs.scenarioRateUah).toBe(5.5);
   });
 });
 

@@ -109,14 +109,40 @@ export function ResourcesTab({
       lastPresetId === 'family-60plus-care' ||
       lastPresetId === 'boiler-window' ||
       lastPresetId === 'fda-fridge' ||
-      lastPresetId === 'water-kmu-261'
+      lastPresetId === 'water-kmu-261' ||
+      lastPresetId === 'summer-akb-storage' ||
+      lastPresetId === 'cooking-wh-budget' ||
+      lastPresetId === 'high-floor-water' ||
+      lastPresetId === 'no-gas-prep' ||
+      lastPresetId === 'summer-heat-blackout'
     ) {
       setResSubtab('water');
+      if (lastPresetId === 'summer-akb-storage') {
+        setStorageAmbientC(32);
+      }
+      if (!rDict) return;
+      const targetId =
+        lastPresetId === 'summer-akb-storage'
+          ? 'storage-heading'
+          : lastPresetId === 'cooking-wh-budget' || lastPresetId === 'no-gas-prep'
+            ? 'cooking-wh-card'
+            : lastPresetId === 'high-floor-water' || lastPresetId === 'summer-heat-blackout'
+              ? 'water-heading'
+              : null;
+      if (targetId) {
+        window.setTimeout(() => {
+          document.getElementById(targetId)?.scrollIntoView({
+            behavior: 'smooth',
+            block: targetId === 'cooking-wh-card' ? 'center' : 'start',
+          });
+        }, 60);
+      }
     }
-  }, [lastPresetId]);
+  }, [lastPresetId, rDict]);
   useEffect(() => {
     if (osbbFocusSeq > 0) {
       setResSubtab('osbb');
+      if (!rDict) return;
       window.setTimeout(() => {
         document.getElementById('osbb-hub-section')?.scrollIntoView({
           behavior: 'smooth',
@@ -124,7 +150,7 @@ export function ResourcesTab({
         });
       }, 60);
     }
-  }, [osbbFocusSeq]);
+  }, [osbbFocusSeq, rDict]);
   const [icsStatus, setIcsStatus] = useState<string | null>(null);
   const [copyStatus, setCopyStatus] = useState<string | null>(null);
   const [genIcsStatus, setGenIcsStatus] = useState<string | null>(null);
@@ -724,7 +750,10 @@ export function ResourcesTab({
         </FormulaDetails>
 
         {/* All-Electric Apartment (No Gas) Burner Safety Toggle */}
-        <div className="space-y-2 border-t border-[var(--border-hairline)] pt-3">
+        <div
+          id="cooking-wh-card"
+          className="space-y-2 border-t border-[var(--border-hairline)] pt-3"
+        >
           <label className="tap-target inline-flex cursor-pointer items-center gap-2.5 text-sm font-semibold">
             <input
               type="checkbox"

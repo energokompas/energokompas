@@ -58,6 +58,7 @@ export function TariffsTab() {
   }, [appDict.locale]);
 
   useEffect(() => {
+    if (!tDict) return;
     if (lastPresetId === 'tco-compare' || lastPresetId === 'house-credit-673') {
       window.setTimeout(() => {
         document.getElementById('tco-heading')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -66,8 +67,12 @@ export function TariffsTab() {
       window.setTimeout(() => {
         document.getElementById('synergy-heading')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 60);
+    } else if (lastPresetId === 'tariff-post-apr2027') {
+      window.setTimeout(() => {
+        document.getElementById('tf-scenario-rate')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 60);
     }
-  }, [lastPresetId]);
+  }, [lastPresetId, tDict]);
 
   const t = state.tariffs;
   const e = state.energy;

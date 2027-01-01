@@ -105,7 +105,7 @@ function AppShellInner() {
   const [checkSwUpdateFn, setCheckSwUpdateFn] = useState<(() => void) | null>(null);
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [shieldGuidesCached, setShieldGuidesCached] = useState(0);
-  const [shieldGuidesTotal, setShieldGuidesTotal] = useState(30);
+  const [shieldGuidesTotal, setShieldGuidesTotal] = useState(43);
   const [shieldSaving, setShieldSaving] = useState(false);
   const [showIosItpBanner, setShowIosItpBanner] = useState(false);
   const [showInAppBanner, setShowInAppBanner] = useState(false);

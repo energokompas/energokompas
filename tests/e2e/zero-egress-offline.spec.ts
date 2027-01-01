@@ -113,7 +113,7 @@ test.describe('Zero Network Egress, Hardened _headers, #preset= Scrub & Offline 
 
     await page.goto('/uk/', { waitUntil: 'networkidle' });
     const homeLd = await page.locator('script[type="application/ld+json"]').textContent();
-    expect(homeLd).toContain('"softwareVersion":"5.6.0"');
+    expect(homeLd).toContain('"softwareVersion":"5.6.1"');
     expect(homeLd).toContain('https://github.com/energokompas/energokompas');
 
     const secTxtResp = await request.get('/.well-known/security.txt');

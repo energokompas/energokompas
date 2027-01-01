@@ -1,4 +1,4 @@
-# Домашній енергокомпас / Home Energy Compass (`v5.6.0`)
+# Домашній енергокомпас / Home Energy Compass (`v5.6.1`)
 
 **100% client-side, offline-first static PWA & evergreen magazine blog (`AS IS`, Apache-2.0 FOSS) for residents of Ukraine (`https://energokompas.org`).**
 
@@ -6,7 +6,7 @@
 
 ---
 
-## Key Capabilities (`v5.6.0`)
+## Key Capabilities (`v5.6.1`)
 
 1. **Energy & Connectivity (`Енергія` / `Энергия` / `Energy`):**
    - Portable power station & battery (`LiFePO4`, `NMC`, `AGM`) usable energy (`Wh`) with piecewise temperature derating (`-20 °C … +40 °C`), Peukert `AGM` factor, and `<= 0 °C` cold-charge lockout alert.
@@ -20,7 +20,7 @@
    - **Generator & Home (`Генератор і дім`):** Generator fuel, Law No. 4777-IX `E10` rotation & spring conservation tracker, borehole hydroaccumulator (`Boyle–Mariotte`) estimator, abstract 24-hour schedule planner, non-medical FIFO food tracker, room cooling + `ISO 13788` dew-point mold check, static DSNS / MIA Orders No. `1417` & `67` + `DBN` safety memo, and A4 duplex emergency cards (`/[lang]/print-pack/`).
    - **House / OSBB Hub (`Будинок / ОСББ`, lazy chunk):** Integer-kopeck apartment share (`грн/м²`, Art. 20/21, 2027 grant compensation modes), generator `OPEX` vs `CAPEX` cost isolation (Art. 133.4 NKU), MIA No. 67 / MOH No. 463 site checks, and Zero-Markdown Viber/Telegram + A4 notice export.
 4. **Evergreen Magazine Blog (`Гайди` / `Гайды` / `Guides`):**
-   - **37 guides × 3 locales (`uk`, `ru`, `en` = `111` `0 KB JS` HTML pages + `111` `.md` mirrors)** with localized SVG diagrams, `max-w-3xl` typography, `JSON-LD` (`Article`, `BreadcrumbList`, `FAQPage`, `citation`), static `0 KB JS` offline-save CTA banner, and `24` `#preset=...` calculator deep links (`history.replaceState`).
+   - **43 guides × 3 locales (`uk`, `ru`, `en` = `129` `0 KB JS` HTML pages + `129` `.md` mirrors)** with localized SVG diagrams, `max-w-3xl` typography, `JSON-LD` (`Article`, `BreadcrumbList`, `FAQPage`, `citation`), static `0 KB JS` offline-save CTA banner, and `30` `#preset=...` calculator deep links (`history.replaceState`).
    - Magazine `/[lang]/guides/` index with featured card, sticky sidebar, passive `/guides-search.js` (`<= 4 KB`, zero `?q=`), **`21` static category archives** (`0 KB JS`), and **`6` static pagination pages** (`0 KB JS`), cached on demand via **«Зберегти всі гайди офлайн»**.
 
 ---

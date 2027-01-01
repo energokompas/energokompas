@@ -168,7 +168,7 @@ const { count, size, warnings } = await generateSW({
       options: {
         cacheName: 'energokompas-guides-v2',
         expiration: {
-          maxEntries: 160,
+          maxEntries: 200,
           maxAgeSeconds: 60 * 60 * 24 * 90,
         },
       },

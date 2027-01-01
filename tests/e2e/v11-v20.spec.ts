@@ -508,4 +508,25 @@ test.describe('v1.1 & v2.0 Features, Print Card, Official Sources & Adaptive The
     await expect(page.locator('h1')).toContainText(/Стаціонарна газова плита/i);
     await expect(page.locator('article')).not.toContainText('4.32');
   });
+
+  test('v5.6b: Wave 2 guide count (43, page/5), 0 KB JS & deep links #preset=summer-akb-storage / tariff-post-apr2027', async ({
+    page,
+  }) => {
+    await page.goto('/uk/guides/summer-lifepo4-nmc-storage-bms-calibration/', {
+      waitUntil: 'domcontentloaded',
+    });
+    expect(await page.locator('script:not([type="application/ld+json"])').count()).toBe(0);
+    await expect(page.locator('h1')).toContainText(/LiFePO4\/NMC/i);
+
+    await page.goto('/uk/#preset=summer-akb-storage', { waitUntil: 'networkidle' });
+    await expect(page.locator('#st-temp')).toHaveValue('32');
+    await expect(page.locator('#storage-heading')).toBeInViewport({ timeout: 5000 });
+    await expect(page.getByText(/температури вище \+30 °C прискорює деградацію/i)).toBeVisible();
+
+    await page.goto('/uk/#preset=tariff-post-apr2027', { waitUntil: 'networkidle' });
+    await expect(page.locator('#tf-scenario-rate')).toHaveValue('5.5');
+
+    await page.goto('/uk/guides/page/5/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('article')).not.toHaveCount(0);
+  });
 });

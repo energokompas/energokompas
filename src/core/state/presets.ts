@@ -24,7 +24,13 @@ export type PresetId =
   | 'water-kmu-261'
   | 'lifepo4-winter'
   | 'svitlodim-2026'
-  | 'voltage-relay-return';
+  | 'voltage-relay-return'
+  | 'summer-akb-storage'
+  | 'cooking-wh-budget'
+  | 'high-floor-water'
+  | 'no-gas-prep'
+  | 'tariff-post-apr2027'
+  | 'summer-heat-blackout';
 
 const ALLOWED_PRESETS: ReadonlySet<string> = new Set<PresetId>([
   'xpon-12v-dc',
@@ -51,6 +57,12 @@ const ALLOWED_PRESETS: ReadonlySet<string> = new Set<PresetId>([
   'lifepo4-winter',
   'svitlodim-2026',
   'voltage-relay-return',
+  'summer-akb-storage',
+  'cooking-wh-budget',
+  'high-floor-water',
+  'no-gas-prep',
+  'tariff-post-apr2027',
+  'summer-heat-blackout',
 ]);
 
 /**
@@ -301,6 +313,107 @@ export function applyPresetToState(current: AppStateV1, presetId: PresetId): App
         ...current.resources,
         waterPreset: 'kmu_261',
         waterViewMode: 'full_emergency',
+      },
+    };
+  }
+
+  if (presetId === 'summer-akb-storage') {
+    return {
+      ...current,
+      activeTab: 'resources',
+      energy: {
+        ...current.energy,
+        chemistry: 'LiFePO4',
+        capacityWh: 1024,
+      },
+      resources: {
+        ...current.resources,
+        ambientTempC: 32,
+        storageStartSocPct: 50,
+        storageSelfDischargePerMo: 2.5,
+      },
+    };
+  }
+
+  if (presetId === 'cooking-wh-budget') {
+    return {
+      ...current,
+      activeTab: 'resources',
+      energy: {
+        ...current.energy,
+        chemistry: 'LiFePO4',
+        capacityWh: 1024,
+        acLoadW: 400,
+      },
+      v2: {
+        ...current.v2,
+        electricStoveOnly: true,
+      },
+    };
+  }
+
+  if (presetId === 'high-floor-water') {
+    return {
+      ...current,
+      activeTab: 'resources',
+      uiMode: 'simple',
+      resources: {
+        ...current.resources,
+        waterPreset: 'kmu_261',
+        waterViewMode: 'full_emergency',
+      },
+    };
+  }
+
+  if (presetId === 'no-gas-prep') {
+    return {
+      ...current,
+      activeTab: 'resources',
+      uiMode: 'simple',
+      resources: {
+        ...current.resources,
+        waterPreset: 'household_min',
+      },
+      v2: {
+        ...current.v2,
+        electricStoveOnly: true,
+      },
+    };
+  }
+
+  if (presetId === 'tariff-post-apr2027') {
+    return {
+      ...current,
+      activeTab: 'tariffs',
+      tariffs: {
+        ...current.tariffs,
+        peakKwh: 160,
+        nightKwh: 140,
+        scenarioRateUah: 5.5,
+      },
+    };
+  }
+
+  if (presetId === 'summer-heat-blackout') {
+    return {
+      ...current,
+      activeTab: 'resources',
+      uiMode: 'simple',
+      energy: {
+        ...current.energy,
+        xponLoadW: 12,
+        dcIdleW: 4,
+      },
+      resources: {
+        ...current.resources,
+        waterPreset: 'kmu_261',
+        waterViewMode: 'full_emergency',
+        ambientTempC: 32,
+      },
+      v2: {
+        ...current.v2,
+        fridgeElapsedHours: 1,
+        fridgeAmbientTempC: 32,
       },
     };
   }

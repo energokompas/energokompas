@@ -1,7 +1,7 @@
-# «Домашній енергокомпас» (Home Energy Compass) — Product & Mathematical Specification v5.6.0
+# «Домашній енергокомпас» (Home Energy Compass) — Product & Mathematical Specification v5.6.1
 
-- **Status:** Live Release Specification (`v1.0–v5.6.0` Production Baseline; original Milestone 0 math contracts & Red Zone rules intact)
-- **Version:** `5.6.0` (package version `1.0.1`)
+- **Status:** Live Release Specification (`v1.0–v5.6.1` Production Baseline; original Milestone 0 math contracts & Red Zone rules intact)
+- **Version:** `5.6.1` (package version `1.0.1`)
 - **License:** Apache-2.0 (`AS IS`, strictly non-commercial FOSS)
 - **Primary Language:** Ukrainian (`uk`); supported locales: `uk`, `ru`, `en`
 - **Themes:** High-Contrast Light (`#f4f5f7`) default everywhere + optional manual Soft Dark (`#121212` / `#F1F5F9`) toggle
@@ -560,6 +560,12 @@ All blog-to-calculator CTAs use hash fragments (`/#preset=<id>`), NEVER query pa
 | `lifepo4-winter` | `energy` | Sets `LiFePO4` at `-5 °C` (`hasSelfHeating: false`) to demonstrate cold-charge lockout |
 | `svitlodim-2026` | `resources` | Opens lazy OSBB Hub (SvitloDIM / 2027 financing context) |
 | `voltage-relay-return` | `energy` | Scrolls to the 5-minute power-return surge checklist & timer |
+| `summer-akb-storage` | `resources` | Sets `LiFePO4` `50% SoC` at `+32 °C` and scrolls to Battery Storage & BMS section |
+| `cooking-wh-budget` | `resources` | Enables all-electric apartment (`electricStoveOnly: true`), `1024 Wh` (`400 W`), scrolls to pulsed `< 20 kHz` & Wh note |
+| `high-floor-water` | `resources` | Opens full CMU No. 261 emergency water view (`2.5 / 5.0 / 7.5 / 21.0 L/day`) |
+| `no-gas-prep` | `resources` | Enables all-electric safety mode (`household_min` water + flame-free cooking safety card) |
+| `tariff-post-apr2027` | `tariffs` | Models post-`30.04.2027` rate scenario (`160 / 140 kWh`, `5.50 UAH/kWh` slider preview) |
+| `summer-heat-blackout` | `resources` | Applies `+32 °C` (`×2` water multiplier + `1 h` summer fridge limit + `12 V DC` baseline) |
 
 ### 6.1 UI Ergonomics & Outbound Link Contract (`v4.0`)
 - All external outbound links (`https://...`) MUST include `rel="noopener noreferrer nofollow"` (`nofollow` enforced by `scripts/postbuild-csp-and-budget.mjs` `[EXT-LINK-NOFOLLOW]` and `scripts/lint-guides.mjs`) so zero SEO link equity is transferred externally while preserving structured `JSON-LD` `citation` attribution.

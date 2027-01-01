@@ -28,6 +28,8 @@ const SLUG_CLUSTER_MAP: Record<string, OgCluster> = {
   'one-warm-room-condensation-microclimate': 'water',
   'draining-heating-pipes-frost-private-house': 'water',
   'electric-boiler-emergency-water-drain': 'water',
+  'high-floor-no-water-sewer-sanitary-protocol': 'water',
+  'summer-heatwave-blackout-water-fridge-12v': 'water',
 
   'tariff-arbitrage-vs-night-recharge': 'tariff',
   'electric-heating-tariff-264-documents': 'tariff',
@@ -37,12 +39,16 @@ const SLUG_CLUSTER_MAP: Record<string, OgCluster> = {
   'blackout-kwh-tco-cost-comparison': 'tariff',
   'light-window-planner-washer-boiler-station': 'tariff',
   'portable-station-vs-inverter-external-battery': 'tariff',
+  'summer-lifepo4-nmc-storage-bms-calibration': 'tariff',
+  'induction-multicooker-kettle-wh-budget': 'tariff',
+  'tariff-after-april-2027-two-zone-payback': 'tariff',
 
   'family-60plus-blackout-readiness': '60plus',
   'gas-stove-safety-and-tariff-heating-2000': '60plus',
   'comms-without-power-112': '60plus',
   'comms-blackout-xpon-vs-cell-towers': '60plus',
   'all-electric-apartment-tourist-burner-safety': '60plus',
+  'hot-food-without-power-gas-thermos-soaking': '60plus',
 
   'generator-mia-67-e10-fuel-safety': 'generator',
   'spring-generator-conservation-e10-storage': 'generator',

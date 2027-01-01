@@ -43,6 +43,12 @@ const ALLOWLISTED_PRESET_HASHES = [
   '#preset=lifepo4-winter',
   '#preset=svitlodim-2026',
   '#preset=voltage-relay-return',
+  '#preset=summer-akb-storage',
+  '#preset=cooking-wh-budget',
+  '#preset=high-floor-water',
+  '#preset=no-gas-prep',
+  '#preset=tariff-post-apr2027',
+  '#preset=summer-heat-blackout',
 ] as const;
 
 const safeHttpsSourceSchema = z
