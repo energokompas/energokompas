@@ -134,4 +134,6 @@ export const osbbEn: OsbbDict = {
   greenDimChecklistTitle: 'GreenDIM Entry Checklist (up to 70% on Solar / Heat Pump equipment)',
   greenDimChecklistBody:
     'The Energy Efficiency Fund requires baseline building thermal upgrades prior to grant eligibility: insulated facade/roof, modernized heat substation (ITP), pipe insulation, and riser balancing (excluding installation, which the grant does not cover). Verify open submission windows on eopora.gov.ua.',
+  postOutageSectionTitle: 'Building Chat Memo: First 5 Minutes After Power Returns',
+  postOutageCopyBtn: 'Copy elevator & pump memo (no Markdown)',
 };

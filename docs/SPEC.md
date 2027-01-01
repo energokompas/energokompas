@@ -1,7 +1,7 @@
-# «Домашній енергокомпас» (Home Energy Compass) — Product & Mathematical Specification v5.3.2
+# «Домашній енергокомпас» (Home Energy Compass) — Product & Mathematical Specification v5.5.0
 
-- **Status:** Live Release Specification (`v1.0–v5.3.2` Production Baseline; original Milestone 0 math contracts & Red Zone rules intact)
-- **Version:** `5.3.2` (package version `1.0.1`)
+- **Status:** Live Release Specification (`v1.0–v5.5.0` Production Baseline; original Milestone 0 math contracts & Red Zone rules intact)
+- **Version:** `5.5.0` (package version `1.0.1`)
 - **License:** Apache-2.0 (`AS IS`, strictly non-commercial FOSS)
 - **Primary Language:** Ukrainian (`uk`); supported locales: `uk`, `ru`, `en`
 - **Themes:** High-Contrast Light (`#f4f5f7`) default everywhere + optional manual Soft Dark (`#121212` / `#F1F5F9`) toggle
@@ -504,6 +504,29 @@ Inputs: `{ events: IcsEventInput[], dtstampUtc: string }` where each event has `
 6. **OSBB 2027 Upfront vs Post-Compensation Grant Delivery & Site Validator (`src/core/v2/osbbShare.ts` & `osbbGeneratorSite.ts`):**
    - Adds optional `grantDeliveryMode: 'upfront' | 'post_credit_compensation'` to `OsbbShareInput` (`'upfront'` default). In `'post_credit_compensation'`, reports both upfront cash-outlay target/shares (`upfrontTargetKop`, `upfrontRateResKop`, `upfrontShare36Kop/54/72/Custom`) and net post-compensation cost (`targetKop`, `rateResKop`, `share*`).
    - `validateOsbbGeneratorSite`: deterministic compliance checks against **MIA Order No. 67 (27.01.2026)** (group tanks `<= 100 L`, spacing `>= 1.0 m`, distance to windows/doors `>= 6 m` minimum / `>= 10–12 m` advisory for larger tanks, garage/outbuilding storage `<= 40 L` + `10 kg` oil at `>= 7 m` per MIA Order No. 1417 — independent of `2000 L` tax threshold) and **MOH (МОЗ) Order No. 463** sanitary noise limits (`<= 40/30 dBA` indoor day/night, `<= 55/45 dBA` site day/night).
+
+### 5.12 Green Zone `v5.5` Utility & TCO Modules (`src/core/`)
+
+1. **TCO Comparator & CMU No. 673 / 1407 Household Energy Credit Reference (`src/core/tariffs/tco.ts`):**
+   - Pure deterministic comparison of 5 sources in UAH per delivered `1 kWh` (`grid`, `station_lifepo4`, `inverter_battery`, `generator_direct`, `hybrid_gen_station`), strictly editable by user (zero brand recommendations, zero live prices, zero financial advice):
+     - Depreciation per cycle for battery equipment: `purchaseUah / (usableCycleKwh * ratedCycles * roundTripEff)`.
+     - Grid recharge added: `gridRateUah / roundTripEff`.
+     - Direct generator: `(burnLPerHour * fuelPriceUah + maintUahPerHour) / max(0.1, loadKw)`.
+     - Hybrid cycle (`generator -> station -> load`): usable kWh per generator-hour `(genToBattKw * chgEff * invEff)` amortizes fuel + hourly maintenance + station cycle wear.
+   - **CMU No. 673 / 1407 ("Energo-Credit 0-5-7%") reference evaluator (`evaluateEnergyCredit673`):**
+     - Checks eligibility flags (`houseAreaM2 <= 300`, `noGreenTariff === true`, principal clamped `[10_000, 480_000]` UAH, term `[1, 120]` months, rate `0% | 5% | 7%`, state principal compensation tier `0%` none / `20%` generator / `25%` solar+storage / `30%` hybrid solar+generator).
+     - Net loan `P_net = principalUah * (1 - compensationPct / 100)`, monthly annuity payment `P_net / termMonths` at `0%` or `P_net * r / (1 - (1 + r)^(-termMonths))` where `r = (annualRatePct / 100) / 12`.
+2. **Light-Window Task & Socket-Line Feasibility Planner (`src/core/v2/lightWindow.ts`):**
+   - Pure deterministic evaluator (`evaluateLightWindowSchedule`) on user-entered light window `onHours` (`0.5..24 h`), simultaneous socket/line limit `lineLimitKw` (`1.0..15.0 kW`, zero panel wiring/gauge advice), washer runtime `washerHours` (`0..4 h`), station recharge hours, and boiler heat-up `boilerLiters` (`0 | 30 | 50 | 80 | 100 L`, `boilerKw`, `deltaTempC` default `45 °C`, `heaterEff = 0.92`):
+     - Water heating duration: `boilerHeatHours = (boilerLiters * 1.163 * deltaTempC / 1000) / (boilerKw * heaterEff)`.
+     - Reports `totalSequentialHours`, `fitsSequentialInWindow = (totalSequentialHours <= onHours)`, `concurrentPeakKw` (when washer + boiler + station charger overlap), and `exceedsLineLimit = (concurrentPeakKw > lineLimitKw)`.
+3. **Solid-Fuel Boiler Boil-Over & Burnout UPS (`src/core/energy/solidFuel.ts`):**
+   - Pure thermodynamic time to `100 °C` boiling (`evaluateSolidFuelBoilerSafety`):
+     - `minutesToBoiling = (jacketLiters * 4.184 * max(0, 100 - waterTempC)) / (max(1, residualHeatKw) * 60)` (e.g., `50 L`, `70 -> 100 °C`, `15 kW` -> `6.97 min`, `10 kW` -> `10.46 min`).
+     - `recommendedBurnoutUpsWh = (pumpWatts * burnoutHours) / max(0.2, dod * soh * acEff * kT(chemistry, tempC))` with mandatory boiler manual / certified installer disclaimer.
+4. **Summer `LiFePO4` Storage Warning & High-Rise Utilities (`src/core/resources/index.ts`):**
+   - `calculateBatteryStoragePlan` accepts optional `ambientTempC`: sets `highTempDegradationWarn = (ambientTempC > 30)` and keeps `3`-month BMS balancing calendar `.ics` interval (`needsBmsCalibrationMemo`).
+   - High-rise boiler emergency technical drain (`0 / 50 / 80 / 100 L` inside `ResourcesTab`) gated by mandatory 2-step confirmation (cold supply valve closed + breaker off before draining) and induction `< 20 kHz` pulsed draw advisory.
 
 ---
 

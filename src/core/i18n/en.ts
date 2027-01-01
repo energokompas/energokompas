@@ -529,6 +529,9 @@ export const enStatic: Pick<TranslationDict, StaticOnlyKeys> = {
   printPackReturnHeading: 'First 5 Minutes After Grid Power Returns',
   printPackReturnItems:
     '1. Wait ~5 min for mains voltage (~230 V) to stabilize before reconnecting sensitive loads.\n2. Confirm portable space heaters and irons remain unplugged.\n3. Reconnect the gas boiler or critical controls first, then refrigerator, then high-wattage loads one by one.\n4. Set the charging station to recharge without overloading the branch circuit.',
+  printPackHandoffHeading: 'Family 60+ Shift Handoff Notes (fill in large print)',
+  printPackHandoffBlank:
+    '1. Which button turns on 12 V router backup: ______________________________\n2. Where the charged powerbank & cable are kept: ________________________\n3. Which boiler breaker/plug to switch off before draining: ______________',
   printPackFooterNote:
     'Educational reference material (AS IS, Apache-2.0). Zero ads, zero data collection · energokompas.org',
   guidesHubAllClusters: 'Topics:',

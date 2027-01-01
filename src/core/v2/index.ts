@@ -24,6 +24,7 @@ import type {
 
 export type * from './types.js';
 export * from './dewPoint.js';
+export * from './lightWindow.js';
 export * from './osbbShare.js';
 export * from './osbbGeneratorCost.js';
 export * from './osbbGeneratorSite.js';

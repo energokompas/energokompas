@@ -676,6 +676,8 @@ export interface TranslationDict {
   readonly printPackBurnerItems: string;
   readonly printPackReturnHeading: string;
   readonly printPackReturnItems: string;
+  readonly printPackHandoffHeading: string;
+  readonly printPackHandoffBlank: string;
   readonly printPackFooterNote: string;
 
   // v4.1 Header Navigation, Guides Hub & Resources Sub-tabs
@@ -793,6 +795,61 @@ export interface TranslationDict {
   readonly dewProxyCondBtn: string;
   readonly hydroUncheckedAirLabel: string;
   readonly resRareToolsSummary: string;
+  readonly tcoTitle: string;
+  readonly tcoSubtitle: string;
+  readonly tcoStationCol: string;
+  readonly tcoInverterCol: string;
+  readonly tcoGeneratorCol: string;
+  readonly tcoHybridCol: string;
+  readonly tcoInvPriceLabel: string;
+  readonly tcoInvCapLabel: string;
+  readonly tcoInvCyclesLabel: string;
+  readonly tcoFuelPriceLabel: string;
+  readonly tcoGenBurnLabel: string;
+  readonly tcoGenMaintLabel: string;
+  readonly tcoGenLoadKwLabel: string;
+  readonly tcoGenToBattKwLabel: string;
+  readonly tcoGridDayResult: string;
+  readonly tcoGridNightResult: string;
+  readonly tcoStationResult: string;
+  readonly tcoInverterResult: string;
+  readonly tcoGenDirectResult: string;
+  readonly tcoHybridResult: string;
+  readonly tcoDisclaimer: string;
+  readonly credit673Title: string;
+  readonly credit673Subtitle: string;
+  readonly creditPrincipalLabel: string;
+  readonly creditTermLabel: string;
+  readonly creditRateLabel: string;
+  readonly creditAreaLabel: string;
+  readonly creditNoGreenLabel: string;
+  readonly creditTierLabel: string;
+  readonly creditTierNone: string;
+  readonly creditTierGen: string;
+  readonly creditTierSolar: string;
+  readonly creditTierHybrid: string;
+  readonly creditGrantResult: string;
+  readonly creditNetResult: string;
+  readonly creditMonthlyResult: string;
+  readonly creditTotalResult: string;
+  readonly creditEligibleOk: string;
+  readonly creditWarnArea: string;
+  readonly creditWarnGreen: string;
+  readonly creditWarnPrincipal: string;
+  readonly storageAmbientTempLabel: string;
+  readonly storageSummerWarn: string;
+  readonly storageBmsBalanceBtn: string;
+  readonly boilerDrainTitle: string;
+  readonly boilerDrainVolumeLabel: string;
+  readonly boilerDrainConfirm1Label: string;
+  readonly boilerDrainConfirm2Label: string;
+  readonly boilerDrainReadyNote: string;
+  readonly boilerDrainBlockedWarn: string;
+  readonly inductionTitle: string;
+  readonly inductionBody: string;
+  readonly inductionKettleNote: string;
+  readonly roomHeatingChecklistTitle: string;
+  readonly roomHeatingChecklistBody: string;
 }
 
 export type StaticOnlyKeys =
@@ -868,6 +925,8 @@ export type StaticOnlyKeys =
   | 'printPackBurnerItems'
   | 'printPackReturnHeading'
   | 'printPackReturnItems'
+  | 'printPackHandoffHeading'
+  | 'printPackHandoffBlank'
   | 'printPackFooterNote'
   | 'guidesHubAllClusters'
   | 'guidesHubSubtitle'
@@ -989,7 +1048,48 @@ export type TariffsDictKey =
   | 'nightCalcApplyBtn'
   | 'heating3PtTitle'
   | 'heating3PtItems'
-  | 'tariffsInputTitle';
+  | 'tariffsInputTitle'
+  | 'tcoTitle'
+  | 'tcoSubtitle'
+  | 'tcoStationCol'
+  | 'tcoInverterCol'
+  | 'tcoGeneratorCol'
+  | 'tcoHybridCol'
+  | 'tcoInvPriceLabel'
+  | 'tcoInvCapLabel'
+  | 'tcoInvCyclesLabel'
+  | 'tcoFuelPriceLabel'
+  | 'tcoGenBurnLabel'
+  | 'tcoGenMaintLabel'
+  | 'tcoGenLoadKwLabel'
+  | 'tcoGenToBattKwLabel'
+  | 'tcoGridDayResult'
+  | 'tcoGridNightResult'
+  | 'tcoStationResult'
+  | 'tcoInverterResult'
+  | 'tcoGenDirectResult'
+  | 'tcoHybridResult'
+  | 'tcoDisclaimer'
+  | 'credit673Title'
+  | 'credit673Subtitle'
+  | 'creditPrincipalLabel'
+  | 'creditTermLabel'
+  | 'creditRateLabel'
+  | 'creditAreaLabel'
+  | 'creditNoGreenLabel'
+  | 'creditTierLabel'
+  | 'creditTierNone'
+  | 'creditTierGen'
+  | 'creditTierSolar'
+  | 'creditTierHybrid'
+  | 'creditGrantResult'
+  | 'creditNetResult'
+  | 'creditMonthlyResult'
+  | 'creditTotalResult'
+  | 'creditEligibleOk'
+  | 'creditWarnArea'
+  | 'creditWarnGreen'
+  | 'creditWarnPrincipal';
 
 export type ResourcesDictKey =
   | 'inMonthsPrefix'
@@ -1162,7 +1262,21 @@ export type ResourcesDictKey =
   | 'dewProxyColdCornerBtn'
   | 'dewProxyCondBtn'
   | 'hydroUncheckedAirLabel'
-  | 'resRareToolsSummary';
+  | 'resRareToolsSummary'
+  | 'storageAmbientTempLabel'
+  | 'storageSummerWarn'
+  | 'storageBmsBalanceBtn'
+  | 'boilerDrainTitle'
+  | 'boilerDrainVolumeLabel'
+  | 'boilerDrainConfirm1Label'
+  | 'boilerDrainConfirm2Label'
+  | 'boilerDrainReadyNote'
+  | 'boilerDrainBlockedWarn'
+  | 'inductionTitle'
+  | 'inductionBody'
+  | 'inductionKettleNote'
+  | 'roomHeatingChecklistTitle'
+  | 'roomHeatingChecklistBody';
 
 export type TariffsDict = Pick<TranslationDict, TariffsDictKey>;
 export type ResourcesDict = Pick<TranslationDict, ResourcesDictKey>;

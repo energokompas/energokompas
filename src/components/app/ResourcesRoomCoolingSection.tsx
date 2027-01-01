@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { ResourcesDict } from '../../core/i18n/types.js';
 import { estimateRoomCoolingHours, type BuildingEnvelopeType } from '../../core/v2/index.js';
+import { AlertBanner } from './AlertBanner.js';
 import { NumericInput } from './NumericInput.js';
 import { useApp } from './stateContext.js';
 
@@ -285,6 +286,13 @@ export function ResourcesRoomCoolingSection({
               })}
             </div>
           </details>
+          <AlertBanner
+            tier="info"
+            badge={appDict.alertBadgeInfo}
+            title={dict.roomHeatingChecklistTitle}
+          >
+            <p className="text-xs leading-relaxed">{dict.roomHeatingChecklistBody}</p>
+          </AlertBanner>
         </div>
       </div>
     </details>

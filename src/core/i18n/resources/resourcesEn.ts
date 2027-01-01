@@ -195,4 +195,23 @@ export const resourcesEn: ResourcesDict = {
   dewProxyCondBtn: 'Window condensation',
   hydroUncheckedAirLabel: 'Air precharge unchecked for a while (−30% reserve)',
   resRareToolsSummary: 'Advanced tools (dew point, hydroaccumulator, FIFO pantry)',
+  storageAmbientTempLabel: 'Storage temperature (°C)',
+  storageSummerWarn:
+    'Warning: storing LiFePO4/NMC above +30 °C accelerates cell wear; keep in cool shade (50-60% SoC) and run a BMS balance check every 3 months.',
+  storageBmsBalanceBtn: 'BMS balance check (3 mo, .ics)',
+  boilerDrainTitle: 'Emergency Technical Reserve from Electric Water Heater (non-potable)',
+  boilerDrainVolumeLabel: 'Boiler tank volume (L)',
+  boilerDrainConfirm1Label: '1. Main cold-water supply valve closed',
+  boilerDrainConfirm2Label: '2. Heater fully powered off at breaker/plug so the element cannot burn out',
+  boilerDrainReadyNote: 'Confirmed technical tank reserve added: +{vol} L (strictly non-potable flushing/washing use).',
+  boilerDrainBlockedWarn:
+    'Complete both valve and power-off steps before draining a water heater tank or counting it toward technical reserves.',
+  inductionTitle: 'Induction Cooktops During Outages: Pulsed Cycling (< 20 kHz)',
+  inductionBody:
+    'At low heat settings, most induction tops still pulse at full 1200-2000 W bursts, tripping smaller power station inverters.',
+  inductionKettleNote:
+    'Cooking Wh reference: boiling 1 L water ~110-120 Wh; warm meal in slow/multicooker ~250-400 Wh; short induction cooking ~350-600 Wh.',
+  roomHeatingChecklistTitle: 'Flame-Free Warmth Checklist (DSNS)',
+  roomHeatingChecklistBody:
+    '1) +60…+70 °C hot-water bottle in bedding; 2) Dry layered wool/fleece + floor mat insulation; 3) NEVER heat bricks/stones or run open-flame gas ovens/stoves to warm rooms.',
 };

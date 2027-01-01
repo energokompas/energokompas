@@ -75,6 +75,8 @@ const STATIC_ONLY_KEY_SET: ReadonlySet<string> = new Set<StaticOnlyKeys>([
   'printPackBurnerItems',
   'printPackReturnHeading',
   'printPackReturnItems',
+  'printPackHandoffHeading',
+  'printPackHandoffBlank',
   'printPackFooterNote',
   'guidesHubAllClusters',
   'guidesHubSubtitle',

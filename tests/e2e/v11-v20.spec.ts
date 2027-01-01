@@ -436,4 +436,51 @@ test.describe('v1.1 & v2.0 Features, Print Card, Official Sources & Adaptive The
     expect(articleText).toContain('7.5');
     expect(articleText).toContain('21.0');
   });
+
+  test('v5.5: TCO + Credit 673, Light Window Planner, Solid-Fuel boil-over, Septic presets, Boiler emergency drain & print-pack handoff', async ({
+    page,
+  }) => {
+    await page.goto('/uk/', { waitUntil: 'networkidle' });
+
+    // Energy Engineer: Septic preset + Solid-Fuel Boiler + Light-Window Planner (keeps exact 5 accordions)
+    await page.getByRole('button', { name: 'Інженер', exact: true }).click();
+    await expect(page.locator('details.accordion-card')).toHaveCount(5);
+
+    await page.locator('#acc-inverter > summary').click();
+    await page.getByRole('button', { name: /\+ Септик \(аератор 80 Вт\)/i }).click();
+    await expect(page.getByText('Аератор септика (безперервний)')).toBeVisible();
+
+    await page.locator('details.accordion-card').nth(3).locator('> summary').click();
+    await expect(page.locator('#sf-liters')).toBeVisible();
+    await expect(page.getByText(/Критично швидко \(до 15 хв\)/i)).toBeVisible();
+
+    await page.locator('details.accordion-card').nth(4).locator('> summary').click();
+    await expect(page.locator('#lw-boilerl')).toBeVisible();
+    await expect(page.locator('#lw-limit')).toBeVisible();
+
+    // Tariffs: TCO 1 kWh Comparator & CMU 673/1407 Credit
+    await page.getByRole('tab', { name: 'Тарифи' }).click();
+    await expect(page.locator('#tco-inv-p')).toBeVisible();
+    await expect(page.locator('#cr-area')).toBeVisible();
+    await page.locator('#cr-area').fill('350');
+    await expect(page.getByText(/Перевищено ліміт площі 300 м²/i)).toBeVisible();
+
+    // Resources: Boiler tank emergency drain (requires both 2 steps) + > 30 C Summer storage warning + OSBB 5-min memo
+    await page.getByRole('tab', { name: 'Запаси' }).click();
+    await page.getByRole('button', { name: '80 л', exact: true }).click();
+    await expect(page.getByText(/Обов’язково виконайте обидва кроки/i)).toBeVisible();
+    await page.getByLabel(/Перекрито ввідний кран холодної води/i).check();
+    await page.getByLabel(/Бойлер повністю знеструмлено/i).check();
+    await expect(page.getByText(/Підтверджено безпечний технічний резерв з бака: \+80 л/i)).toBeVisible();
+
+    await page.locator('#st-temp').fill('33');
+    await expect(page.getByText(/температури вище \+30 °C прискорює деградацію/i)).toBeVisible();
+
+    await page.getByRole('button', { name: 'Будинок / ОСББ' }).click();
+    await expect(page.getByRole('button', { name: /Скопіювати пам’ятку про ліфт і насоси/i })).toBeVisible();
+
+    // Print Pack: 60+ shift handoff lines rendered with 0 scripts
+    await page.goto('/uk/print-pack/', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByText(/Передача зміни для родичів 60\+/i)).toBeVisible();
+  });
 });

@@ -117,4 +117,6 @@ export interface OsbbDict {
   readonly grossUpHighRiskWarn: string;
   readonly greenDimChecklistTitle: string;
   readonly greenDimChecklistBody: string;
+  readonly postOutageSectionTitle: string;
+  readonly postOutageCopyBtn: string;
 }

@@ -10,6 +10,12 @@ import {
   estimateMonthlyNightSharePct,
   isTariffExpired,
 } from '../../core/tariffs/index.js';
+import {
+  calculateTcoComparison,
+  evaluateEnergyCredit673,
+  type CreditCompensationTierPct,
+  type CreditRatePct,
+} from '../../core/tariffs/tco.js';
 import type { HeatingThresholdMode, TariffRoundingMode } from '../../core/tariffs/types.js';
 import { AlertBanner } from './AlertBanner.js';
 import { FormulaDetails } from './FormulaDetails.js';
@@ -26,6 +32,20 @@ export function TariffsTab() {
   const [ncLaundry, setNcLaundry] = useState(3);
   const [ncDish, setNcDish] = useState(2);
   const [ncStation, setNcStation] = useState(8);
+  const [tcoInvPrice, setTcoInvPrice] = useState(55_000);
+  const [tcoInvCapWh, setTcoInvCapWh] = useState(5120);
+  const [tcoInvCycles, setTcoInvCycles] = useState(5000);
+  const [tcoFuelPrice, setTcoFuelPrice] = useState(58);
+  const [tcoGenBurn, setTcoGenBurn] = useState(1.1);
+  const [tcoGenMaint, setTcoGenMaint] = useState(15);
+  const [tcoGenLoadKw, setTcoGenLoadKw] = useState(1.5);
+  const [tcoGenToBattKw, setTcoGenToBattKw] = useState(1.2);
+  const [crPrincipal, setCrPrincipal] = useState(400_000);
+  const [crTermMo, setCrTermMo] = useState(60);
+  const [crRate, setCrRate] = useState<CreditRatePct>(0);
+  const [crAreaM2, setCrAreaM2] = useState(180);
+  const [crNoGreen, setCrNoGreen] = useState(true);
+  const [crTier, setCrTier] = useState<CreditCompensationTierPct>(25);
 
   useEffect(() => {
     let cancelled = false;
@@ -78,6 +98,35 @@ export function TariffsTab() {
     inverterEff: e.acEff,
     dayRateUah: bills.appliedRates.baseDay2,
     nightRateUah: bills.appliedRates.baseNight2,
+  });
+
+  const tco = calculateTcoComparison({
+    gridRateUahPerKwh: bills.appliedRates.baseSingle,
+    nightRateUahPerKwh: bills.appliedRates.baseNight2,
+    stationPriceUah: t.synergy.stationPriceUah,
+    stationCapacityWh: synergyWhPreview ?? e.capacityWh,
+    stationCycles: t.synergy.ratedCycles,
+    stationDod: e.dod,
+    stationSoh: t.synergy.avgSoh,
+    stationChargeEff: e.chargeEff,
+    stationInvEff: e.acEff,
+    inverterSetPriceUah: tcoInvPrice,
+    inverterSetCapacityWh: tcoInvCapWh,
+    inverterSetCycles: tcoInvCycles,
+    fuelPriceUahPerL: tcoFuelPrice,
+    genLitersPerHour: tcoGenBurn,
+    genMaintUahPerHour: tcoGenMaint,
+    genDirectLoadKw: tcoGenLoadKw,
+    genToStationKw: tcoGenToBattKw,
+  });
+
+  const credit673 = evaluateEnergyCredit673({
+    principalUah: crPrincipal,
+    termMonths: crTermMo,
+    annualRatePct: crRate,
+    houseAreaM2: crAreaM2,
+    noGreenTariff: crNoGreen,
+    compensationTierPct: crTier,
   });
 
   if (!tDict) {
@@ -1022,6 +1071,307 @@ export function TariffsTab() {
             {synergy.nightRechargeSavingUahPerKwh.toFixed(2)} {dict.uahPerKwhUnit}.
           </p>
         </FormulaDetails>
+      </section>
+
+      {/* 4 (v5.5): TCO 1 kWh Comparison & CMU No. 673 / 1407 Household Energy Credit */}
+      <section className="surface-card space-y-5 p-5 sm:p-6" aria-labelledby="tco-heading">
+        <div className="flex items-start gap-3">
+          <span className="step-badge" aria-hidden="true">
+            4
+          </span>
+          <div className="space-y-1">
+            <h2 id="tco-heading" className="text-lg font-bold sm:text-xl">
+              {dict.tcoTitle}
+            </h2>
+            <p className="text-sm leading-relaxed text-muted">{dict.tcoSubtitle}</p>
+          </div>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <label htmlFor="tco-inv-p" className="mb-1 block text-xs font-semibold text-muted">
+              {dict.tcoInvPriceLabel}
+            </label>
+            <NumericInput
+              id="tco-inv-p"
+              min={1000}
+              max={1000000}
+              step={1000}
+              value={tcoInvPrice}
+              onChange={setTcoInvPrice}
+            />
+          </div>
+          <div>
+            <label htmlFor="tco-inv-wh" className="mb-1 block text-xs font-semibold text-muted">
+              {dict.tcoInvCapLabel}
+            </label>
+            <NumericInput
+              id="tco-inv-wh"
+              min={500}
+              max={50000}
+              step={100}
+              value={tcoInvCapWh}
+              onChange={setTcoInvCapWh}
+            />
+          </div>
+          <div>
+            <label htmlFor="tco-inv-cyc" className="mb-1 block text-xs font-semibold text-muted">
+              {dict.tcoInvCyclesLabel}
+            </label>
+            <NumericInput
+              id="tco-inv-cyc"
+              min={200}
+              max={15000}
+              step={100}
+              value={tcoInvCycles}
+              onChange={setTcoInvCycles}
+            />
+          </div>
+          <div>
+            <label htmlFor="tco-fuel" className="mb-1 block text-xs font-semibold text-muted">
+              {dict.tcoFuelPriceLabel}
+            </label>
+            <NumericInput
+              id="tco-fuel"
+              min={10}
+              max={300}
+              step={1}
+              value={tcoFuelPrice}
+              onChange={setTcoFuelPrice}
+            />
+          </div>
+          <div>
+            <label htmlFor="tco-burn" className="mb-1 block text-xs font-semibold text-muted">
+              {dict.tcoGenBurnLabel}
+            </label>
+            <NumericInput
+              id="tco-burn"
+              min={0.2}
+              max={15}
+              step={0.1}
+              value={tcoGenBurn}
+              onChange={setTcoGenBurn}
+            />
+          </div>
+          <div>
+            <label htmlFor="tco-maint" className="mb-1 block text-xs font-semibold text-muted">
+              {dict.tcoGenMaintLabel}
+            </label>
+            <NumericInput
+              id="tco-maint"
+              min={0}
+              max={500}
+              step={1}
+              value={tcoGenMaint}
+              onChange={setTcoGenMaint}
+            />
+          </div>
+          <div>
+            <label htmlFor="tco-gload" className="mb-1 block text-xs font-semibold text-muted">
+              {dict.tcoGenLoadKwLabel}
+            </label>
+            <NumericInput
+              id="tco-gload"
+              min={0.2}
+              max={20}
+              step={0.1}
+              value={tcoGenLoadKw}
+              onChange={setTcoGenLoadKw}
+            />
+          </div>
+          <div>
+            <label htmlFor="tco-gbatt" className="mb-1 block text-xs font-semibold text-muted">
+              {dict.tcoGenToBattKwLabel}
+            </label>
+            <NumericInput
+              id="tco-gbatt"
+              min={0.2}
+              max={10}
+              step={0.1}
+              value={tcoGenToBattKw}
+              onChange={setTcoGenToBattKw}
+            />
+          </div>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="surface-elevated p-3.5">
+            <div className="text-xs text-muted">{dict.tcoGridDayResult}</div>
+            <div className="mt-1 text-lg font-extrabold tabular-nums">
+              {tco.gridDayUahPerKwh.toFixed(2)} {dict.uahPerKwhUnit}
+            </div>
+            <div className="text-xs text-muted tabular-nums">
+              {dict.tcoGridNightResult}: {tco.gridNightUahPerKwh.toFixed(2)} {dict.uahPerKwhUnit}
+            </div>
+          </div>
+          <div className="metric-hero">
+            <div className="text-xs text-muted">{dict.tcoStationResult}</div>
+            <div className="mt-1 text-lg font-extrabold tabular-nums">
+              {tco.stationUahPerKwh.toFixed(2)} {dict.uahPerKwhUnit}
+            </div>
+            <div className="text-xs text-muted tabular-nums">
+              {dict.tcoInverterResult}: {tco.inverterSetUahPerKwh.toFixed(2)} {dict.uahPerKwhUnit}
+            </div>
+          </div>
+          <div className="metric-hero-accent">
+            <div className="text-xs font-semibold text-[var(--accent-primary)]">
+              {dict.tcoGenDirectResult}
+            </div>
+            <div className="mt-1 text-lg font-extrabold text-[var(--accent-primary)] tabular-nums">
+              {tco.generatorDirectUahPerKwh.toFixed(2)} {dict.uahPerKwhUnit}
+            </div>
+            <div className="text-xs text-muted tabular-nums">
+              {dict.tcoHybridResult}: {tco.hybridGenStationUahPerKwh.toFixed(2)} {dict.uahPerKwhUnit}
+            </div>
+          </div>
+        </div>
+
+        <p className="text-xs leading-relaxed text-muted">{dict.tcoDisclaimer}</p>
+
+        {/* CMU No. 673 / 1407 Household Credit Helper */}
+        <div className="space-y-4 border-t border-[var(--border-subtle)] pt-4">
+          <div className="space-y-1">
+            <h3 className="text-base font-bold">{dict.credit673Title}</h3>
+            <p className="text-xs leading-relaxed text-muted">{dict.credit673Subtitle}</p>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <label htmlFor="cr-prin" className="mb-1 block text-xs font-semibold text-muted">
+                {dict.creditPrincipalLabel}
+              </label>
+              <NumericInput
+                id="cr-prin"
+                min={10000}
+                max={1000000}
+                step={10000}
+                value={crPrincipal}
+                onChange={setCrPrincipal}
+              />
+            </div>
+            <div>
+              <label htmlFor="cr-term" className="mb-1 block text-xs font-semibold text-muted">
+                {dict.creditTermLabel}
+              </label>
+              <NumericInput
+                id="cr-term"
+                min={1}
+                max={120}
+                step={6}
+                value={crTermMo}
+                onChange={setCrTermMo}
+              />
+            </div>
+            <div>
+              <label htmlFor="cr-rate" className="mb-1 block text-xs font-semibold text-muted">
+                {dict.creditRateLabel}
+              </label>
+              <select
+                id="cr-rate"
+                value={crRate}
+                onChange={(ev) => setCrRate(Number(ev.target.value) as CreditRatePct)}
+                className="field-input h-12 py-0"
+              >
+                <option value={0}>0%</option>
+                <option value={5}>5%</option>
+                <option value={7}>7%</option>
+              </select>
+            </div>
+            <div>
+              <label htmlFor="cr-area" className="mb-1 block text-xs font-semibold text-muted">
+                {dict.creditAreaLabel}
+              </label>
+              <NumericInput
+                id="cr-area"
+                min={10}
+                max={1000}
+                step={5}
+                value={crAreaM2}
+                onChange={setCrAreaM2}
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label htmlFor="cr-tier" className="mb-1 block text-xs font-semibold text-muted">
+                {dict.creditTierLabel}
+              </label>
+              <select
+                id="cr-tier"
+                value={crTier}
+                onChange={(ev) =>
+                  setCrTier(Number(ev.target.value) as CreditCompensationTierPct)
+                }
+                className="field-input h-12 py-0"
+              >
+                <option value={0}>{dict.creditTierNone}</option>
+                <option value={20}>{dict.creditTierGen}</option>
+                <option value={25}>{dict.creditTierSolar}</option>
+                <option value={30}>{dict.creditTierHybrid}</option>
+              </select>
+            </div>
+            <label className="tap-target flex cursor-pointer items-center gap-2 text-xs font-semibold sm:pt-5">
+              <input
+                type="checkbox"
+                checked={crNoGreen}
+                onChange={(ev) => setCrNoGreen(ev.target.checked)}
+                className="h-5 w-5"
+              />
+              <span>{dict.creditNoGreenLabel}</span>
+            </label>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="surface-elevated p-3">
+              <div className="text-xs text-muted">{dict.creditGrantResult}</div>
+              <div className="mt-1 text-base font-extrabold tabular-nums">
+                {credit673.compensationGrantUah.toLocaleString('uk-UA')} {dict.uahUnit}
+              </div>
+            </div>
+            <div className="surface-elevated p-3">
+              <div className="text-xs text-muted">{dict.creditNetResult}</div>
+              <div className="mt-1 text-base font-extrabold tabular-nums">
+                {credit673.netPrincipalUah.toLocaleString('uk-UA')} {dict.uahUnit}
+              </div>
+            </div>
+            <div className="metric-hero-accent p-3">
+              <div className="text-xs font-semibold text-[var(--accent-primary)]">
+                {dict.creditMonthlyResult}
+              </div>
+              <div className="mt-1 text-lg font-extrabold text-[var(--accent-primary)] tabular-nums">
+                {credit673.monthlyPaymentUah.toFixed(0)} {dict.uahUnit}
+              </div>
+            </div>
+            <div className="surface-elevated p-3">
+              <div className="text-xs text-muted">{dict.creditTotalResult}</div>
+              <div className="mt-1 text-base font-extrabold tabular-nums">
+                {credit673.totalPaidUah.toFixed(0)} {dict.uahUnit}
+              </div>
+            </div>
+          </div>
+
+          <div
+            className={
+              credit673.eligible
+                ? 'alert-ok text-xs font-semibold'
+                : 'alert-warn space-y-1 text-xs font-semibold'
+            }
+            role="status"
+          >
+            {credit673.eligible ? (
+              <p>{dict.creditEligibleOk}</p>
+            ) : (
+              <ul className="list-disc space-y-1 pl-4">
+                {credit673.issues.includes('AREA_OVER_300_M2') && <li>{dict.creditWarnArea}</li>}
+                {credit673.issues.includes('GREEN_TARIFF_CONFLICT') && <li>{dict.creditWarnGreen}</li>}
+                {credit673.issues.includes('PRINCIPAL_OVER_480K') && (
+                  <li>{dict.creditWarnPrincipal}</li>
+                )}
+              </ul>
+            )}
+          </div>
+        </div>
       </section>
       </div>
     </div>

@@ -9,6 +9,7 @@ export interface BatteryStorageInput {
   readonly startDateIso: string;
   readonly startSocPct?: number;
   readonly selfDischargePctPerMonth?: number;
+  readonly ambientTempC?: number;
 }
 
 export interface BatteryStoragePlan {
@@ -22,6 +23,7 @@ export interface BatteryStoragePlan {
   readonly projectedSocPct: number;
   readonly nextCheckDateIso: string;
   readonly needsBmsCalibrationMemo: boolean;
+  readonly highTempDegradationWarn: boolean;
 }
 
 export interface WaterNormSpec {

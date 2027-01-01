@@ -1,15 +1,29 @@
-import { calculate24hAbstractPlan } from '../../core/v2/index.js';
+import { useState } from 'react';
+import type { EngineerDict } from '../../core/i18n/engineer/types.js';
+import { calculate24hAbstractPlan, evaluateLightWindowSchedule } from '../../core/v2/index.js';
+import { NumericInput } from './NumericInput.js';
 import { SmartAccordion } from './SmartAccordion.js';
 import { useApp } from './stateContext.js';
 
 export function EnergyV2Accordions({
   usableWh,
   effectiveChargeW,
+  eDict,
 }: {
   readonly usableWh: number;
   readonly effectiveChargeW: number;
+  readonly eDict: EngineerDict | null;
 }) {
   const { state, dispatch, dict } = useApp();
+  const [lwOnH, setLwOnH] = useState(state.energy.onHours);
+  const [lwLineKw, setLwLineKw] = useState(5.0);
+  const [lwWasherH, setLwWasherH] = useState(1.5);
+  const [lwWasherKw, setLwWasherKw] = useState(2.0);
+  const [lwBoilerL, setLwBoilerL] = useState(50);
+  const [lwBoilerKw, setLwBoilerKw] = useState(2.0);
+  const [lwDeltaT, setLwDeltaT] = useState(45);
+  const [lwStationH, setLwStationH] = useState(1.0);
+  const [lwStationKw, setLwStationKw] = useState(0.6);
 
   const plan24 = calculate24hAbstractPlan({
     offSlots: state.v2.abstractOffSlots,
@@ -17,6 +31,18 @@ export function EnergyV2Accordions({
     offLoadDrawW: state.energy.erbDrawW,
     chargePerHourWh: effectiveChargeW,
     startSocPct: 100,
+  });
+
+  const lightWindow = evaluateLightWindowSchedule({
+    onHours: lwOnH,
+    lineLimitKw: lwLineKw,
+    washerHours: lwWasherH,
+    washerKw: lwWasherKw,
+    boilerLiters: lwBoilerL,
+    boilerKw: lwBoilerKw,
+    boilerDeltaTempC: lwDeltaT,
+    stationChargeHours: lwStationH,
+    stationChargeKw: lwStationKw,
   });
 
   return (
@@ -93,6 +119,184 @@ export function EnergyV2Accordions({
           {plan24.deficitSlotsCount > 0 && (
             <div className="alert-danger text-sm font-semibold" role="alert">
               {dict.plan24DeficitAlert}
+            </div>
+          )}
+
+          {eDict && (
+            <div className="space-y-4 border-t border-[var(--border-subtle)] pt-4">
+              <div className="space-y-0.5">
+                <h3 className="text-sm font-bold">{eDict.lightWindowTitle}</h3>
+                <p className="text-xs text-muted">{eDict.lightWindowSubtitle}</p>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div>
+                  <label htmlFor="lw-onh" className="mb-1 block text-xs text-muted">
+                    {eDict.lightWindowOnHLabel}
+                  </label>
+                  <NumericInput
+                    id="lw-onh"
+                    min={0.5}
+                    max={24}
+                    step={0.5}
+                    value={lwOnH}
+                    onChange={setLwOnH}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="lw-limit" className="mb-1 block text-xs text-muted">
+                    {eDict.lightWindowLineLimitLabel}
+                  </label>
+                  <NumericInput
+                    id="lw-limit"
+                    min={1}
+                    max={15}
+                    step={0.5}
+                    value={lwLineKw}
+                    onChange={setLwLineKw}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="lw-boilerl" className="mb-1 block text-xs text-muted">
+                    {eDict.lightWindowBoilerLLabel}
+                  </label>
+                  <select
+                    id="lw-boilerl"
+                    value={lwBoilerL}
+                    onChange={(ev) => setLwBoilerL(Number(ev.target.value))}
+                    className="field-input h-12 py-0"
+                  >
+                    <option value={0}>0</option>
+                    <option value={30}>30</option>
+                    <option value={50}>50</option>
+                    <option value={80}>80</option>
+                    <option value={100}>100</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="lw-washh" className="mb-1 block text-xs text-muted">
+                    {eDict.lightWindowWasherHLabel}
+                  </label>
+                  <NumericInput
+                    id="lw-washh"
+                    min={0}
+                    max={4}
+                    step={0.5}
+                    value={lwWasherH}
+                    onChange={setLwWasherH}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="lw-washkw" className="mb-1 block text-xs text-muted">
+                    {eDict.lightWindowWasherKwLabel}
+                  </label>
+                  <NumericInput
+                    id="lw-washkw"
+                    min={0.2}
+                    max={4}
+                    step={0.1}
+                    value={lwWasherKw}
+                    onChange={setLwWasherKw}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="lw-boilkw" className="mb-1 block text-xs text-muted">
+                    {eDict.lightWindowBoilerKwLabel}
+                  </label>
+                  <NumericInput
+                    id="lw-boilkw"
+                    min={0.5}
+                    max={4}
+                    step={0.1}
+                    value={lwBoilerKw}
+                    onChange={setLwBoilerKw}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="lw-dt" className="mb-1 block text-xs text-muted">
+                    {eDict.lightWindowDeltaTLabel}
+                  </label>
+                  <NumericInput
+                    id="lw-dt"
+                    min={10}
+                    max={70}
+                    step={5}
+                    value={lwDeltaT}
+                    onChange={setLwDeltaT}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="lw-sth" className="mb-1 block text-xs text-muted">
+                    {eDict.lightWindowStationHLabel}
+                  </label>
+                  <NumericInput
+                    id="lw-sth"
+                    min={0}
+                    max={12}
+                    step={0.5}
+                    value={lwStationH}
+                    onChange={setLwStationH}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="lw-stkw" className="mb-1 block text-xs text-muted">
+                    {eDict.lightWindowStationKwLabel}
+                  </label>
+                  <NumericInput
+                    id="lw-stkw"
+                    min={0.1}
+                    max={5}
+                    step={0.1}
+                    value={lwStationKw}
+                    onChange={setLwStationKw}
+                  />
+                </div>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div className="metric-hero p-3">
+                  <div className="text-xs text-muted">{eDict.lightWindowBoilerTimeLabel}</div>
+                  <div className="text-lg font-extrabold tabular-nums">
+                    {lightWindow.boilerHeatHours.toFixed(2)} {dict.bottleneckUnitHours}
+                  </div>
+                </div>
+                <div
+                  className={
+                    lightWindow.fitsSequentialInWindow ? 'alert-ok p-3' : 'alert-warn p-3'
+                  }
+                >
+                  <div className="text-xs font-semibold">{eDict.lightWindowSeqTotalLabel}</div>
+                  <div className="text-lg font-extrabold tabular-nums">
+                    {lightWindow.totalSequentialHours.toFixed(2)} / {lwOnH.toFixed(1)}{' '}
+                    {dict.bottleneckUnitHours}
+                  </div>
+                </div>
+                <div className={lightWindow.exceedsLineLimit ? 'alert-danger p-3' : 'alert-ok p-3'}>
+                  <div className="text-xs font-semibold">{eDict.lightWindowPeakKwLabel}</div>
+                  <div className="text-lg font-extrabold tabular-nums">
+                    {lightWindow.concurrentPeakKw.toFixed(2)} / {lwLineKw.toFixed(1)} kW
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-1 text-xs font-medium">
+                <p
+                  className={
+                    lightWindow.fitsSequentialInWindow
+                      ? 'text-[var(--ok-text)]'
+                      : 'text-[var(--warn-title)]'
+                  }
+                >
+                  {lightWindow.fitsSequentialInWindow ? eDict.lightWindowFitsOk : eDict.lightWindowFitsNo}
+                </p>
+                <p
+                  className={
+                    lightWindow.exceedsLineLimit ? 'text-[var(--danger-text)]' : 'text-muted'
+                  }
+                >
+                  {lightWindow.exceedsLineLimit ? eDict.lightWindowLineOver : eDict.lightWindowLineOk}
+                </p>
+              </div>
+              <p className="text-[11px] text-muted">{eDict.lightWindowNoPanelNote}</p>
             </div>
           )}
         </div>

@@ -206,3 +206,34 @@ export function formatGenChatText(
   ];
   return lines.join('\n');
 }
+
+export function formatPostOutageMemoText(locale: Locale): string {
+  if (locale === 'en') {
+    return [
+      'NEIGHBORS: FIRST 5 MINUTES AFTER POWER RETURNS',
+      SEP,
+      '1. Pause high-draw loads (boiler, washing machine, oven) for 5 minutes so building risers stabilize.',
+      '2. Do not overload the elevator right away; wait 2 to 3 minutes while booster pumps refill upper floors.',
+      '3. Voltage relays may delay apartment power for 30 to 180 seconds; avoid toggling breakers repeatedly.',
+      '[!] Informational HOA memo only. Follow certified electrician instructions for building panels.',
+    ].join('\n');
+  }
+  if (locale === 'ru') {
+    return [
+      'СОСЕДЯМ: ПЕРВЫЕ 5 МИНУТ ПОСЛЕ ВОЗВРАТА СВЕТА',
+      SEP,
+      '1. Подождите 5 минут перед включением бойлера, стиральной машины и духовок, чтобы не выбило общий автомат дома.',
+      '2. Не нагружайте лифт сразу и дайте насосам подкачки 2-3 минуты, чтобы поднять воду на верхние этажи.',
+      '3. Реле напряжения в квартирах задерживают старт на 30-180 сек; не щёлкайте автоматами без нужды.',
+      '[!] Справочная памятка для домового чата. По вопросам щитовой обращайтесь к ответственному электрику ОСМД.',
+    ].join('\n');
+  }
+  return [
+    'СУСІДАМ: ПЕРШІ 5 ХВИЛИН ПІСЛЯ ПОВЕРНЕННЯ СВІТЛА',
+    SEP,
+    '1. Зачекайте 5 хвилин перед увімкненням бойлера, пральної машини та духовок, щоб не вибило загальний автомат підїзду.',
+    '2. Не перевантажуйте ліфт одразу та дайте насосам підкачки 2-3 хвилини, щоб підняти тиск води на верхні поверхи.',
+    '3. Реле напруги в квартирах дають затримку 30-180 сек; не перемикайте автомати зайвий раз.',
+    '[!] Довідкова пам’ятка для чату будинку. З технічних питань звертайтеся до відповідального електрика ОСББ.',
+  ].join('\n');
+}

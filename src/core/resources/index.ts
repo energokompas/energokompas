@@ -117,6 +117,11 @@ export function calculateBatteryStoragePlan(input: BatteryStorageInput): Battery
   const projectedSocPct = Math.max(0, startSocPct - selfDischargePctPerMonth * checkIntervalMonths);
   const nextCheckDateIso = addCalendarMonthsIso(input.startDateIso, checkIntervalMonths);
 
+  const highTempDegradationWarn =
+    typeof input.ambientTempC === 'number' &&
+    Number.isFinite(input.ambientTempC) &&
+    input.ambientTempC > 30;
+
   return {
     chemistry: input.chemistry,
     targetSocRangePct: spec.offSeasonTargetSocRange,
@@ -128,6 +133,7 @@ export function calculateBatteryStoragePlan(input: BatteryStorageInput): Battery
     projectedSocPct,
     nextCheckDateIso,
     needsBmsCalibrationMemo: input.chemistry === 'LiFePO4',
+    highTempDegradationWarn,
   };
 }
 

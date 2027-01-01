@@ -117,6 +117,10 @@ export function ResourcesTab({
   const [copyStatus, setCopyStatus] = useState<string | null>(null);
   const [genIcsStatus, setGenIcsStatus] = useState<string | null>(null);
   const [e10Stabilized, setE10Stabilized] = useState(false);
+  const [storageAmbientC, setStorageAmbientC] = useState(r.ambientTempC);
+  const [boilerTankL, setBoilerTankL] = useState(0);
+  const [boilerStep1Ok, setBoilerStep1Ok] = useState(false);
+  const [boilerStep2Ok, setBoilerStep2Ok] = useState(false);
   const [nowMs, setNowMs] = useState<number | null>(null);
 
   useEffect(() => {
@@ -152,7 +156,10 @@ export function ResourcesTab({
     startDateIso: r.storageStartDateIso,
     startSocPct: r.storageStartSocPct,
     selfDischargePctPerMonth: r.storageSelfDischargePerMo,
+    ambientTempC: storageAmbientC,
   });
+
+  const boilerTechReady = boilerTankL > 0 && boilerStep1Ok && boilerStep2Ok;
 
   const water = calculateWaterReserve({
     preset: r.waterPreset,
@@ -163,7 +170,7 @@ export function ResourcesTab({
     sealedBottledL: r.sealedBottledL,
     tapDrinkingL: r.tapDrinkingL,
     tapWaterAgeHours: r.tapWaterAgeHours,
-    technicalWaterL: r.technicalWaterL,
+    technicalWaterL: r.technicalWaterL + (boilerTechReady ? boilerTankL : 0),
     petsWeightKg: r.petsWeightKg,
   });
 
@@ -721,9 +728,70 @@ export function ResourcesTab({
             <span>{dict.electricStoveToggleLabel}</span>
           </label>
           {state.v2.electricStoveOnly && (
-            <AlertBanner tier="warn" badge={dict.alertBadgeWarn} title={dict.electricStoveTitle}>
-              <p className="text-xs leading-relaxed">{dict.electricStoveBody}</p>
-            </AlertBanner>
+            <div className="space-y-2.5">
+              <AlertBanner tier="warn" badge={dict.alertBadgeWarn} title={dict.electricStoveTitle}>
+                <p className="text-xs leading-relaxed">{dict.electricStoveBody}</p>
+              </AlertBanner>
+              <AlertBanner tier="info" badge={dict.alertBadgeInfo} title={dict.inductionTitle}>
+                <p className="text-xs leading-relaxed">{dict.inductionBody}</p>
+                <p className="mt-1 text-xs leading-relaxed text-muted">{dict.inductionKettleNote}</p>
+              </AlertBanner>
+            </div>
+          )}
+        </div>
+
+        {/* v5.5: Emergency Electric Boiler Tank Drain with 2-step Safety Lock */}
+        <div className="surface-elevated space-y-2.5 p-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-sm font-bold">{dict.boilerDrainTitle}</span>
+            <div className="flex flex-wrap gap-1.5" aria-label={dict.boilerDrainVolumeLabel}>
+              {[0, 50, 80, 100].map((vol) => (
+                <button
+                  key={vol}
+                  type="button"
+                  aria-pressed={boilerTankL === vol}
+                  onClick={() => setBoilerTankL(vol)}
+                  className={
+                    boilerTankL === vol
+                      ? 'btn-chip btn-chip-active px-2.5 text-xs font-bold tabular-nums'
+                      : 'btn-chip px-2.5 text-xs tabular-nums'
+                  }
+                >
+                  {vol} {dict.litersUnit}
+                </button>
+              ))}
+            </div>
+          </div>
+          {boilerTankL > 0 && (
+            <div className="space-y-2">
+              <label className="tap-target inline-flex cursor-pointer items-center gap-2 text-xs font-semibold">
+                <input
+                  type="checkbox"
+                  checked={boilerStep1Ok}
+                  onChange={(ev) => setBoilerStep1Ok(ev.target.checked)}
+                  className="h-5 w-5"
+                />
+                <span>{dict.boilerDrainConfirm1Label}</span>
+              </label>
+              <label className="tap-target inline-flex cursor-pointer items-center gap-2 text-xs font-semibold">
+                <input
+                  type="checkbox"
+                  checked={boilerStep2Ok}
+                  onChange={(ev) => setBoilerStep2Ok(ev.target.checked)}
+                  className="h-5 w-5"
+                />
+                <span>{dict.boilerDrainConfirm2Label}</span>
+              </label>
+              {boilerTechReady ? (
+                <div className="alert-ok text-xs font-semibold" role="status">
+                  {dict.boilerDrainReadyNote.replace('{vol}', String(boilerTankL))}
+                </div>
+              ) : (
+                <AlertBanner tier="danger" badge={dict.alertBadgeDanger}>
+                  <span className="text-xs font-bold">{dict.boilerDrainBlockedWarn}</span>
+                </AlertBanner>
+              )}
+            </div>
           )}
         </div>
       </section>
@@ -1061,7 +1129,7 @@ export function ResourcesTab({
           </div>
         </div>
 
-        <div className="grid items-end gap-3 sm:grid-cols-3">
+        <div className="grid items-end gap-3 sm:grid-cols-4">
           <div>
             <label htmlFor="st-soc" className="mb-1 block text-xs font-semibold text-muted">
               {dict.storageStartSocLabel}
@@ -1108,7 +1176,26 @@ export function ResourcesTab({
               className="field-input"
             />
           </div>
+          <div>
+            <label htmlFor="st-temp" className="mb-1 block text-xs font-semibold text-muted">
+              {dict.storageAmbientTempLabel}
+            </label>
+            <NumericInput
+              id="st-temp"
+              min={-10}
+              max={50}
+              step={1}
+              value={storageAmbientC}
+              onChange={setStorageAmbientC}
+            />
+          </div>
         </div>
+
+        {storage.highTempDegradationWarn && (
+          <AlertBanner tier="warn" badge={dict.alertBadgeWarn}>
+            <span className="text-xs font-semibold">{dict.storageSummerWarn}</span>
+          </AlertBanner>
+        )}
 
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="surface-elevated p-3.5">
@@ -1141,6 +1228,33 @@ export function ResourcesTab({
             </svg>
             <span>{dict.icsExportBtn}</span>
           </button>
+          {storage.needsBmsCalibrationMemo && (
+            <button
+              type="button"
+              onClick={() => {
+                const nextBalIso = addCalendarMonthsIso(r.storageStartDateIso, 3);
+                const ics = generateIcsCalendar({
+                  dtstampUtc: getUtcDtstamp(),
+                  events: [
+                    {
+                      stableKey: 'lifepo4-bms-balance',
+                      startDateIso: nextBalIso,
+                      summary: dict.storageBmsBalanceBtn,
+                      description: dict.storageBmsMemo,
+                    },
+                  ],
+                });
+                void shareOrDownloadIcs({
+                  icsContent: ics,
+                  filename: `energokompas-bms-${nextBalIso}.ics`,
+                  shareTitle: dict.storageBmsBalanceBtn,
+                }).then(() => setIcsStatus(dict.icsExportDone));
+              }}
+              className="btn-secondary text-sm"
+            >
+              {dict.storageBmsBalanceBtn}
+            </button>
+          )}
           {icsStatus && (
             <span role="status" aria-live="polite" className="text-xs font-bold text-[var(--ok-text)]">
               {icsStatus}

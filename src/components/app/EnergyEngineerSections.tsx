@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import {
   CHEMISTRY_DEFAULTS,
   calculateErb,
@@ -5,6 +6,12 @@ import {
   checkCableCompatibility,
   checkInverterLoad,
 } from '../../core/energy/index.js';
+import { evaluateSolidFuelBoilerSafety } from '../../core/energy/solidFuel.js';
+import {
+  getCachedEngineerDict,
+  loadEngineerDict,
+  type EngineerDict,
+} from '../../core/i18n/engineer/index.js';
 import {
   calculateColdVocV,
   estimatePortableSolarWh,
@@ -31,9 +38,39 @@ export function EnergyEngineerSections({
   openCableSeq,
 }: EnergyEngineerSectionsProps) {
   const { state, dispatch, dict } = useApp();
+  const [eDict, setEDict] = useState<EngineerDict | null>(() => getCachedEngineerDict(dict.locale));
+  const [sfJacketL, setSfJacketL] = useState(50);
+  const [sfWaterTempC, setSfWaterTempC] = useState(70);
+  const [sfHeatKw, setSfHeatKw] = useState(15);
+  const [sfPumpW, setSfPumpW] = useState(60);
+  const [sfBurnoutH, setSfBurnoutH] = useState(8);
+
+  useEffect(() => {
+    let cancelled = false;
+    void loadEngineerDict(dict.locale).then((d) => {
+      if (!cancelled) setEDict(d);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [dict.locale]);
+
   const e = state.energy;
   const spec = CHEMISTRY_DEFAULTS[e.chemistry];
   const whUnit = dict.whUnit;
+
+  const solidFuel = evaluateSolidFuelBoilerSafety({
+    jacketLiters: sfJacketL,
+    waterTempC: sfWaterTempC,
+    residualHeatKw: sfHeatKw,
+    pumpWatts: sfPumpW,
+    burnoutHours: sfBurnoutH,
+    chemistry: e.chemistry,
+    tempC: e.tempC,
+    dod: e.dod,
+    soh: e.soh,
+    acEff: e.acEff,
+  });
 
   const coldVoc = calculateColdVocV({
     vocStcV: state.v2.solarVocStcV,
@@ -87,6 +124,8 @@ export function EnergyEngineerSections({
     if (key === 'loadPump') return dict.loadPump;
     if (key === 'loadFridge') return dict.loadFridge;
     if (key === 'boreholePresetBtn') return dict.boreholePresetBtn.replace(/^\+\s*/, '');
+    if (key === 'loadAerator') return eDict?.loadAerator ?? dict.loadCustom;
+    if (key === 'loadFecalPump') return eDict?.loadFecalPump ?? dict.loadCustom;
     return dict.loadCustom;
   };
 
@@ -274,31 +313,83 @@ export function EnergyEngineerSections({
                 </div>
               );
             })}
-            {!e.inverterLoads.some((item) => item.id === 'borehole') && (
-              <button
-                type="button"
-                onClick={() =>
-                  dispatch({
-                    type: 'PATCH_ENERGY',
-                    patch: {
-                      inverterLoads: [
-                        ...e.inverterLoads,
-                        {
-                          id: 'borehole',
-                          labelKey: 'boreholePresetBtn',
-                          watts: 800,
-                          surgeMultiplier: 5.5,
-                          enabled: true,
-                        },
-                      ],
-                    },
-                  })
-                }
-                className="btn-secondary text-xs"
-              >
-                {dict.boreholePresetBtn}
-              </button>
-            )}
+            <div className="flex flex-wrap gap-2">
+              {!e.inverterLoads.some((item) => item.id === 'borehole') && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    dispatch({
+                      type: 'PATCH_ENERGY',
+                      patch: {
+                        inverterLoads: [
+                          ...e.inverterLoads,
+                          {
+                            id: 'borehole',
+                            labelKey: 'boreholePresetBtn',
+                            watts: 800,
+                            surgeMultiplier: 5.5,
+                            enabled: true,
+                          },
+                        ],
+                      },
+                    })
+                  }
+                  className="btn-secondary text-xs"
+                >
+                  {dict.boreholePresetBtn}
+                </button>
+              )}
+              {eDict && !e.inverterLoads.some((item) => item.id === 'aerator') && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    dispatch({
+                      type: 'PATCH_ENERGY',
+                      patch: {
+                        inverterLoads: [
+                          ...e.inverterLoads,
+                          {
+                            id: 'aerator',
+                            labelKey: 'loadAerator',
+                            watts: 80,
+                            surgeMultiplier: 1.5,
+                            enabled: true,
+                          },
+                        ],
+                      },
+                    })
+                  }
+                  className="btn-secondary text-xs"
+                >
+                  {eDict.septicAeratorBtn}
+                </button>
+              )}
+              {eDict && !e.inverterLoads.some((item) => item.id === 'fecal_pump') && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    dispatch({
+                      type: 'PATCH_ENERGY',
+                      patch: {
+                        inverterLoads: [
+                          ...e.inverterLoads,
+                          {
+                            id: 'fecal_pump',
+                            labelKey: 'loadFecalPump',
+                            watts: 750,
+                            surgeMultiplier: 4.0,
+                            enabled: true,
+                          },
+                        ],
+                      },
+                    })
+                  }
+                  className="btn-secondary text-xs"
+                >
+                  {eDict.septicPumpBtn}
+                </button>
+              )}
+            </div>
             <p className="field-hint">{dict.fridgeDutyNote}</p>
           </div>
 
@@ -852,17 +943,120 @@ export function EnergyEngineerSections({
             ▾
           </span>
         </summary>
-        <div className="accordion-body">
+        <div className="accordion-body space-y-5">
           <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed">
             <li>{dict.boilerItemSine}</li>
             <li>{dict.boilerItemNeutral}</li>
             <li>{dict.boilerItemSurge}</li>
             <li className="font-semibold text-[var(--warn-text)]">{dict.boilerItGridNote}</li>
           </ul>
+
+          {eDict && (
+            <div className="space-y-3 border-t border-[var(--border-subtle)] pt-4">
+              <div className="space-y-0.5">
+                <h3 className="text-sm font-bold">{eDict.solidFuelTitle}</h3>
+                <p className="text-xs text-muted">{eDict.solidFuelSubtitle}</p>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-5">
+                <div>
+                  <label htmlFor="sf-liters" className="mb-1 block text-xs text-muted">
+                    {eDict.solidFuelJacketLabel}
+                  </label>
+                  <NumericInput
+                    id="sf-liters"
+                    min={10}
+                    max={500}
+                    step={5}
+                    value={sfJacketL}
+                    onChange={setSfJacketL}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="sf-temp" className="mb-1 block text-xs text-muted">
+                    {eDict.solidFuelWaterTempLabel}
+                  </label>
+                  <NumericInput
+                    id="sf-temp"
+                    min={10}
+                    max={98}
+                    step={1}
+                    value={sfWaterTempC}
+                    onChange={setSfWaterTempC}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="sf-kw" className="mb-1 block text-xs text-muted">
+                    {eDict.solidFuelHeatKwLabel}
+                  </label>
+                  <NumericInput
+                    id="sf-kw"
+                    min={2}
+                    max={60}
+                    step={1}
+                    value={sfHeatKw}
+                    onChange={setSfHeatKw}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="sf-pump" className="mb-1 block text-xs text-muted">
+                    {eDict.solidFuelPumpWLabel}
+                  </label>
+                  <NumericInput
+                    id="sf-pump"
+                    min={15}
+                    max={500}
+                    step={5}
+                    value={sfPumpW}
+                    onChange={setSfPumpW}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="sf-burn" className="mb-1 block text-xs text-muted">
+                    {eDict.solidFuelBurnoutHLabel}
+                  </label>
+                  <NumericInput
+                    id="sf-burn"
+                    min={1}
+                    max={24}
+                    step={1}
+                    value={sfBurnoutH}
+                    onChange={setSfBurnoutH}
+                  />
+                </div>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className={solidFuel.rapidBoilRisk ? 'alert-danger p-3' : 'metric-hero p-3'}>
+                  <div className="text-xs font-semibold">{eDict.solidFuelMinutesResult}</div>
+                  <div className="text-xl font-extrabold tabular-nums">
+                    ~{solidFuel.minutesToBoiling.toFixed(1)} {dict.minutesUnit}
+                  </div>
+                </div>
+                <div className="metric-hero-accent p-3">
+                  <div className="text-xs font-semibold text-[var(--accent-primary)]">
+                    {eDict.solidFuelUpsResult}
+                  </div>
+                  <div className="text-xl font-extrabold text-[var(--accent-primary)] tabular-nums">
+                    ≥ {Math.ceil(solidFuel.recommendedBurnoutUpsWh)} {whUnit}
+                  </div>
+                </div>
+              </div>
+
+              <div
+                className={
+                  solidFuel.rapidBoilRisk ? 'alert-danger text-xs font-semibold' : 'alert-warn text-xs'
+                }
+                role="status"
+              >
+                {solidFuel.rapidBoilRisk ? eDict.solidFuelRapidWarn : eDict.solidFuelSafeHint}
+              </div>
+              <p className="text-xs leading-relaxed text-muted">{eDict.solidFuelDisclaimer}</p>
+            </div>
+          )}
         </div>
       </SmartAccordion>
 
-      <EnergyV2Accordions usableWh={usableWh} effectiveChargeW={erb.effectiveChargeW} />
+      <EnergyV2Accordions usableWh={usableWh} effectiveChargeW={erb.effectiveChargeW} eDict={eDict} />
     </div>
   );
 }

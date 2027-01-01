@@ -1,4 +1,4 @@
-# Домашній енергокомпас / Home Energy Compass (`v5.4.0`)
+# Домашній енергокомпас / Home Energy Compass (`v5.5.0`)
 
 **100% client-side, offline-first static PWA & evergreen magazine blog (`AS IS`, Apache-2.0 FOSS) for residents of Ukraine (`https://energokompas.org`).**
 
@@ -6,12 +6,12 @@
 
 ---
 
-## Key Capabilities (`v5.4.0`)
+## Key Capabilities (`v5.5.0`)
 
 1. **Energy & Connectivity (`Енергія` / `Энергия` / `Energy`):**
    - Portable power station & battery (`LiFePO4`, `NMC`, `AGM`) usable energy (`Wh`) with piecewise temperature derating (`-20 °C … +40 °C`), Peukert `AGM` factor, and `<= 0 °C` cold-charge lockout alert.
    - Human-readable runtime (`hours + minutes` alongside exact decimal hours) comparing **230 V AC inverter**, **direct 12 V DC** (`equal-load` efficiency comparison), and **Combined simultaneous AC + DC** load (`dcIdleW = 4 W` station default), plus **Device Class Proxy** buttons, collapsible first-visit `QuickSetupWizard`, and `300 / 1000 / 1500 / 5000 Wh` household presets.
-   - Unified Powerbank `mAh → Wh` + `USB-C PD` + `9V/12V` Cable Wizard (`DCV` multimeter check), Inverter Continuous & Startup Surge verifier, Energy Recovery Balance (`ERB%`) with plain verdict & load sync + portable solar (`Voc` cold check) + hybrid generator-to-station cycles, Gas Boiler checklist, 5-minute power-return surge timer, upgraded Emergency Card (`4`-card summary + built-in timers), Family `60+` `#s=v2/...` Zero-Markdown card, and DSNS electrical safety memo.
+   - **3-to-5 Step Utility & 2027 Modules (`v5.5.0`):** Solid-fuel boiler boil-over estimator & burnout UPS check (`Q = m·c·ΔT`), septic aerator/fecal pump surge presets, Light-Window task & line-limit planner, 5-source `1 kWh` TCO Comparator + CMU No. `673 / 1407` Energy Credit reference, summer `> 30 °C` battery warning + 3-month BMS balance `.ics`, boiler tank emergency technical drain with mandatory 2-step safety lock, induction `< 20 kHz` pulsed advisory, OSBB 5-min post-outage neighbor memo, flame-free warmth checklist, and `60+` shift-handoff blanks on `/print-pack/`.
 2. **Electricity Tariffs (`Тарифи` / `Тарифы` / `Tariffs`):**
    - Reference rates per CMU Resolution No. 1245 (valid through `2027-04-30` via `programs.ts`, plus post-`2027-04-30` user scenario modeling and custom rate override).
    - **Single-number receipt mode** (with deterministic night-share estimator) or **exact 3-zone meter split** (`Peak / Half-Peak / Night`), winter electric heating (`<= 2000 kWh`), `1 / 2 / 3`-zone comparison, `N > 5P` check, 2-zone meter payback presets, and Battery Wear vs Night Recharge synergy calculator.

@@ -8,6 +8,7 @@ import {
   calcOsbbShare,
   estimateOsbbBackupNeeds,
   formatGenChatText,
+  formatPostOutageMemoText,
   formatShareChatText,
   validateOsbbGeneratorSite,
   type OsbbFuelInputMode,
@@ -50,7 +51,7 @@ export default function OsbbToolsHub({
 
   const [subTab, setSubTab] = useState<OsbbHubSubTab>(initialSubTab);
   const [printSlot, setPrintSlot] = useState<HTMLElement | null>(null);
-  const [copiedId, setCopiedId] = useState<'share' | 'gen' | null>(null);
+  const [copiedId, setCopiedId] = useState<'share' | 'gen' | 'post5' | null>(null);
   const [fallbackPreview, setFallbackPreview] = useState<string | null>(null);
   const [transferredNote, setTransferredNote] = useState(false);
   const [printBlockedReason, setPrintBlockedReason] = useState<PrintBlockedReason | null>(null);
@@ -165,7 +166,7 @@ export default function OsbbToolsHub({
 
   if (!osbbDict) return null;
 
-  const copyChat = async (kind: 'share' | 'gen', text: string) => {
+  const copyChat = async (kind: 'share' | 'gen' | 'post5', text: string) => {
     setFallbackPreview(null);
     const res = await shareOrCopyText({
       title: osbbDict.hubTitle,
@@ -579,6 +580,16 @@ export default function OsbbToolsHub({
                   className="btn-secondary text-xs sm:text-sm"
                 >
                   {osbbDict.printA4Btn}
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    void copyChat('post5', formatPostOutageMemoText(appDict.locale))
+                  }
+                  className="btn-secondary text-xs sm:text-sm"
+                  aria-live="polite"
+                >
+                  {copiedId === 'post5' ? osbbDict.copiedChatBtn : osbbDict.postOutageCopyBtn}
                 </button>
               </div>
             </div>
