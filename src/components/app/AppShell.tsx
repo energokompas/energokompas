@@ -524,7 +524,7 @@ function AppShellInner() {
                       type="button"
                       disabled={shieldSaving}
                       onClick={() => void handleShieldSaveGuides()}
-                      className="btn-secondary min-h-[36px] px-2.5 py-1 text-xs font-semibold"
+                      className="btn-secondary min-h-[48px] px-3 py-1.5 text-xs font-semibold"
                     >
                       {shieldSaving ? dict.guidesSavingOffline : dict.offlineShieldDownloadBtn}
                     </button>
@@ -535,7 +535,7 @@ function AppShellInner() {
                       onClick={() => {
                         void installPrompt.prompt().then(() => setInstallPrompt(null)).catch(() => {});
                       }}
-                      className="btn-primary min-h-[36px] px-2.5 py-1 text-xs font-semibold"
+                      className="btn-primary min-h-[48px] px-3 py-1.5 text-xs font-semibold"
                     >
                       {dict.offlineShieldInstallBtn}
                     </button>

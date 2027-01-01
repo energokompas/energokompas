@@ -61,15 +61,15 @@ export function TariffsTab() {
     if (!tDict) return;
     if (lastPresetId === 'tco-compare' || lastPresetId === 'house-credit-673') {
       window.setTimeout(() => {
-        document.getElementById('tco-heading')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        document.getElementById('tco-heading')?.scrollIntoView({ behavior: 'auto', block: 'start' });
       }, 60);
     } else if (lastPresetId === 'station-vs-inverter') {
       window.setTimeout(() => {
-        document.getElementById('synergy-heading')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        document.getElementById('synergy-heading')?.scrollIntoView({ behavior: 'auto', block: 'start' });
       }, 60);
     } else if (lastPresetId === 'tariff-post-apr2027') {
       window.setTimeout(() => {
-        document.getElementById('tf-scenario-rate')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        document.getElementById('tf-scenario-rate')?.scrollIntoView({ behavior: 'auto', block: 'center' });
       }, 60);
     }
   }, [lastPresetId, tDict]);

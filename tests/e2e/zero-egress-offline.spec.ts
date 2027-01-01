@@ -126,13 +126,16 @@ test.describe('Zero Network Egress, Hardened _headers, #preset= Scrub & Offline 
 
     const llmsResp = await request.get('/llms.txt');
     expect(llmsResp.status()).toBe(200);
+    expect((llmsResp.headers()['content-type'] ?? '').toLowerCase()).toContain('charset=utf-8');
     const llmsBody = await llmsResp.text();
     expect(llmsBody).toContain('/uk/print-pack/');
     expect(llmsBody).toContain('charging-station-ups-eps-mode-10ms-20ms.md');
 
     const mdGuideResp = await request.get('/uk/guides/charging-station-ups-eps-mode-10ms-20ms.md');
     expect(mdGuideResp.status()).toBe(200);
-    expect((mdGuideResp.headers()['content-type'] ?? '').toLowerCase()).toContain('text/markdown');
+    const mdCt = (mdGuideResp.headers()['content-type'] ?? '').toLowerCase();
+    expect(mdCt).toContain('text/markdown');
+    expect(mdCt).toContain('charset=utf-8');
     expect(await mdGuideResp.text()).toContain('#preset=boiler-ups');
   });
 

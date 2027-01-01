@@ -1089,8 +1089,11 @@ export default function OsbbToolsHub({
           <div className="metric-hero text-sm font-bold tabular-nums">
             <div className="text-xs font-normal text-muted">{osbbDict.plannerResultLabel}</div>
             <div>
-              {plannerRes.avgLoadW.toFixed(0)} {osbbDict.wattsUnit} · {plannerRes.dailyEnergyKwh.toFixed(1)}{' '}
-              kWh · ~{plannerRes.suggestedBatteryKwh.toFixed(1)} kWh
+              {plannerRes.avgLoadW.toFixed(0)} {osbbDict.wattsUnit} ·{' '}
+              {plannerRes.dailyEnergyKwh.toFixed(1)}{' '}
+              {appDict.locale === 'uk' ? 'кВт·год' : appDict.locale === 'ru' ? 'кВт·ч' : 'kWh'} · ~
+              {plannerRes.suggestedBatteryKwh.toFixed(1)}{' '}
+              {appDict.locale === 'uk' ? 'кВт·год' : appDict.locale === 'ru' ? 'кВт·ч' : 'kWh'}
             </div>
           </div>
 

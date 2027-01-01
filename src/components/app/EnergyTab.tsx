@@ -53,19 +53,19 @@ export function EnergyTab({
     if (lastPresetId === 'boiler-ups' || lastPresetId === 'septic-backup') {
       setOpenInvSeq((n) => n + 1);
       window.setTimeout(() => {
-        document.getElementById('acc-inverter')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        document.getElementById('acc-inverter')?.scrollIntoView({ behavior: 'auto', block: 'start' });
       }, 60);
     } else if (lastPresetId === 'power-return-5m' || lastPresetId === 'voltage-relay-return') {
       window.setTimeout(() => {
-        document.getElementById('power-return-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        document.getElementById('power-return-card')?.scrollIntoView({ behavior: 'auto', block: 'start' });
       }, 60);
     } else if (lastPresetId === 'solid-fuel-ups') {
       window.setTimeout(() => {
-        document.getElementById('acc-boiler')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        document.getElementById('acc-boiler')?.scrollIntoView({ behavior: 'auto', block: 'start' });
       }, 60);
     } else if (lastPresetId === 'window-schedule') {
       window.setTimeout(() => {
-        document.getElementById('acc-light-window')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        document.getElementById('acc-light-window')?.scrollIntoView({ behavior: 'auto', block: 'start' });
       }, 60);
     }
   }, [lastPresetId]);

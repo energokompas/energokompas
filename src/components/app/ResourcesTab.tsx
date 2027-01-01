@@ -132,10 +132,10 @@ export function ResourcesTab({
       if (targetId) {
         window.setTimeout(() => {
           document.getElementById(targetId)?.scrollIntoView({
-            behavior: 'smooth',
+            behavior: 'auto',
             block: targetId === 'cooking-wh-card' ? 'center' : 'start',
           });
-        }, 60);
+        }, 120);
       }
     }
   }, [lastPresetId, rDict]);
@@ -145,10 +145,10 @@ export function ResourcesTab({
       if (!rDict) return;
       window.setTimeout(() => {
         document.getElementById('osbb-hub-section')?.scrollIntoView({
-          behavior: 'smooth',
+          behavior: 'auto',
           block: 'start',
         });
-      }, 60);
+      }, 120);
     }
   }, [osbbFocusSeq, rDict]);
   const [icsStatus, setIcsStatus] = useState<string | null>(null);

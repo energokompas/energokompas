@@ -273,7 +273,8 @@ export function EnergyV2Accordions({
                 <div className={lightWindow.exceedsLineLimit ? 'alert-danger p-3' : 'alert-ok p-3'}>
                   <div className="text-xs font-semibold">{eDict.lightWindowPeakKwLabel}</div>
                   <div className="text-lg font-extrabold tabular-nums">
-                    {lightWindow.concurrentPeakKw.toFixed(2)} / {lwLineKw.toFixed(1)} kW
+                    {lightWindow.concurrentPeakKw.toFixed(2)} / {lwLineKw.toFixed(1)}{' '}
+                    {dict.locale === 'en' ? 'kW' : 'кВт'}
                   </div>
                 </div>
               </div>
