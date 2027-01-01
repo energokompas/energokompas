@@ -61,7 +61,10 @@ export function ResourcesTab({
   const [printSlot, setPrintSlot] = useState<HTMLElement | null>(null);
   const [printBlockedReason, setPrintBlockedReason] = useState<PrintBlockedReason | null>(null);
   const [resSubtab, setResSubtab] = useState<ResourceSubtab>(() =>
-    lastPresetId === 'osbb-share' || lastPresetId === 'osbb-gen' || osbbFocusSeq > 0
+    lastPresetId === 'osbb-share' ||
+    lastPresetId === 'osbb-gen' ||
+    lastPresetId === 'svitlodim-2026' ||
+    osbbFocusSeq > 0
       ? 'osbb'
       : lastPresetId === 'room-cooling' ||
           lastPresetId === 'hydroaccumulator' ||
@@ -90,7 +93,11 @@ export function ResourcesTab({
     return () => window.removeEventListener('ek:resources-subtab', onSubtabEvent);
   }, []);
   useEffect(() => {
-    if (lastPresetId === 'osbb-share' || lastPresetId === 'osbb-gen') {
+    if (
+      lastPresetId === 'osbb-share' ||
+      lastPresetId === 'osbb-gen' ||
+      lastPresetId === 'svitlodim-2026'
+    ) {
       setResSubtab('osbb');
     } else if (
       lastPresetId === 'room-cooling' ||
@@ -98,7 +105,12 @@ export function ResourcesTab({
       lastPresetId === 'e10-storage'
     ) {
       setResSubtab('gen');
-    } else if (lastPresetId === 'family-60plus-care') {
+    } else if (
+      lastPresetId === 'family-60plus-care' ||
+      lastPresetId === 'boiler-window' ||
+      lastPresetId === 'fda-fridge' ||
+      lastPresetId === 'water-kmu-261'
+    ) {
       setResSubtab('water');
     }
   }, [lastPresetId]);

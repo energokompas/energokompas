@@ -12,7 +12,19 @@ export type PresetId =
   | 'boiler-ups'
   | 'power-return-5m'
   | 'hydroaccumulator'
-  | 'e10-storage';
+  | 'e10-storage'
+  | 'solid-fuel-ups'
+  | 'tco-compare'
+  | 'house-credit-673'
+  | 'boiler-window'
+  | 'window-schedule'
+  | 'septic-backup'
+  | 'station-vs-inverter'
+  | 'fda-fridge'
+  | 'water-kmu-261'
+  | 'lifepo4-winter'
+  | 'svitlodim-2026'
+  | 'voltage-relay-return';
 
 const ALLOWED_PRESETS: ReadonlySet<string> = new Set<PresetId>([
   'xpon-12v-dc',
@@ -27,6 +39,18 @@ const ALLOWED_PRESETS: ReadonlySet<string> = new Set<PresetId>([
   'power-return-5m',
   'hydroaccumulator',
   'e10-storage',
+  'solid-fuel-ups',
+  'tco-compare',
+  'house-credit-673',
+  'boiler-window',
+  'window-schedule',
+  'septic-backup',
+  'station-vs-inverter',
+  'fda-fridge',
+  'water-kmu-261',
+  'lifepo4-winter',
+  'svitlodim-2026',
+  'voltage-relay-return',
 ]);
 
 /**
@@ -156,10 +180,155 @@ export function applyPresetToState(current: AppStateV1, presetId: PresetId): App
     };
   }
 
-  if (presetId === 'osbb-share' || presetId === 'osbb-gen') {
+  if (presetId === 'osbb-share' || presetId === 'osbb-gen' || presetId === 'svitlodim-2026') {
     return {
       ...current,
       activeTab: 'resources',
+    };
+  }
+
+  if (presetId === 'solid-fuel-ups') {
+    return {
+      ...current,
+      activeTab: 'energy',
+      uiMode: 'expert',
+      energy: {
+        ...current.energy,
+        chemistry: 'LiFePO4',
+        capacityWh: 1024,
+        acLoadW: 60,
+        xponLoadW: 0,
+        inverterContinuousW: 600,
+        inverterSurgeW: 1000,
+      },
+    };
+  }
+
+  if (presetId === 'septic-backup') {
+    return {
+      ...current,
+      activeTab: 'energy',
+      uiMode: 'expert',
+      energy: {
+        ...current.energy,
+        chemistry: 'LiFePO4',
+        capacityWh: 2048,
+        acLoadW: 80,
+        inverterContinuousW: 2000,
+        inverterSurgeW: 4000,
+        inverterLoads: [
+          ...current.energy.inverterLoads.filter(
+            (item) => item.id !== 'aerator' && item.id !== 'fecal_pump',
+          ),
+          { id: 'aerator', labelKey: 'loadAerator', watts: 80, surgeMultiplier: 1.5, enabled: true },
+          {
+            id: 'fecal_pump',
+            labelKey: 'loadFecalPump',
+            watts: 750,
+            surgeMultiplier: 4.0,
+            enabled: true,
+          },
+        ],
+      },
+    };
+  }
+
+  if (presetId === 'window-schedule') {
+    return {
+      ...current,
+      activeTab: 'energy',
+      uiMode: 'expert',
+      energy: {
+        ...current.energy,
+        offHours: 4,
+        onHours: 3,
+      },
+    };
+  }
+
+  if (presetId === 'lifepo4-winter') {
+    return {
+      ...current,
+      activeTab: 'energy',
+      uiMode: 'expert',
+      energy: {
+        ...current.energy,
+        chemistry: 'LiFePO4',
+        tempC: -5,
+        hasSelfHeating: false,
+      },
+    };
+  }
+
+  if (presetId === 'voltage-relay-return') {
+    return {
+      ...current,
+      activeTab: 'energy',
+    };
+  }
+
+  if (presetId === 'boiler-window') {
+    return {
+      ...current,
+      activeTab: 'resources',
+      uiMode: 'simple',
+      resources: {
+        ...current.resources,
+        waterViewMode: 'full_emergency',
+      },
+    };
+  }
+
+  if (presetId === 'fda-fridge') {
+    return {
+      ...current,
+      activeTab: 'resources',
+      uiMode: 'simple',
+      v2: {
+        ...current.v2,
+        fridgeElapsedHours: 3,
+        fridgeFreezerLoad: 'half',
+      },
+    };
+  }
+
+  if (presetId === 'water-kmu-261') {
+    return {
+      ...current,
+      activeTab: 'resources',
+      uiMode: 'simple',
+      resources: {
+        ...current.resources,
+        waterPreset: 'kmu_261',
+        waterViewMode: 'full_emergency',
+      },
+    };
+  }
+
+  if (presetId === 'tco-compare' || presetId === 'house-credit-673') {
+    return {
+      ...current,
+      activeTab: 'tariffs',
+    };
+  }
+
+  if (presetId === 'station-vs-inverter') {
+    return {
+      ...current,
+      activeTab: 'tariffs',
+      energy: {
+        ...current.energy,
+        chemistry: 'LiFePO4',
+        capacityWh: 5120,
+      },
+      tariffs: {
+        ...current.tariffs,
+        synergy: {
+          stationPriceUah: 38_500,
+          ratedCycles: 6000,
+          avgSoh: 0.9,
+        },
+      },
     };
   }
 

@@ -120,6 +120,30 @@ describe('State Hardening, JSON Import Security & #preset= Validation', () => {
     expect(applied.activeTab).toBe('energy');
     expect(applied.energy.capacityWh).toBe(512);
     expect(applied.energy.xponLoadW).toBe(12);
+
+    // v5.6a expanded preset catalog (24 allowlisted presets)
+    const v56Presets = [
+      'solid-fuel-ups',
+      'tco-compare',
+      'house-credit-673',
+      'boiler-window',
+      'window-schedule',
+      'septic-backup',
+      'station-vs-inverter',
+      'fda-fridge',
+      'water-kmu-261',
+      'lifepo4-winter',
+      'svitlodim-2026',
+      'voltage-relay-return',
+    ] as const;
+    for (const id of v56Presets) {
+      expect(parseHashPreset(`#preset=${id}`)).toBe(id);
+      const next = applyPresetToState(base, id);
+      expect(['energy', 'tariffs', 'resources']).toContain(next.activeTab);
+    }
+    expect(applyPresetToState(base, 'septic-backup').energy.inverterLoads.some((l) => l.id === 'aerator')).toBe(true);
+    expect(applyPresetToState(base, 'water-kmu-261').resources.waterPreset).toBe('kmu_261');
+    expect(applyPresetToState(base, 'lifepo4-winter').energy.tempC).toBe(-5);
   });
 });
 

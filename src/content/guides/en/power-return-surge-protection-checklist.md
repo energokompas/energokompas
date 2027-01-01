@@ -6,9 +6,9 @@ slugKey: "power-return-surge-protection-checklist"
 evergreenOnly: true
 brandNeutral: true
 safetyNotice: "Reference guide (AS IS). Never modify a 230 V breaker panel yourself: installing or configuring voltage-protection relays inside distribution boards must be done by a certified electrician."
-calculatorHashPreset: "#preset=family-60plus-care"
+calculatorHashPreset: "#preset=power-return-5m"
 datePublished: "2026-12-17"
-dateModified: "2026-12-17"
+dateModified: "2027-01-01"
 sources:
   - label: "DSNS Ukraine: Household fire and electrical safety rules"
     url: "https://dsns.gov.ua"
@@ -23,6 +23,12 @@ faq:
   - q: "Does a standard power strip with a rocker switch protect against sustained overvoltage?"
     a: "A basic surge strip only clamps brief microsecond transients and cannot disconnect appliances during sustained 260-380 V overvoltage or severe undervoltage: that requires a dedicated voltage-monitoring relay."
 ---
+
+## Key Restart Rules in 30 Seconds
+
+- **Wait 5 minutes:** let building voltage settle before plugging in the refrigerator or boiler.
+- **Stagger by wattage:** lights/router at `3-5 min`, fridge at `5-10 min`, water heater/washer/station one by one after `10-15 min`.
+- **One heavy appliance at a time:** avoid overlapping kettle, washer, water heater, and max-rate charging.
 
 ## Power-Return Delay and Startup Sequence
 

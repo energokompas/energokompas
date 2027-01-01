@@ -24,7 +24,7 @@ import { NumericInput } from './NumericInput.js';
 import { useApp } from './stateContext.js';
 
 export function TariffsTab() {
-  const { state, dispatch, dict: appDict, todayIso } = useApp();
+  const { state, dispatch, dict: appDict, todayIso, lastPresetId } = useApp();
   const [tDict, setTDict] = useState<TariffsDict | null>(() => getCachedTariffsDict(appDict.locale));
   const [synergyWhPreview, setSynergyWhPreview] = useState<number | null>(null);
   const [nightCalcOpen, setNightCalcOpen] = useState(false);
@@ -56,6 +56,18 @@ export function TariffsTab() {
       cancelled = true;
     };
   }, [appDict.locale]);
+
+  useEffect(() => {
+    if (lastPresetId === 'tco-compare' || lastPresetId === 'house-credit-673') {
+      window.setTimeout(() => {
+        document.getElementById('tco-heading')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    } else if (lastPresetId === 'station-vs-inverter') {
+      window.setTimeout(() => {
+        document.getElementById('synergy-heading')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    }
+  }, [lastPresetId]);
 
   const t = state.tariffs;
   const e = state.energy;

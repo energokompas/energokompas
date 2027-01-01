@@ -31,6 +31,18 @@ const ALLOWLISTED_PRESET_HASHES = [
   '#preset=power-return-5m',
   '#preset=hydroaccumulator',
   '#preset=e10-storage',
+  '#preset=solid-fuel-ups',
+  '#preset=tco-compare',
+  '#preset=house-credit-673',
+  '#preset=boiler-window',
+  '#preset=window-schedule',
+  '#preset=septic-backup',
+  '#preset=station-vs-inverter',
+  '#preset=fda-fridge',
+  '#preset=water-kmu-261',
+  '#preset=lifepo4-winter',
+  '#preset=svitlodim-2026',
+  '#preset=voltage-relay-return',
 ] as const;
 
 const safeHttpsSourceSchema = z

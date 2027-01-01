@@ -1,7 +1,7 @@
-# «Домашній енергокомпас» (Home Energy Compass) — Product & Mathematical Specification v5.5.0
+# «Домашній енергокомпас» (Home Energy Compass) — Product & Mathematical Specification v5.6.0
 
-- **Status:** Live Release Specification (`v1.0–v5.5.0` Production Baseline; original Milestone 0 math contracts & Red Zone rules intact)
-- **Version:** `5.5.0` (package version `1.0.1`)
+- **Status:** Live Release Specification (`v1.0–v5.6.0` Production Baseline; original Milestone 0 math contracts & Red Zone rules intact)
+- **Version:** `5.6.0` (package version `1.0.1`)
 - **License:** Apache-2.0 (`AS IS`, strictly non-commercial FOSS)
 - **Primary Language:** Ukrainian (`uk`); supported locales: `uk`, `ru`, `en`
 - **Themes:** High-Contrast Light (`#f4f5f7`) default everywhere + optional manual Soft Dark (`#121212` / `#F1F5F9`) toggle
@@ -548,6 +548,18 @@ All blog-to-calculator CTAs use hash fragments (`/#preset=<id>`), NEVER query pa
 | `power-return-5m` | `energy` | Scrolls/opens the 5-minute post-outage power-return checklist & countdown card |
 | `hydroaccumulator` | `resources` | Opens the borehole hydroaccumulator (`100 L`, `1.35 / 1.5 / 3.0 bar`) reserve estimator |
 | `e10-storage` | `resources` | Opens E10 fuel rotation & spring generator conservation section |
+| `solid-fuel-ups` | `energy` | Opens solid-fuel boiler boil-over estimator (`60 W` pump, `1024 Wh` LiFePO4) |
+| `tco-compare` | `tariffs` | Scrolls to Section 4 5-source `1 kWh` TCO Comparator |
+| `house-credit-673` | `tariffs` | Scrolls to Section 4 CMU No. 673/1407 Household Energy Credit evaluator |
+| `boiler-window` | `resources` | Opens apartment electric boiler technical reserve drain (`water` sub-tab) |
+| `window-schedule` | `energy` | Opens Light-Window task & branch kW limit planner (`onHours: 3`) |
+| `septic-backup` | `energy` | Adds septic aerator (`80 W`) & sewage pump (`750 W ×4`) presets to inverter check (`2048 Wh`, `2000/4000 W`) |
+| `station-vs-inverter` | `tariffs` | Selects stationary `5120 Wh` `48 V` battery bundle in Synergy A+B (`6000` cycles, `38,500 UAH`) |
+| `fda-fridge` | `resources` | Preloads FDA `4 / 24 / 48 h` fridge/freezer timer (`3 h` elapsed, half-full freezer) |
+| `water-kmu-261` | `resources` | Applies CMU No. 261 statutory norms (`2.5 / 5.0 / 7.5 / 21.0 L/day`, full emergency view) |
+| `lifepo4-winter` | `energy` | Sets `LiFePO4` at `-5 °C` (`hasSelfHeating: false`) to demonstrate cold-charge lockout |
+| `svitlodim-2026` | `resources` | Opens lazy OSBB Hub (SvitloDIM / 2027 financing context) |
+| `voltage-relay-return` | `energy` | Scrolls to the 5-minute power-return surge checklist & timer |
 
 ### 6.1 UI Ergonomics & Outbound Link Contract (`v4.0`)
 - All external outbound links (`https://...`) MUST include `rel="noopener noreferrer nofollow"` (`nofollow` enforced by `scripts/postbuild-csp-and-budget.mjs` `[EXT-LINK-NOFOLLOW]` and `scripts/lint-guides.mjs`) so zero SEO link equity is transferred externally while preserving structured `JSON-LD` `citation` attribution.

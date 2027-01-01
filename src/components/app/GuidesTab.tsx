@@ -82,7 +82,7 @@ export function GuidesTab() {
             className="btn-secondary text-xs sm:text-sm"
           >
             {cacheState === 'saving'
-              ? `${dict.guidesSavingOffline} (${cachedCount}/${guides.length || 30})`
+              ? `${dict.guidesSavingOffline} (${cachedCount}/${guides.length || 37})`
               : cacheState === 'done'
                 ? `${dict.guidesSavedOffline} (${cachedCount}/${guides.length})`
                 : dict.guidesSaveOfflineBtn}

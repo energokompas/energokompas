@@ -1,4 +1,4 @@
-# «Домашній енергокомпас» — Software Architecture Specification v5.5.0
+# «Домашній енергокомпас» — Software Architecture Specification v5.6.0
 
 ---
 

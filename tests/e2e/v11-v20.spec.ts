@@ -483,4 +483,29 @@ test.describe('v1.1 & v2.0 Features, Print Card, Official Sources & Adaptive The
     await page.goto('/uk/print-pack/', { waitUntil: 'domcontentloaded' });
     await expect(page.getByText(/Передача зміни для родичів 60\+/i)).toBeVisible();
   });
+
+  test('v5.6a: Wave 1 guide count (37, page/4), 0 KB JS offline CTA on guide pages, refactored #14 & #preset=solid-fuel-ups', async ({
+    page,
+  }) => {
+    // Guide page renders static 0 KB JS offline CTA card alongside #preset CTA
+    await page.goto('/uk/guides/solid-fuel-boiler-boilover-ups/', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByText(/Збережіть усі гайди на телефон без інтернету/i)).toBeVisible();
+    expect(await page.locator('script:not([type="application/ld+json"])').count()).toBe(0);
+
+    // Clicking or visiting new #preset=solid-fuel-ups opens Solid-Fuel Boiler section
+    await page.goto('/uk/#preset=solid-fuel-ups', { waitUntil: 'networkidle' });
+    await expect(page.locator('#acc-boiler')).toHaveAttribute('open', '');
+    await expect(page.locator('#sf-liters')).toBeVisible();
+
+    // Pagination page/4 exists with 37 Wave-1 guides in each locale
+    await page.goto('/uk/guides/page/4/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('article')).not.toHaveCount(0);
+
+    // Refactored guide #14 strictly focuses on apartment gas safety without duplicating 2000 kWh tariff rate bullets
+    await page.goto('/uk/guides/gas-stove-safety-and-tariff-heating-2000/', {
+      waitUntil: 'domcontentloaded',
+    });
+    await expect(page.locator('h1')).toContainText(/Стаціонарна газова плита/i);
+    await expect(page.locator('article')).not.toContainText('4.32');
+  });
 });

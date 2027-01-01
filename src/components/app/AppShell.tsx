@@ -116,8 +116,19 @@ function AppShellInner() {
 
   useEffect(() => {
     if (lastPresetId === 'family-60plus-care') setActiveScenario('parents');
-    else if (lastPresetId === 'osbb-share' || lastPresetId === 'osbb-gen') setActiveScenario('osbb');
-    else if (presetApplied && state.uiMode === 'simple' && state.fontScale === 'lg') {
+    else if (
+      lastPresetId === 'osbb-share' ||
+      lastPresetId === 'osbb-gen' ||
+      lastPresetId === 'svitlodim-2026'
+    ) {
+      setActiveScenario('osbb');
+    } else if (
+      lastPresetId === 'solid-fuel-ups' ||
+      lastPresetId === 'septic-backup' ||
+      lastPresetId === 'house-credit-673'
+    ) {
+      setActiveScenario('house');
+    } else if (presetApplied && state.uiMode === 'simple' && state.fontScale === 'lg') {
       setActiveScenario('parents');
     }
   }, [lastPresetId, presetApplied, state.uiMode, state.fontScale]);

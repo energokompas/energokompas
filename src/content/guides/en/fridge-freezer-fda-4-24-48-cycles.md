@@ -6,9 +6,9 @@ slugKey: "fridge-freezer-fda-4-24-48-cycles"
 evergreenOnly: true
 brandNeutral: true
 safetyNotice: "Reference guide (AS IS). A stopwatch does not measure internal food temperature and excludes temperature-sensitive medications. Rely on an appliance thermometer (<= +4 °C) and 'when in doubt, throw it out'."
-calculatorHashPreset: "#preset=room-cooling"
+calculatorHashPreset: "#preset=fda-fridge"
 datePublished: "2026-12-08"
-dateModified: "2026-12-26"
+dateModified: "2027-01-01"
 sources:
   - label: "USDA FSIS: Keep Your Food Safe During Emergencies"
     url: "https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/emergencies/keep-your-food-safe-during-emergencies"
@@ -16,6 +16,12 @@ sources:
     url: "https://moz.gov.ua"
 order: 11
 ---
+
+## Key Food-Safety Rules in 30 Seconds
+
+- **Closed doors:** fridge holds cold ~`4 h`, half-full freezer ~`24 h`, full freezer ~`48 h`.
+- **Above `+4 °C` or `> +32 °C` heat:** meat/dairy become unsafe after `> 2 h` (just `> 1 h` above `+32 °C`).
+- **Cyclic outages:** a brief `~2 h` power window rarely re-chills compartments to `+4 °C`; check an interior thermometer instead of resetting the clock.
 
 ## The 4 / 24 / 48 h Intervals and Summer > 32 °C Limit
 

@@ -415,6 +415,9 @@ export interface TranslationDict {
   readonly guidesBackToApp: string;
   readonly guidesSourcesTitle: string;
   readonly guidesSafetyHeading: string;
+  readonly guideOfflineCtaTitle: string;
+  readonly guideOfflineCtaBody: string;
+  readonly guideOfflineCtaBtn: string;
 
   // Safety & Compliance Blocks
   readonly dsnsTitle: string;
@@ -871,6 +874,9 @@ export type StaticOnlyKeys =
   | 'guidesBackToApp'
   | 'guidesSourcesTitle'
   | 'guidesSafetyHeading'
+  | 'guideOfflineCtaTitle'
+  | 'guideOfflineCtaBody'
+  | 'guideOfflineCtaBtn'
   | 'externalNewTab'
   | 'humanitarianTitle'
   | 'humanitarianBody'

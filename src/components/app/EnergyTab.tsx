@@ -50,14 +50,22 @@ export function EnergyTab({
   }, [e.powerReturnStartedAtMs]);
 
   useEffect(() => {
-    if (lastPresetId === 'boiler-ups') {
+    if (lastPresetId === 'boiler-ups' || lastPresetId === 'septic-backup') {
       setOpenInvSeq((n) => n + 1);
       window.setTimeout(() => {
         document.getElementById('acc-inverter')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 60);
-    } else if (lastPresetId === 'power-return-5m') {
+    } else if (lastPresetId === 'power-return-5m' || lastPresetId === 'voltage-relay-return') {
       window.setTimeout(() => {
         document.getElementById('power-return-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    } else if (lastPresetId === 'solid-fuel-ups') {
+      window.setTimeout(() => {
+        document.getElementById('acc-boiler')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    } else if (lastPresetId === 'window-schedule') {
+      window.setTimeout(() => {
+        document.getElementById('acc-light-window')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 60);
     }
   }, [lastPresetId]);

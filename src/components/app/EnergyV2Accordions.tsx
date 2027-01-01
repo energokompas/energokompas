@@ -14,7 +14,7 @@ export function EnergyV2Accordions({
   readonly effectiveChargeW: number;
   readonly eDict: EngineerDict | null;
 }) {
-  const { state, dispatch, dict } = useApp();
+  const { state, dispatch, dict, lastPresetId } = useApp();
   const [lwOnH, setLwOnH] = useState(state.energy.onHours);
   const [lwLineKw, setLwLineKw] = useState(5.0);
   const [lwWasherH, setLwWasherH] = useState(1.5);
@@ -47,8 +47,8 @@ export function EnergyV2Accordions({
 
   return (
     <>
-      {/* Accordion 7 (v2.0): Abstract 24-Hour Outage Energy Planner */}
-      <SmartAccordion>
+      {/* Accordion 7 (v2.0 + v5.5): Abstract 24-Hour & Light-Window Planner */}
+      <SmartAccordion id="acc-light-window" autoOpen={lastPresetId === 'window-schedule'}>
         <summary className="accordion-summary accordion-summary-pill">
           <div className="flex min-w-0 items-start gap-3 sm:items-center">
             <span className="step-badge" aria-hidden="true">

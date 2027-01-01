@@ -6,9 +6,9 @@ slugKey: "fridge-freezer-fda-4-24-48-cycles"
 evergreenOnly: true
 brandNeutral: true
 safetyNotice: "Довідковий матеріал (AS IS). Таймер не перевіряє реальну температуру продуктів і не стосується термолабільних ліків. Придатність визначається термометром (<= +4 °C) і правилом «при сумнівах викиньте»."
-calculatorHashPreset: "#preset=room-cooling"
+calculatorHashPreset: "#preset=fda-fridge"
 datePublished: "2026-12-08"
-dateModified: "2026-12-26"
+dateModified: "2027-01-01"
 sources:
   - label: "USDA FSIS: Безпека продуктів під час відключення світла"
     url: "https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/emergencies/keep-your-food-safe-during-emergencies"
@@ -16,6 +16,12 @@ sources:
     url: "https://moz.gov.ua"
 order: 11
 ---
+
+## Головне за 30 секунд
+
+- **Закриті дверцята:** холодильник тримає холод ~`4 год`, половина морозилки ~`24 год`, повна морозилка ~`48 год`.
+- **Понад `+4 °C` або спека `> +32 °C`:** м’ясо/молочка небезпечні після `> 2 год` (у спеку `> +32 °C` після `1 год`).
+- **Циклічні відключення:** `2 год` зі світлом часто не встигають охолодити камеру до `+4 °C`, тож покладайтеся на термометр, а не на скидання таймера.
 
 ## Правило «4 / 24 / 48 годин» і літній поріг +32 °C
 

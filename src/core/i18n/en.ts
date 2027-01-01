@@ -453,6 +453,10 @@ export const enStatic: Pick<TranslationDict, StaticOnlyKeys> = {
   guidesBackToApp: 'Back to calculator',
   guidesSourcesTitle: 'Sources & references',
   guidesSafetyHeading: 'Safety notice',
+  guideOfflineCtaTitle: 'Save all guides on your phone for offline outages',
+  guideOfflineCtaBody:
+    'Cellular towers congest fast during grid blackouts. Open the calculator and tap "Download offline" so every guide stays readable even in Airplane mode.',
+  guideOfflineCtaBtn: 'Save offline in app',
   humanitarianTitle: 'Humanitarian Support for Ukraine (Official Platforms)',
   humanitarianBody:
     'This is a non-commercial FOSS project: it accepts no personal developer donations and acts as no payment intermediary. You may directly support humanitarian efforts in Ukraine via official platforms:',

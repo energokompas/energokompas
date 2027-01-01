@@ -26,7 +26,7 @@ export const GET: APIRoute = async () => {
 - [Ukrainian (Primary)](${SITE_URL}/uk/)
 - [Russian](${SITE_URL}/ru/)
 - [English](${SITE_URL}/en/)
-- Key hash presets (scrubbed immediately via history.replaceState): \`#preset=xpon-12v-dc\`, \`#preset=cable-pd-check\`, \`#preset=tariff-night-recharge\`, \`#preset=room-cooling\`, \`#preset=solar-erb\`, \`#preset=family-60plus-care\`, \`#preset=boiler-ups\`, \`#preset=power-return-5m\`, \`#preset=hydroaccumulator\`, \`#preset=e10-storage\`, \`#preset=osbb-share\`, \`#preset=osbb-gen\`
+- Key hash presets (scrubbed immediately via history.replaceState): \`#preset=xpon-12v-dc\`, \`#preset=cable-pd-check\`, \`#preset=tariff-night-recharge\`, \`#preset=room-cooling\`, \`#preset=solar-erb\`, \`#preset=family-60plus-care\`, \`#preset=boiler-ups\`, \`#preset=power-return-5m\`, \`#preset=hydroaccumulator\`, \`#preset=e10-storage\`, \`#preset=osbb-share\`, \`#preset=osbb-gen\`, \`#preset=solid-fuel-ups\`, \`#preset=tco-compare\`, \`#preset=house-credit-673\`, \`#preset=boiler-window\`, \`#preset=window-schedule\`, \`#preset=septic-backup\`, \`#preset=station-vs-inverter\`, \`#preset=fda-fridge\`, \`#preset=water-kmu-261\`, \`#preset=lifepo4-winter\`, \`#preset=svitlodim-2026\`, \`#preset=voltage-relay-return\`
 
 ## Printable A4 Volunteer & Family Emergency Pack (0 KB JS)
 - [Ukrainian A4 Print Pack](${SITE_URL}/uk/print-pack/)
@@ -41,7 +41,7 @@ export const GET: APIRoute = async () => {
 ### Topic Categories (/uk/guides/category/{slug}/)
 ${categoryLines}
 
-### Articles (30 guides x 3 locales = 90 HTML + 90 .md)
+### Articles (${sorted.length} guides x 3 locales = ${sorted.length * 3} HTML + ${sorted.length * 3} .md)
 ${guideLines}
 
 ## Legal, Safety & Security (0 KB JS)

@@ -37,7 +37,7 @@ export function EnergyEngineerSections({
   openInvSeq,
   openCableSeq,
 }: EnergyEngineerSectionsProps) {
-  const { state, dispatch, dict } = useApp();
+  const { state, dispatch, dict, lastPresetId } = useApp();
   const [eDict, setEDict] = useState<EngineerDict | null>(() => getCachedEngineerDict(dict.locale));
   const [sfJacketL, setSfJacketL] = useState(50);
   const [sfWaterTempC, setSfWaterTempC] = useState(70);
@@ -928,8 +928,8 @@ export function EnergyEngineerSections({
         </div>
       </SmartAccordion>
 
-      {/* Accordion 6: Gas Boiler Reference Checklist */}
-      <SmartAccordion>
+      {/* Accordion 6: Gas & Solid-Fuel Boiler Reference Checklist */}
+      <SmartAccordion id="acc-boiler" autoOpen={lastPresetId === 'solid-fuel-ups'}>
         <summary className="accordion-summary">
           <div className="flex min-w-0 items-center gap-3">
             <span className="step-badge" aria-hidden="true">

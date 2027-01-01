@@ -226,6 +226,16 @@ const jsonLd = {
       </a>
     </div>
 
+    <aside class="surface-elevated flex flex-col gap-3 border border-[var(--border-subtle)] p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div class="min-w-0 flex-1 space-y-0.5">
+        <div class="text-sm font-bold text-[var(--text-primary)]">{dict.guideOfflineCtaTitle}</div>
+        <p class="text-xs leading-relaxed text-muted">{dict.guideOfflineCtaBody}</p>
+      </div>
+      <a href={`/${lang}/`} class="btn-secondary shrink-0 text-xs sm:text-sm">
+        {dict.guideOfflineCtaBtn}
+      </a>
+    </aside>
+
     {relatedGuides.length > 0 && (
       <section class="surface-card space-y-2.5 p-5" aria-labelledby="related-guides-heading">
         <h2 id="related-guides-heading" class="text-base font-bold">
